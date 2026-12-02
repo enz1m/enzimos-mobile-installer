@@ -510,7 +510,7 @@ step_gpu() {
   "${ADB[@]}" shell "rm -rf /data/local/tmp/enzui-gpu; mkdir -p /data/local/tmp/enzui-gpu/drivers" >/dev/null
   "${ADB[@]}" push "$ROOT/installer/gpu/." /data/local/tmp/enzui-gpu/ >/dev/null 2>&1
   if [ -d "$GPUDIR" ]; then
-    for f in "$GPUDIR"/*-aarch64.tar.zst "$GPUDIR"/enz-vkprobe "$GPUDIR"/venus-server.tar.zst; do
+    for f in "$GPUDIR"/*-aarch64.tar.zst "$GPUDIR"/enz-vkprobe "$GPUDIR"/venus-server.tar.zst "$GPUDIR"/venus-client.tar.zst; do
       [ -f "$f" ] && "${ADB[@]}" push "$f" /data/local/tmp/enzui-gpu/drivers/ >/dev/null 2>&1
     done
   fi
@@ -525,7 +525,12 @@ if [ -f $G/drivers/venus-server.tar.zst ]; then
   [ -f $R/opt/venus-server/venus-server.sh ] && { R=$R sh $R/opt/venus-server/venus-server.sh stop >/dev/null 2>&1 || true; }
   cp $G/drivers/venus-server.tar.zst $R/var/tmp/enzui-gpu/ && rm -rf $R/opt/venus-server
   in_chroot tar --zstd -xf /var/tmp/enzui-gpu/venus-server.tar.zst -C / && echo "installed venus-server ($(cat $R/opt/venus-server/VERSION 2>/dev/null))"
-  # (its client, Mesa's Venus driver: in packages.txt; here too for installs from before it was)
+  # its client: our Mesa Venus driver build (opt/venus), else Arch's vulkan-virtio (packages.txt; here
+  # too for installs from before it was there)
+  if [ -f $G/drivers/venus-client.tar.zst ]; then
+    cp $G/drivers/venus-client.tar.zst $R/var/tmp/enzui-gpu/ && rm -rf $R/opt/venus
+    in_chroot tar --zstd -xf /var/tmp/enzui-gpu/venus-client.tar.zst -C / && echo "installed venus client ($(cat $R/opt/venus/VERSION 2>/dev/null))"
+  fi
   in_chroot pacman -Q vulkan-virtio >/dev/null 2>&1 || in_chroot pacman -S --needed --noconfirm --noprogressbar vulkan-virtio >/dev/null 2>&1 || true
 fi
 # the Turnip builds (Adreno only: they need /dev/kgsl-3d0)

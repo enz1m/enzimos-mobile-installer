@@ -1,17 +1,25 @@
 #!/bin/bash
-# Cross-build Turnip (Mesa's Vulkan driver for Adreno, KGSL backend) on an x86_64 PC for the phone's
-# chroot, with the same zig toolchain and aarch64 sysroot the shell builds with
-# (tools/dev/setup_toolchain.sh). Faster than tools/turnip/build.sh (inside an aarch64 Arch) and
-# needs no space on the phone.
+# Cross-build a Mesa Vulkan driver on an x86_64 PC for the phone's chroot, with the same zig
+# toolchain and aarch64 sysroot the shell builds with (tools/dev/setup_toolchain.sh): Turnip (Mesa's
+# driver for Adreno, KGSL backend) or the Venus client. Faster than tools/turnip/build.sh (inside an
+# aarch64 Arch) and needs no space on the phone.
 #
-#   tools/turnip/cross-build.sh <name> <mesa ref>
+#   tools/turnip/cross-build.sh <name> <mesa ref> [freedreno | virtio]
 #     turnip-git     main         newest chips (Adreno 8xx: 8 Elite, 8 Elite Gen 5) and fixes not in
 #                                 a release yet
 #     turnip-legacy  mesa-25.0.7  an older release for phones whose kernel the newest Turnip trips on
+#     venus          <release> virtio   the Venus client, with tools/venus/mesa-patches applied
+#                                       (tools/venus/build.sh builds it)
 #   → build/gpu/<name>-aarch64.tar.zst (opt/<name>/…; installed and tried by the installer's `gpu` step)
 set -euo pipefail
 NAME=${1:?name, e.g. turnip-git}
 REF=${2:?mesa ref, e.g. main}
+DRIVER=${3:-freedreno}
+case $DRIVER in
+  freedreno) KMDS=(-Dfreedreno-kmds=kgsl,msm); PATCHES="";;
+  virtio) KMDS=(); PATCHES=$(cd "$(dirname "$0")/../venus/mesa-patches" && pwd);;
+  *) echo "driver: freedreno or virtio"; exit 1;;
+esac
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 SCRATCH=${SCRATCH:-${XDG_CACHE_HOME:-$HOME/.cache}/enzui-mobile-build}
@@ -25,8 +33,12 @@ mkdir -p "$WORK"
 SRC=$WORK/src-$NAME
 if [ ! -d "$SRC" ]; then git -C "$WORK/mesa" worktree add -f --detach "$SRC" "$REF"; fi
 git -C "$SRC" fetch -q origin "$REF" 2>/dev/null || true
-git -C "$SRC" checkout -q --detach "$(git -C "$WORK/mesa" rev-parse "$REF^{commit}" 2>/dev/null || echo FETCH_HEAD)"
+git -C "$SRC" checkout -q -f --detach "$(git -C "$WORK/mesa" rev-parse "$REF^{commit}" 2>/dev/null || echo FETCH_HEAD)"
 DESC=$(git -C "$SRC" describe --always --tags)
+if [ -n "$PATCHES" ]; then
+  for p in "$PATCHES"/*.patch; do git -C "$SRC" apply "$p" || { echo "$(basename "$p") doesn't apply to $REF"; exit 1; }; done
+  DESC="$DESC+$(ls "$PATCHES"/*.patch | wc -l) patches"
+fi
 
 # the protocol XML files (the sysroot has only the chroot's .pc for them): the same release, fetched
 WPV=$(sed -n 's/^Version: *//p' "$SYS/usr/share/pkgconfig/wayland-protocols.pc")
@@ -114,7 +126,7 @@ B=$WORK/build-$NAME
 rm -rf "$B"
 meson setup "$B" "$SRC" --cross-file "$WORK/cross-aarch64.ini" --native-file "$WORK/native.ini" \
     --prefix=$PREFIX/usr --libdir=lib --buildtype=release -Db_ndebug=true \
-    -Dvulkan-drivers=freedreno -Dfreedreno-kmds=kgsl,msm \
+    -Dvulkan-drivers=$DRIVER "${KMDS[@]}" \
     -Dgallium-drivers= -Dplatforms=wayland \
     -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dopengl=false -Dgles1=disabled -Dgles2=disabled \
     -Dllvm=disabled -Dshared-llvm=disabled -Dvalgrind=disabled -Dlibunwind=disabled \
@@ -125,15 +137,16 @@ OUT=$WORK/out-$NAME
 rm -rf "$OUT" && DESTDIR="$OUT" ninja -C "$B" install >/dev/null
 # only the driver and its manifest (named by its installed path)
 find "$OUT$PREFIX/usr" -mindepth 1 -maxdepth 1 ! -name lib ! -name share -exec rm -rf {} +
-llvm-strip --strip-unneeded "$OUT$PREFIX/usr/lib/libvulkan_freedreno.so"
-if readelf -d "$OUT$PREFIX/usr/lib/libvulkan_freedreno.so" | grep -E "NEEDED.*(stdc\+\+|SPIRV)"; then
+LIB=$OUT$PREFIX/usr/lib/libvulkan_$DRIVER.so
+llvm-strip --strip-unneeded "$LIB"
+if readelf -d "$LIB" | grep -E "NEEDED.*(stdc\+\+|SPIRV)"; then
   echo "the driver links a libstdc++ library: it would crash beside zig's libc++"; exit 1
 fi
 # (one manifest name, as installer/gpu/drivers.tsv lists it; a cross build calls it by the CPU)
 J=$OUT$PREFIX/usr/share/vulkan/icd.d
-for j in "$J"/freedreno_icd*.json; do [ "$j" = "$J/freedreno_icd.aarch64.json" ] || mv -f "$j" "$J/freedreno_icd.aarch64.json"; done
-sed -i "s#\"library_path\": \"[^\"]*\"#\"library_path\": \"$PREFIX/usr/lib/libvulkan_freedreno.so\"#" \
-    "$J/freedreno_icd.aarch64.json"
+for j in "$J"/${DRIVER}_icd*.json; do [ "$j" = "$J/${DRIVER}_icd.aarch64.json" ] || mv -f "$j" "$J/${DRIVER}_icd.aarch64.json"; done
+sed -i "s#\"library_path\": \"[^\"]*\"#\"library_path\": \"$PREFIX/usr/lib/libvulkan_$DRIVER.so\"#" \
+    "$J/${DRIVER}_icd.aarch64.json"
 echo "$DESC" > "$OUT$PREFIX/VERSION"
 mkdir -p "$ROOT/build/gpu"
 tar -C "$OUT" -I 'zstd -19' -cf "$ROOT/build/gpu/$NAME-aarch64.tar.zst" "${PREFIX#/}"

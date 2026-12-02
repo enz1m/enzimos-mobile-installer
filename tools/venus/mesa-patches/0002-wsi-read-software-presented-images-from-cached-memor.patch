@@ -1,0 +1,127 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: enz1m <hello@enzim.dev>
+Subject: [PATCH 2/2] wsi: read software-presented images from cached memory
+
+Without a cached coherent memory type, pick a cached non-coherent one and invalidate
+it before the CPU reads the image.
+---
+ src/vulkan/wsi/wsi_common.c         | 38 ++++++++++++++++++++++++++++-
+ src/vulkan/wsi/wsi_common.h         |  1 +
+ src/vulkan/wsi/wsi_common_private.h |  5 ++++
+ src/vulkan/wsi/wsi_common_wayland.c |  1 +
+ src/vulkan/wsi/wsi_common_x11.c     |  1 +
+ 5 files changed, 45 insertions(+), 1 deletion(-)
+
+diff --git a/src/vulkan/wsi/wsi_common.c b/src/vulkan/wsi/wsi_common.c
+index f40f0784025..5205d593949 100644
+--- a/src/vulkan/wsi/wsi_common.c
++++ b/src/vulkan/wsi/wsi_common.c
+@@ -234,6 +234,7 @@ wsi_device_init(struct wsi_device *wsi,
+    WSI_GET_CB(SetDebugUtilsObjectNameEXT);
+    WSI_GET_CB(WaitForFences);
+    WSI_GET_CB(MapMemory);
++   WSI_GET_CB(InvalidateMappedMemoryRanges);
+    WSI_GET_CB(UnmapMemory);
+    if (wsi->has_present_wait)
+       WSI_GET_CB(WaitSemaphores);
+@@ -3083,12 +3084,47 @@ wsi_select_host_memory_type(const struct wsi_device *wsi,
+ {
+    VkMemoryPropertyFlags req_props = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+ 
+-   if (wsi->sw)
++   if (wsi->sw) {
++      /* The CPU reads the image every frame: without a cached coherent type, a cached
++       * non-coherent one (invalidated before each read) beats an uncached coherent one.
++       */
++      const VkMemoryPropertyFlags cached =
++         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
++      bool coherent_cached = false;
++      uint32_t noncoherent_cached = UINT32_MAX;
++      for (uint32_t t = 0; t < wsi->memory_props.memoryTypeCount; t++) {
++         const VkMemoryPropertyFlags flags =
++            wsi->memory_props.memoryTypes[t].propertyFlags;
++         if (!(type_bits & (1u << t)) || (flags & cached) != cached)
++            continue;
++         if (flags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)
++            coherent_cached = true;
++         else if (noncoherent_cached == UINT32_MAX)
++            noncoherent_cached = t;
++      }
++      if (!coherent_cached && noncoherent_cached != UINT32_MAX)
++         return noncoherent_cached;
++
+       req_props |= VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
++   }
+ 
+    return wsi_select_memory_type(wsi, req_props, 0 /* deny_props */, type_bits);
+ }
+ 
++void
++wsi_image_invalidate_cpu_map(const struct wsi_swapchain *chain,
++                             const struct wsi_image *image)
++{
++   const VkMappedMemoryRange range = {
++      .sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE,
++      .memory = image->blit.memory != VK_NULL_HANDLE ? image->blit.memory
++                                                     : image->memory,
++      .offset = 0,
++      .size = VK_WHOLE_SIZE,
++   };
++   chain->wsi->InvalidateMappedMemoryRanges(chain->device, 1, &range);
++}
++
+ VkResult
+ wsi_create_buffer_blit_context(const struct wsi_swapchain *chain,
+                                const struct wsi_image_info *info,
+diff --git a/src/vulkan/wsi/wsi_common.h b/src/vulkan/wsi/wsi_common.h
+index cfb921da3b1..7a94b0a61e0 100644
+--- a/src/vulkan/wsi/wsi_common.h
++++ b/src/vulkan/wsi/wsi_common.h
+@@ -254,6 +254,7 @@ struct wsi_device {
+    WSI_CB(SetDebugUtilsObjectNameEXT);
+    WSI_CB(WaitForFences);
+    WSI_CB(MapMemory);
++   WSI_CB(InvalidateMappedMemoryRanges);
+    WSI_CB(UnmapMemory);
+    WSI_CB(WaitSemaphores);
+ #undef WSI_CB
+diff --git a/src/vulkan/wsi/wsi_common_private.h b/src/vulkan/wsi/wsi_common_private.h
+index 3d2cd7d2e51..d0765f1a728 100644
+--- a/src/vulkan/wsi/wsi_common_private.h
++++ b/src/vulkan/wsi/wsi_common_private.h
+@@ -379,6 +379,11 @@ uint32_t
+ wsi_select_device_memory_type(const struct wsi_device *wsi,
+                               uint32_t type_bits);
+ 
++/* before the CPU reads image->cpu_map (its memory may be non-coherent) */
++void
++wsi_image_invalidate_cpu_map(const struct wsi_swapchain *chain,
++                             const struct wsi_image *image);
++
+ bool
+ wsi_drm_image_needs_buffer_blit(const struct wsi_device *wsi,
+                                 const struct wsi_drm_image_params *params);
+diff --git a/src/vulkan/wsi/wsi_common_wayland.c b/src/vulkan/wsi/wsi_common_wayland.c
+index 8a1e86f432e..29ebc10e602 100644
+--- a/src/vulkan/wsi/wsi_common_wayland.c
++++ b/src/vulkan/wsi/wsi_common_wayland.c
+@@ -3380,6 +3380,7 @@ wsi_wl_swapchain_queue_present(struct wsi_swapchain *wsi_chain,
+ 
+    if (chain->buffer_type == WSI_WL_BUFFER_SHM_MEMCPY) {
+       struct wsi_wl_image *image = &chain->images[image_index];
++      wsi_image_invalidate_cpu_map(&chain->base, &image->base);
+       memcpy(image->shm_ptr, image->base.cpu_map,
+              image->base.row_pitches[0] * chain->extent.height);
+    }
+diff --git a/src/vulkan/wsi/wsi_common_x11.c b/src/vulkan/wsi/wsi_common_x11.c
+index a3f7d030914..50d6590fadb 100644
+--- a/src/vulkan/wsi/wsi_common_x11.c
++++ b/src/vulkan/wsi/wsi_common_x11.c
+@@ -1878,6 +1878,7 @@ x11_present_to_x11_sw(struct x11_swapchain *chain, uint32_t image_index)
+    xcb_get_geometry_cookie_t geom_cookie = xcb_get_geometry(chain->conn, chain->window);
+ 
+    xcb_void_cookie_t cookie;
++   wsi_image_invalidate_cpu_map(&chain->base, &image->base);
+    void *myptr = image->base.cpu_map;
+    size_t hdr_len = sizeof(xcb_put_image_request_t);
+    int stride_b = image->base.row_pitches[0];

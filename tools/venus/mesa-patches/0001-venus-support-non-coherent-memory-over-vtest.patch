@@ -1,0 +1,162 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: enz1m <hello@enzim.dev>
+Subject: [PATCH 1/2] venus: support non-coherent memory over vtest
+
+The vtest server may back non-coherent host-visible memory with cached memory the
+device doesn't snoop. On arm64, clean and invalidate the CPU caches by address on
+flush and invalidate, and keep the incoherent memory types visible.
+---
+ src/virtio/vulkan/vn_device_memory.c   | 16 +++++++++++
+ src/virtio/vulkan/vn_physical_device.c | 11 +++++++
+ src/virtio/vulkan/vn_renderer.h        |  2 ++
+ src/virtio/vulkan/vn_renderer_vtest.c  | 40 ++++++++++++++++++++++++--
+ 4 files changed, 67 insertions(+), 2 deletions(-)
+
+diff --git a/src/virtio/vulkan/vn_device_memory.c b/src/virtio/vulkan/vn_device_memory.c
+index ee0adcab0a2..130af8bc44c 100644
+--- a/src/virtio/vulkan/vn_device_memory.c
++++ b/src/virtio/vulkan/vn_device_memory.c
+@@ -499,6 +499,18 @@ vn_UnmapMemory2(VkDevice device, const VkMemoryUnmapInfo *pMemoryUnmapInfo)
+    return VK_SUCCESS;
+ }
+ 
++/* coherent memory needs no cache maintenance */
++static bool
++vn_device_memory_is_coherent(const struct vn_device *dev,
++                             const struct vn_device_memory *mem)
++{
++   const struct vk_device_memory *mem_vk = &mem->base.vk;
++   return dev->physical_device->memory_properties
++             .memoryTypes[mem_vk->memory_type_index]
++             .propertyFlags &
++          VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
++}
++
+ VKAPI_ATTR VkResult VKAPI_CALL
+ vn_FlushMappedMemoryRanges(VkDevice device,
+                            uint32_t memoryRangeCount,
+@@ -510,6 +522,8 @@ vn_FlushMappedMemoryRanges(VkDevice device,
+       const VkMappedMemoryRange *range = &pMemoryRanges[i];
+       struct vn_device_memory *mem =
+          vn_device_memory_from_handle(range->memory);
++      if (vn_device_memory_is_coherent(dev, mem))
++         continue;
+ 
+       const VkDeviceSize size = range->size == VK_WHOLE_SIZE
+                                    ? mem->map_end - range->offset
+@@ -531,6 +545,8 @@ vn_InvalidateMappedMemoryRanges(VkDevice device,
+       const VkMappedMemoryRange *range = &pMemoryRanges[i];
+       struct vn_device_memory *mem =
+          vn_device_memory_from_handle(range->memory);
++      if (vn_device_memory_is_coherent(dev, mem))
++         continue;
+ 
+       const VkDeviceSize size = range->size == VK_WHOLE_SIZE
+                                    ? mem->map_end - range->offset
+diff --git a/src/virtio/vulkan/vn_physical_device.c b/src/virtio/vulkan/vn_physical_device.c
+index 1eb8ff7d446..63707fc4e7b 100644
+--- a/src/virtio/vulkan/vn_physical_device.c
++++ b/src/virtio/vulkan/vn_physical_device.c
+@@ -1036,7 +1036,18 @@ vn_physical_device_init_memory_properties(
+     * making it coherent. However, for app compatibility purpose, when
+     * coherent-cached memory type is unavailable, we append the cached bit to
+     * the first coherent memory type.
++    *
++    * A renderer with cache management keeps incoherent memory types as they
++    * are, and a cached one stands in for coherent-cached.
+     */
++   if (instance->renderer->info.has_cache_management) {
++      const VkPhysicalDeviceMemoryProperties *p = &physical_dev->memory_properties;
++      for (uint32_t i = 0; i < p->memoryTypeCount; i++) {
++         if (p->memoryTypes[i].propertyFlags & VK_MEMORY_PROPERTY_HOST_CACHED_BIT)
++            return;
++      }
++   }
++
+    bool has_coherent_cached = false;
+    uint32_t first_coherent = VK_MAX_MEMORY_TYPES;
+    VkPhysicalDeviceMemoryProperties *props = &physical_dev->memory_properties;
+diff --git a/src/virtio/vulkan/vn_renderer.h b/src/virtio/vulkan/vn_renderer.h
+index ea224ead2b4..86c83961cbf 100644
+--- a/src/virtio/vulkan/vn_renderer.h
++++ b/src/virtio/vulkan/vn_renderer.h
+@@ -69,6 +69,8 @@ struct vn_renderer_info {
+    bool has_timeline_sync;
+    bool has_implicit_fencing;
+    bool has_guest_vram;
++   /* flush and invalidate clean and invalidate CPU caches (non-coherent memory works) */
++   bool has_cache_management;
+ 
+    uint32_t max_timeline_count;
+ 
+diff --git a/src/virtio/vulkan/vn_renderer_vtest.c b/src/virtio/vulkan/vn_renderer_vtest.c
+index 298ebd6a00b..7549413b325 100644
+--- a/src/virtio/vulkan/vn_renderer_vtest.c
++++ b/src/virtio/vulkan/vn_renderer_vtest.c
+@@ -609,13 +609,46 @@ vtest_sync_create(struct vn_renderer *renderer,
+    return VK_SUCCESS;
+ }
+ 
++/* Non-coherent host-visible memory: the server may back it with cached memory the device
++ * doesn't snoop, so flush cleans the CPU caches over the range to the point of coherency and
++ * invalidate cleans and invalidates them (arm64 lets userspace do both by address).
++ */
++static void
++vtest_bo_cache_op(struct vn_renderer_bo *bo,
++                  VkDeviceSize offset,
++                  VkDeviceSize size,
++                  bool invalidate)
++{
++#if defined(__aarch64__)
++   if (!bo->mmap_ptr || offset >= bo->mmap_size)
++      return;
++   size = MIN2(size, bo->mmap_size - offset);
++
++   uint64_t ctr;
++   __asm__ volatile("mrs %0, ctr_el0" : "=r"(ctr));
++   const uintptr_t line = 4u << ((ctr >> 16) & 0xf);
++   uintptr_t p = ((uintptr_t)bo->mmap_ptr + offset) & ~(line - 1);
++   const uintptr_t end = (uintptr_t)bo->mmap_ptr + offset + size;
++
++   __asm__ volatile("dsb sy" ::: "memory");
++   if (invalidate) {
++      for (; p < end; p += line)
++         __asm__ volatile("dc civac, %0" : : "r"(p) : "memory");
++   } else {
++      for (; p < end; p += line)
++         __asm__ volatile("dc cvac, %0" : : "r"(p) : "memory");
++   }
++   __asm__ volatile("dsb sy" ::: "memory");
++#endif
++}
++
+ static void
+ vtest_bo_invalidate(struct vn_renderer *renderer,
+                     struct vn_renderer_bo *bo,
+                     VkDeviceSize offset,
+                     VkDeviceSize size)
+ {
+-   /* nop */
++   vtest_bo_cache_op(bo, offset, size, true);
+ }
+ 
+ static void
+@@ -624,7 +657,7 @@ vtest_bo_flush(struct vn_renderer *renderer,
+                VkDeviceSize offset,
+                VkDeviceSize size)
+ {
+-   /* nop */
++   vtest_bo_cache_op(bo, offset, size, false);
+ }
+ 
+ static void *
+@@ -890,6 +923,9 @@ vtest_init_renderer_info(struct vtest *vtest)
+    info->has_external_sync = false;
+    info->has_timeline_sync = !VN_PERF(NO_TIMELINE_SYNC);
+    info->has_implicit_fencing = false;
++#if defined(__aarch64__)
++   info->has_cache_management = true;
++#endif
+ 
+    const struct virgl_renderer_capset_venus *capset = &vtest->capset.data;
+    info->wire_format_version = capset->wire_format_version;

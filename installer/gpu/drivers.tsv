@@ -3,7 +3,7 @@
 # Turnip builds are bionic libraries and can't.
 # Tab-separated: name, GPU family (adreno | mali | powervr | any), ICD manifest in the chroot (may be a
 # glob: Mesa 26 dropped the .aarch64 from the names; the installer renames the ones it unpacks to the
-# name given here), source.
+# name given here; several, space-separated: the first that exists), source.
 # A driver is tried only on its own family (never a Mali driver on an Adreno); `vendor` and `any` on
 # every phone, after the family's own: `vendor` uses the phone's Android driver (needs the Venus
 # server, opt/venus-server), `any` is software. Order here is the fallback order after a phone's
@@ -17,5 +17,5 @@ turnip-b-8g2-oneui	adreno	/opt/turnip-b-8g2-oneui/usr/share/vulkan/icd.d/freedre
 turnip-legacy	adreno	/opt/turnip-legacy/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	Mesa 25.0 (tools/turnip/cross-build.sh turnip-legacy mesa-25.0.7): older kernels
 panvk	mali	/opt/panvk/usr/share/vulkan/icd.d/panfrost_icd.aarch64.json	Mesa PanVK (Arch vulkan-panfrost): Mali on a panfrost/panthor kernel only
 powervr	powervr	/opt/powervr/usr/share/vulkan/icd.d/powervr_mesa_icd.aarch64.json	Mesa PowerVR (Arch vulkan-powervr): needs the upstream pvr kernel driver
-venus	vendor	/usr/share/vulkan/icd.d/virtio_icd*.json	Mesa Venus over the phone's own Vulkan driver (Arch vulkan-virtio + the Venus server, tools/venus/build.sh): any GPU whose Android driver has Vulkan 1.1 and AHardwareBuffer import
+venus	vendor	/opt/venus/usr/share/vulkan/icd.d/virtio_icd.aarch64.json /usr/share/vulkan/icd.d/virtio_icd*.json	Mesa Venus over the phone's own Vulkan driver (the Venus server and our patched client, tools/venus/build.sh; else Arch vulkan-virtio): any GPU whose Android driver has Vulkan 1.1 and AHardwareBuffer import
 lavapipe	any	/usr/share/vulkan/icd.d/lvp_icd*.json	Mesa Lavapipe (vulkan-swrast): software, always works, slow

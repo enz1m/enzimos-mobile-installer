@@ -54,8 +54,10 @@ drivers() { grep -v '^#' $D/drivers.tsv | grep -v '^$'; }
 icd() {
   p=$(drivers | awk -F'\t' -v n="$1" '$1 == n { print $3 }')
   [ -n "$p" ] || return
-  for f in $R$p; do [ -f "$f" ] && { echo "${f#$R}"; return; }; done
-  echo "$p"
+  for g in $p; do
+    for f in $R$g; do [ -f "$f" ] && { echo "${f#$R}"; return; }; done
+  done
+  echo "${p%% *}"
 }
 fam() { drivers | awk -F'\t' -v n="$1" '$1 == n { print $2 }'; }
 order=""

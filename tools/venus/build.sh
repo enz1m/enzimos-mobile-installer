@@ -4,7 +4,10 @@
 # Android NDK. Linux apps in the chroot then reach the phone's own Vulkan driver through Mesa's
 # Venus driver (the chroot's vulkan-virtio); the installer's `gpu` step tries it after the Mesa
 # hardware drivers and before software rendering.
+# Also builds the client, Mesa's Venus driver with tools/venus/mesa-patches (cached non-coherent memory
+# for fast GPU readback), through tools/turnip/cross-build.sh (needs tools/dev/setup_toolchain.sh).
 #   tools/venus/build.sh      → build/gpu/venus-server.tar.zst  (opt/venus-server/ in the chroot)
+#                               build/gpu/venus-client.tar.zst  (opt/venus/)
 set -euo pipefail
 . "$(dirname "$0")/../dev/env.sh"
 SRC=${ENZ_VIRGL_SRC:-$WS/os/enzim-virglrenderer}
@@ -45,3 +48,9 @@ echo "virglrenderer $(git -C "$SRC" rev-parse --short HEAD) (enzim-virglrenderer
 mkdir -p "$ROOT/build/gpu"
 tar -C "$OUT/stage" -I 'zstd -19' -cf "$ROOT/build/gpu/venus-server.tar.zst" opt
 echo "built build/gpu/venus-server.tar.zst ($(du -h "$ROOT/build/gpu/venus-server.tar.zst" | cut -f1); $(cat "$S/VERSION"))"
+
+# the client: the Mesa release the patches are made against
+bash "$ROOT/tools/turnip/cross-build.sh" venus "${ENZ_VENUS_MESA_REF:-mesa-26.3.1}" virtio
+# (named apart from the Turnip builds, which the installer unpacks on Adrenos only)
+mv -f "$ROOT/build/gpu/venus-aarch64.tar.zst" "$ROOT/build/gpu/venus-client.tar.zst"
+echo "built build/gpu/venus-client.tar.zst"

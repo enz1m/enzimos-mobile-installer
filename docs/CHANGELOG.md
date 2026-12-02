@@ -3,6 +3,12 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **Faster Venus** (the phone's own GPU driver, the fallback where Turnip doesn't work): GPU results
+  the CPU reads back (every frame of every app) now come from cached memory instead of uncached, through
+  our build of Mesa's Venus client (two small patches, `tools/venus/mesa-patches`) and the Venus server;
+  on Qualcomm drivers the server also turns image copies into blits (their copies allocate GPU memory
+  every time). On an Adreno 650, during Home's page swipe: frames ~21.5 → ~14.3 ms apart (~46 → ~70 fps;
+  Turnip ~12.1 ms).
 - **Cheaper frame uploads**: the compositor copies each app frame into a linear, uncached Android
   buffer the GPU samples directly, instead of the GL driver's upload (which converted every frame to
   its own layout on the CPU). On an Adreno 650, during Home's page swipe: the compositor's main thread
