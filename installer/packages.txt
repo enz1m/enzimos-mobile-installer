@@ -30,6 +30,7 @@ avahi
 # Vulkan, is the driver of last resort for GPUs Turnip can't run
 vulkan-tools
 vulkan-swrast
+vulkan-virtio
 # libraries the enzim apps link that nothing above pulls in (without them a clean install's browser,
 # Files, Reader and Remote don't start; install.sh verify checks every program's libraries)
 # - the browser's WPE WebKit engine

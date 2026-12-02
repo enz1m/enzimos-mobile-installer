@@ -6,10 +6,13 @@
 # session), gpu.status (gpu | software | none, for the installer's closing warning) and gpu-probe.log.
 #
 #   R=<rootfs> sh select-driver.sh [--force <driver>]
+#   (ENZ_GPU_SKIP="<driver> …": leave those out, e.g. to test the fallbacks on a phone Turnip runs on)
 #
 # Order: the phone's preferred list (prefer.tsv: a concrete match for its GPU model), then every other
-# driver of its GPU family (drivers.tsv order: an Adreno never tries a Mali driver), then Lavapipe
-# (software: the shell works, slowly). A hardware driver always wins over the software one.
+# driver of its GPU family (drivers.tsv order: an Adreno never tries a Mali driver), then Venus (the
+# phone's own Android driver through the Venus server: slower than a Mesa driver for the chip, much
+# faster than software), then Lavapipe (software: the shell works, slowly). A hardware driver always
+# wins over the software one.
 R=${R:-/data/local/tmp/chrootarch}
 D=$(dirname "$0")
 FORCE=""
@@ -69,6 +72,7 @@ else
   for v in $(drivers | awk -F'\t' -v f="$family" '$2 == f { print $1 }'); do
     case " $order " in *" $v "*) ;; *) order="$order $v";; esac
   done
+  for v in $(drivers | awk -F'\t' '$2 == "vendor" { print $1 }'); do order="$order $v"; done
   for v in $(drivers | awk -F'\t' '$2 == "any" { print $1 }'); do order="$order $v"; done
 fi
 echo "trying:$order"
@@ -76,15 +80,23 @@ say "· Testing $(echo $order | wc -w) drivers, best first"
 
 # --- the test ---
 # prints the probe's line; 0 = a hardware GPU passed, 2 = only software passed, 1 = failed
+# the environment a driver needs besides its manifest (Venus: its server, running outside the chroot)
+VENUS=$R/opt/venus-server/venus-server.sh
+extra_env() { [ "$1" = venus ] && echo "VN_DEBUG=vtest"; }
 try() {
   f=$(icd "$1")
   if [ -z "$f" ] || [ ! -f "$R$f" ]; then echo "not installed"; return 1; fi
+  if [ "$1" = venus ]; then
+    [ -f $VENUS ] || { echo "not installed"; return 1; }
+    R=$R sh $VENUS start >/dev/null 2>&1 || { echo "fail the Venus server didn't start"; return 1; }
+  fi
+  X=$(extra_env "$1")
   if [ -x "$R$PROBE" ]; then
     out=$(timeout 45 chroot $R /usr/bin/env -i HOME=/root PATH=/usr/bin TMPDIR=/tmp \
-          VK_ICD_FILENAMES=$f VK_LOADER_LAYERS_DISABLE='~all~' $PROBE 2>&1 | tail -1)
+          VK_ICD_FILENAMES=$f VK_LOADER_LAYERS_DISABLE='~all~' $X $PROBE 2>&1 | tail -1)
   else
     # (an install without the probe: listing a device is the best check there is)
-    out=$(timeout 30 chroot $R /usr/bin/env -i HOME=/root PATH=/usr/bin VK_ICD_FILENAMES=$f \
+    out=$(timeout 30 chroot $R /usr/bin/env -i HOME=/root PATH=/usr/bin VK_ICD_FILENAMES=$f $X \
           vulkaninfo --summary 2>&1 | sed -n 's/^[[:space:]]*deviceName[[:space:]]*=[[:space:]]*/ok gpu - /p' | head -1)
     [ -n "$out" ] || out="fail vulkaninfo"
   fi
@@ -98,6 +110,7 @@ try() {
 echo "# $(date) — GPU ${model:-unknown} ($family)" > $LOG
 best=""; soft=""
 for v in $order; do
+  case " ${ENZ_GPU_SKIP:-} " in *" $v "*) echo "  $v: skipped (ENZ_GPU_SKIP)"; continue;; esac
   res=$(try $v); s=$?
   echo "  $v: $res"
   echo "$v	$res" >> $LOG
@@ -117,6 +130,8 @@ for v in $order; do
 done
 status=gpu
 [ -n "$best" ] || { best=$soft; status=software; }
+# the Venus server runs only when Venus is the driver (the app's shell launch starts it at boot)
+[ "$best" = venus ] || { [ -f $VENUS ] && R=$R sh $VENUS stop >/dev/null 2>&1; }
 [ -n "$best" ] || status=none
 echo $status > $OUT/gpu.status
 
@@ -129,6 +144,7 @@ fi
   echo "# written by installer/gpu/select-driver.sh — $(date) — GPU ${model:-unknown} ($family)"
   echo "ENZ_GPU_DRIVER=$best"
   echo "VK_ICD_FILENAMES=$(icd $best)"
+  extra_env "$best"
   echo "WGPU_BACKEND=vulkan"
   # (Android's display, not DRM: Mesa's software WSI path)
   echo "MESA_VK_WSI_DEBUG=sw"

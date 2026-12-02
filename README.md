@@ -52,6 +52,7 @@ commit of every other repo; `tools/workspace.sh` checks them out side by side:
 | `os/enzimos-mobile-shell` | [the phone shell](https://github.com/enz1m/enzimos-mobile-shell) and the phone services | `main` |
 | `os/enzimos-mobile-host` | [the Android app, compositor, Magisk module, App Link](https://github.com/enz1m/enzimos-mobile-host) | `main` |
 | `os/enzim-smithay` | [Smithay fork](https://github.com/enz1m/enzim-smithay) | `enzimos-mobile` |
+| `os/enzim-virglrenderer` | [virglrenderer fork](https://github.com/enz1m/enzim-virglrenderer): the Venus server (the phone's own GPU driver for Linux apps) | `enzimos-mobile` |
 | `os/enzimos-shell` | [the enzimOS desktop shell](https://github.com/enz1m/enzimos-shell) (desktop mode) | `enzimos-mobile` |
 | `enzui/enzui`, `enzui/enzim-iced`, `enzui/enzim-webkit-rs` | [enzUI](https://github.com/enz1m/enzui), [iced fork](https://github.com/enz1m/enzim-iced), [WebKit adapter](https://github.com/enz1m/enzim-webkit-rs) | `enzimos-mobile` |
 | `apps/<app>` | the enzim apps (Files, Mail, Chats, Browser, …) | `enzimos-mobile` |

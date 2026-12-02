@@ -20,6 +20,11 @@ SHELL_DIR=/opt/enzimos-shell
 # the Vulkan driver the installer picked (installer/gpu/select-driver.sh; zink runs GL on it), else Turnip
 GPU=$(grep -m1 "^VK_ICD_FILENAMES=" $C/opt/enzui/gpu.env 2>/dev/null)
 [ -n "$GPU" ] || GPU=VK_ICD_FILENAMES=/opt/turnip/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json
+# Venus (the phone's own driver) also needs its client setting and its server
+if grep -q "^ENZ_GPU_DRIVER=venus$" $C/opt/enzui/gpu.env 2>/dev/null; then
+  GPU="$GPU VN_DEBUG=vtest"
+  R=$C sh $C/opt/venus-server/venus-server.sh start >/dev/null 2>&1
+fi
 LOG=/data/local/tmp/desktop-session.log
 AS_ALARM="setpriv --reuid=1000 --regid=1000 --init-groups"
 ENZ=/opt/enz-hyprland

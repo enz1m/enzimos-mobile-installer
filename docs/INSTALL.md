@@ -100,6 +100,7 @@ tools/dev/setup_toolchain.sh
 tools/dev/build_app.sh && tools/dev/build_shell.sh && tools/dev/build_services.sh
 tools/gpu-probe/build.sh && tools/turnip/cross-build.sh turnip-git main \
   && tools/turnip/cross-build.sh turnip-legacy mesa-25.0.7 && tools/turnip/fetch-banners.sh
+tools/venus/build.sh   # the Venus server: the phone's own GPU driver when no Mesa driver works
 tools/dev/install_wpe.sh build/wpe/wpe-aarch64.tar.zst   # the browser's engine (see below)
 for a in $(awk -F'\t' '!/^#/ && NF {print $1}' installer/apps.tsv); do tools/dev/build_enzui_app.sh $a; done
 
@@ -108,8 +109,9 @@ tools/release/make_bundle.sh
 tar -C build/release -xf build/release/enzui-*.tar && build/release/enzui-*/installer/install.sh all
 ```
 
-On an Adreno 6xx phone Arch's own Turnip fails its test, so the GPU drivers of step 4 matter: without
-them the `gpu` step falls back to software rendering. Run `install.sh gpu` again after adding drivers.
+On an Adreno 6xx phone Arch's own Turnip fails its test, so the GPU drivers of step 4 matter: the `gpu`
+step tries the Turnip builds first, then Venus (the phone's own driver through the Venus server), and
+software rendering last. Run `install.sh gpu` again after adding drivers.
 `installer/install.sh all` from the checkout also works (it installs this computer's builds).
 The browser needs its WPE WebKit engine, cross-built from the enzim-webkit fork (`tools/wpe-cross/`,
 hours) into `build/wpe/`, installed into the chroot and the sysroot before the browser builds; without

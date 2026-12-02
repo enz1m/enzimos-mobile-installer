@@ -23,7 +23,10 @@ Open problems, roughly by importance.
 ## Platform
 - One phone tested (Mi 10T Pro, Adreno 650, kernel 4.19), on Android 15 (LineageOS 22.2) and Android 16
   (LineageOS 23.2). Other Android versions aren't tested (the installer warns). The shell needs Vulkan:
-  Adreno phones get Turnip; other GPUs fall back to software rendering (slow; the installer warns).
+  Adreno phones get Turnip; where no Mesa driver works, Venus (the phone's own Android driver through
+  the Venus server) comes next: about half Turnip's speed in the shell on an Adreno 650, about 3.5×
+  software rendering. Only that phone's driver has run it so far (Vulkan 1.1, 2021); software
+  rendering stays the last fallback (slow; the installer warns).
 - The scale is a whole number (Wayland's output scale): Auto takes Android's density rounded (440 dpi → 3×,
   320 → 2×, 560 → 4×), so a screen between Android's steps comes out a little larger or smaller than in
   Android (a 1440-pixel 560 dpi screen: 360 dp across at 4×, Android's 411); Settings → Display → Scale

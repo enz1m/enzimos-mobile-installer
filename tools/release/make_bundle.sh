@@ -112,7 +112,7 @@ tar --owner=0 --group=0 -C "$FS" -I "zstd -19 -T0" -cf "$OUT/payload/rootfs.tar.
 cp installer/install.sh installer/apps.tsv installer/packages.txt "$OUT/installer/"
 cp -a installer/gpu installer/defaults installer/fonts installer/sysusers-fallback.sh "$OUT/installer/"
 # the extra GPU drivers stay packed: the `gpu` step installs the ones the phone's GPU family can use
-if [ -d "$GPU" ]; then mkdir -p "$OUT/payload/gpu"; cp "$GPU"/*-aarch64.tar.zst "$GPU"/enz-vkprobe "$OUT/payload/gpu/" 2>/dev/null || true; fi
+if [ -d "$GPU" ]; then mkdir -p "$OUT/payload/gpu"; cp "$GPU"/*-aarch64.tar.zst "$GPU"/enz-vkprobe "$GPU"/venus-server.tar.zst "$OUT/payload/gpu/" 2>/dev/null || true; fi
 cp docs/INSTALL.md "$OUT/INSTALL.md"
 {
   echo "enzUI Mobile OS $VER"
@@ -123,6 +123,7 @@ cp docs/INSTALL.md "$OUT/INSTALL.md"
   echo "apps: $n$([ -n "$skipped" ] && echo " (not built:$skipped)")"
   echo "gpu drivers: $(ls "$GPU"/*-aarch64.tar.zst 2>/dev/null | xargs -r -n1 basename | sed 's/-aarch64.tar.zst//' | tr '\n' ' ')"
   echo "gpu probe: $([ -f "$GPU/enz-vkprobe" ] && echo included || echo 'not built (tools/gpu-probe/build.sh)')"
+  echo "venus server: $([ -f "$GPU/venus-server.tar.zst" ] && echo included || echo 'not built (tools/venus/build.sh)')"
   echo
   (cd "$OUT" && find payload -type f -exec sha256sum {} +)
 } > "$OUT/MANIFEST"

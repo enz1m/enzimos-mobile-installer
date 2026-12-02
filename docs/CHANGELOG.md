@@ -3,6 +3,10 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **The phone's own GPU driver as a fallback**: where no Mesa driver (Turnip) works, Linux apps now use
+  the phone's Android Vulkan driver through Mesa's Venus and a Venus server outside the chroot
+  (virglrenderer, our fork: mappable memory through AHardwareBuffers), before falling back to software
+  rendering. On an Adreno 650: Home's page swipe at ~42 fps (Turnip ~80, software ~12).
 - **Public repos**: the phone shell (`enzimos-mobile-shell`), the Android host (`enzimos-mobile-host`)
   and this installer are separate repos; the forks and apps carry their phone changes on
   `enzimos-mobile` branches, each pinning the others, and `tools/workspace.sh` checks out the commits
