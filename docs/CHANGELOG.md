@@ -410,6 +410,15 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- **Calls from Android apps (WhatsApp, Signal, Telegram…) on the call screen**: an app's call rings on
+  the shell's call screen like a phone call (the screen wakes; "WhatsApp call" under the caller), and
+  Answer / Decline / Hang up reach the app. Calls apps place through Android's Telecom (self-managed)
+  are followed as Telecom calls (mute, speaker, hold work through it); apps that only post a call
+  notification have their own Answer / Decline / Hang up actions fired, and answering opens the app's
+  call screen in the Android frame. "Open app" on the call screen shows the app (video, chat) with a
+  green "Call" chip back to the call screen; a call started inside the app keeps the app in front.
+  The app's duplicate incoming-call notification is left out. Tested with a test app ringing both
+  ways (incoming, outgoing, answer, decline, hang up on either side, screen off).
 - **Linux apps open links in Android apps**: what a Linux app or the browser can't open itself goes
   to the Android app that takes it, shown in the shell's Android frame: an app's own scheme (an OAuth
   sign-in answering the Android app that started it, which gets it even when other apps share the

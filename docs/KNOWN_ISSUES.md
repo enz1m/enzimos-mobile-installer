@@ -35,6 +35,10 @@ Open problems, roughly by importance.
 - Package name is still `com.example.compositorapp`; the APK is debug-signed.
 
 ## Apps and features
+- Android apps' calls: only tested with a test app built to ring the way WhatsApp / Signal do (Telecom
+  self-managed calls and call notifications), not with those apps themselves. A call answered on the
+  lock screen shows the app ("Open app") only after unlocking. Calls that only post a notification are
+  muted / put on speaker in the app's own screen (the call screen can't reach them).
 - Desktop portals the phone shell doesn't answer yet: Notification (apps use org.freedesktop.Notifications,
   which works), Inhibit (keeping the screen on), Background, Screenshot / ScreenCast, Print, Account,
   DynamicLauncher. AppChooser has no list to pick from: the app used before, else the first offered.
