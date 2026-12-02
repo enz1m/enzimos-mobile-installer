@@ -286,6 +286,12 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Desktop portals**: the shell answers xdg-desktop-portal for the Linux apps
+  (`XDG_CURRENT_DESKTOP=enzUI-phone`): a file chooser (open, open several, folders, save, save several;
+  a full window over the app, run as the apps' user, a tap opens a folder), Settings (light / dark and
+  the accent for GTK, Qt and other non-enzUI apps), Access (the full-screen permission prompt with the
+  request's own words), AppChooser (the app used before, else the first offered) and Email (Mail).
+  With AppChooser there, apps get the OpenURI portal too.
 - Lock screen: notifications (a card or a closed stack) are dismissed with a sideways swipe, as in the shade;
   a tap still opens one after unlocking.
 - Settings: Material-style header (bare back arrow, no filled circle), drill-in rows without "Change" / "Manage" / "Open" labels; touch-size presets carry a visual height
@@ -404,6 +410,13 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- **Linux apps open links in Android apps**: what a Linux app or the browser can't open itself goes
+  to the Android app that takes it, shown in the shell's Android frame: an app's own scheme (an OAuth
+  sign-in answering the Android app that started it, which gets it even when other apps share the
+  scheme), `intent:` and `market:` links. As on Android, a web link goes to an app only when the app
+  is verified (or approved) for its domain. The browser hands such navigations on (the engine stops
+  them); other apps through `enzui-android-open` (also the desktop entry for `intent:` / `market:`)
+  or the phone service's `org.enzim.Phone1.AndroidApps` (API 1.6).
 - **Android apps open things in the Linux apps**: enzUI is the default for what Android apps open:
   web links (Browser; enzUI holds the browser role), mail links (Mail), images, video, audio, PDF and
   EPUB (Photos, Music, Reader: a file in the shared folders opens in place, anything else is copied

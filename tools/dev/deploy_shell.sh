@@ -3,6 +3,10 @@
 # so a desktop-mode session reconnects (and the apps on the phone, Wayland clients, are closed)
 . "$(dirname "$0")/env.sh"
 A push "$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/phone-shell" /data/local/tmp/phone-shell.new >/dev/null || exit 1
+# the portals it serves (file chooser window, the portal files xdg-desktop-portal reads)
+A push "$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/enzui-file-chooser" /data/local/tmp/enzui-file-chooser.new >/dev/null || exit 1
+A push "$SHELL_DIR/data/portal/enzui-phone.portal" /data/local/tmp/enzui-phone.portal >/dev/null || exit 1
+A push "$SHELL_DIR/data/portal/enzui-phone-portals.conf" /data/local/tmp/enzui-phone-portals.conf >/dev/null || exit 1
 # the shell's own app icons (Clock, Settings, Phone) next to the enzim icons the apps use
 SHELL_ICONS="clock settings phone"
 for i in $SHELL_ICONS; do A push "$SHELL_DIR/assets/icons/$i.svg" /data/local/tmp/$i.svg >/dev/null; done
@@ -19,6 +23,14 @@ A shell '/debug_ramdisk/su -c "
   chmod 755 /data/local/tmp/chrootarch/usr/local/bin/phone-shell && chown 0:0 /data/local/tmp/chrootarch/usr/local/bin/phone-shell
   mv -f /data/local/tmp/enzui-keyring /data/local/tmp/chrootarch/usr/local/bin/enzui-keyring
   chmod 755 /data/local/tmp/chrootarch/usr/local/bin/enzui-keyring && chown 0:0 /data/local/tmp/chrootarch/usr/local/bin/enzui-keyring
+  mv -f /data/local/tmp/enzui-file-chooser.new /data/local/tmp/chrootarch/usr/local/bin/enzui-file-chooser
+  chmod 755 /data/local/tmp/chrootarch/usr/local/bin/enzui-file-chooser && chown 0:0 /data/local/tmp/chrootarch/usr/local/bin/enzui-file-chooser
+  P=/data/local/tmp/chrootarch/usr/share/xdg-desktop-portal; mkdir -p \$P/portals
+  mv -f /data/local/tmp/enzui-phone.portal \$P/portals/enzui-phone.portal && mv -f /data/local/tmp/enzui-phone-portals.conf \$P/enzui-phone-portals.conf
+  chmod 644 \$P/portals/enzui-phone.portal \$P/enzui-phone-portals.conf && chown 0:0 \$P/portals/enzui-phone.portal \$P/enzui-phone-portals.conf
+  # (the portal service reads its backends at start: the next call starts it again)
+  # (its process name is cut to 15 characters: found by its program)
+  for p in /proc/[0-9]*; do [ \"\$(readlink \$p/exe 2>/dev/null)\" = /data/local/tmp/chrootarch/usr/lib/xdg-desktop-portal ] && kill \${p#/proc/}; done
   mkdir -p /data/local/tmp/chrootarch/usr/local/share/enzim-icons
   for i in '"$SHELL_ICONS"'; do mv -f /data/local/tmp/\$i.svg /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg; chmod 644 /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg && chown 0:0 /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg; done
   am force-stop com.example.compositorapp; sleep 0.5

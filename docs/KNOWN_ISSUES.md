@@ -35,6 +35,12 @@ Open problems, roughly by importance.
 - Package name is still `com.example.compositorapp`; the APK is debug-signed.
 
 ## Apps and features
+- Desktop portals the phone shell doesn't answer yet: Notification (apps use org.freedesktop.Notifications,
+  which works), Inhibit (keeping the screen on), Background, Screenshot / ScreenCast, Print, Account,
+  DynamicLauncher. AppChooser has no list to pick from: the app used before, else the first offered.
+- A page redirecting to a web link an Android app is verified for stays in the browser (an app's own
+  scheme, intent: and market: links do go to the app). The file chooser shows the Linux home's
+  folders, not Android apps' documents (cloud drives).
 - Browser, pinch zoom is page zoom underneath (WPE has no visual zoom): the pinch itself is smooth (the last
   frame scaled), but as the fingers lift the page re-lays out at the new zoom, so text can rewrap (~0.3 s
   later); zooming out shows blank around the shrinking picture until then (only the visible part was drawn).

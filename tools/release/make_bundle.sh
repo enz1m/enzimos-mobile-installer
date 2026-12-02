@@ -55,10 +55,17 @@ if unzip -l "$OUT/payload/android/enzui-mobile-os.zip" | grep -q -E 'wifi-adb|se
 
 # ── the chroot's files
 install -Dm755 "$SHELL_BIN" "$FS/usr/local/bin/phone-shell"
+# the shell's portals: its file chooser window and the files xdg-desktop-portal reads
+install -Dm755 "${SHELL_BIN%/*}/enzui-file-chooser" "$FS/usr/local/bin/enzui-file-chooser"
+install -Dm644 "$SHELL_DIR/data/portal/enzui-phone.portal" "$FS/usr/share/xdg-desktop-portal/portals/enzui-phone.portal"
+install -Dm644 "$SHELL_DIR/data/portal/enzui-phone-portals.conf" "$FS/usr/share/xdg-desktop-portal/enzui-phone-portals.conf"
 install -Dm755 "$PHONED" "$FS/usr/local/bin/enzim-phoned"
 # the ordinary user's `sudo` (asked on screen; services/enzim-phone/src/phoned/admin.rs)
 install -Dm755 "$(dirname "$PHONED")/enzui-sudo" "$FS/usr/local/bin/enzui-sudo" && ln -sfn enzui-sudo "$FS/usr/local/bin/sudo"
 install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/org.enzim.Phone.service" "$FS/usr/share/dbus-1/services/org.enzim.Phone.service"
+# links Linux apps can't open, for the Android app that takes them (org.enzim.Phone1.AndroidApps)
+install -Dm755 "$SHELL_DIR/services/enzim-phone/data/enzui-android-open" "$FS/usr/local/bin/enzui-android-open"
+install -Dm644 "$SHELL_DIR/services/enzim-phone/data/org.enzim.AndroidApps.desktop" "$FS/usr/share/applications/org.enzim.AndroidApps.desktop"
 for i in clock settings phone; do install -Dm644 "$SHELL_DIR/assets/icons/$i.svg" "$FS/usr/local/share/enzim-icons/$i.svg"; done
 # the launcher the apps' Exec goes through (run as the ordinary user enzui; installer/apps.tsv)
 install -Dm755 tools/dev/enzui-app-launch.sh "$FS/usr/local/bin/enzui-app-launch"

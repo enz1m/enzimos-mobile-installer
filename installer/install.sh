@@ -696,6 +696,8 @@ chmod 755 $R
 # Android's ranges) it runs as (its keyring: oo7 on its bus, enzim-browser-launch)
 [ -f $R/etc/ld.so.conf.d/usr-local.conf ] || echo /usr/local/lib > $R/etc/ld.so.conf.d/usr-local.conf
 chroot $R /usr/bin/ldconfig
+# (the bundle's desktop entries take their link and file types: xdg-open reads the cache)
+chroot $R /usr/bin/update-desktop-database -q /usr/share/applications 2>/dev/null || true
 if [ -x $R/usr/local/bin/enzim-browser ]; then
   [ -f $R/run/.containerenv ] || { mkdir -p $R/run; echo 'engine="enzui-phone-chroot"' > $R/run/.containerenv; chmod 644 $R/run/.containerenv; }
   grep -q ^enzweb: $R/etc/passwd || chroot $R /usr/bin/useradd -u 5901 -U -m -s /usr/bin/nologin enzweb
