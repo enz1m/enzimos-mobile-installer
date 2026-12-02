@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# The phone's stand-in for the desktop shell's scripts/launch-desktop-app (installed to
+# /opt/enzimos-shell/scripts by install_desktop_shell.sh). The shell's Apps start the phone's own apps:
+# the phone shell starts them as phone apps (as the phone's apps' user, enzui-app-launch: its data, the
+# phone's session bus; one instance shared with the phone) and window forwarding shows them on the desktop. Without a phone
+# shell listening (no FIFO) the phone's build is started here, as the desktop's user.
+set -euo pipefail
+app=${1:-}
+case "$app" in
+files-app) id=io.github.enzui.Files.desktop ;;
+text-app) id=io.github.enzui.Text.desktop ;;
+terminal-emulator) id=io.github.enzui.Terminal.desktop ;;
+task-manager-app) id=io.github.enzui.TaskManager.desktop ;;
+# the desktop shell's Search (phone mode) and its other launches: a desktop-entry id
+*.desktop) id=$app ;;
+*) echo 'Unknown app' >&2; exit 2 ;;
+esac
+# (the phone's shared dir, outside the session's private runtime)
+fifo=/androidcache/hypr-run/phone-launch
+# (the phone shell keeps the FIFO open; if it's restarting, the write would wait: 2 s at most)
+if [ -p "$fifo" ] && timeout 2 sh -c 'printf "%s\n" "$1" > "$2"' _ "$id" "$fifo"; then
+  exit 0
+fi
+: "${WAYLAND_DISPLAY:?Launch from the nested desktop}"
+logs=$XDG_RUNTIME_DIR/enzui-desktop/apps
+mkdir -p "$logs"
+[ -S /tmp/phone-shell-dbus.sock ] && export DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/phone-shell-dbus.sock
+unset DISPLAY ENZ_FORM_FACTOR MESA_LOADER_DRIVER_OVERRIDE ENZUI_TEST_FRAME
+exec "/usr/local/bin/$app" >> "$logs/$app.log" 2>&1

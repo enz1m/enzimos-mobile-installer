@@ -1,0 +1,5 @@
+Camera
+Chromium
+Firefox
+Volume Control
+Weather

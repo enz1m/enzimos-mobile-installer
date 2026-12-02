@@ -1,0 +1,27 @@
+#!/usr/bin/python3
+"""PAM helper (pam_exec expose_authtok) of the desktop's lock in desktop mode: the typed secret is the
+phone's PIN, checked by the phone shell (root, the PIN's owner) over its socket (desktop_lock.rs in the
+phone shell); the phone's lock-out applies there. Exit 0: unlock."""
+import socket
+import sys
+
+SOCKET = "/androidcache/hypr-run/phone-pin.sock"
+
+
+def main():
+    secret = sys.stdin.buffer.read(256).split(b"\0", 1)[0].rstrip(b"\r\n")
+    if not secret or b"\n" in secret:
+        return 1
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(5)
+            s.connect(SOCKET)
+            s.sendall(secret + b"\n")
+            reply = s.makefile("rb").readline().strip()
+    except OSError:
+        return 1
+    return 0 if reply == b"ok" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,124 @@
+#!/bin/sh
+# /usr/local/bin/enzui-app-launch <program> [args…]: the Exec of the enzim apps' .desktop entries
+# (installer/apps.tsv). Started as root (the shell, a portal, xdg-open), it runs the app as the
+# ordinary user `enzui` (uid 5900): no capabilities, no_new_privs, its own home (/home/enzui) and
+# runtime folder. A bug in an app's parsers (a mail, a PDF, a photo) then doesn't get root on the
+# phone. Already unprivileged (an app opening another): runs the program as it is.
+#
+# Way back: `touch /etc/enzui/apps-as-root` runs the apps as root again, with root's home and
+# data (what they saved as enzui stays in /home/enzui). Demo mode
+# (screen recordings, scratch data under root's home) runs them as root too.
+#
+# What the user gets (docs/SECURITY.md):
+# - shared storage: ~/Pictures, ~/DCIM, … are binds of the folders behind Android's FUSE view
+#   (/data/media/0; magisk_module/link-storage.sh), which enzui reaches through its media_rw group
+#   (FUSE itself answers only root, shell and system)
+# - the session bus admits enzui (/etc/dbus-1/session.d/enzui.conf), PulseAudio's socket is
+#   bound into its runtime folder, the shell's enzUI theme is shown read-only in its config
+# - no binder and no hardware bridge (below)
+# - its data: the first launch copies the apps' folders from root's home (root's stay, for the way
+#   back)
+U=enzui
+if [ "$(id -u)" != 0 ] || [ -e /etc/enzui/apps-as-root ] || [ -n "$MAIL_APP_DEMO" ] || ! id -u $U >/dev/null 2>&1; then
+  exec "$@"
+fi
+# Its own mount namespace (the kernel has mount namespaces, only user ones are missing), where
+# the shell's hardware bridge is /dev/null: an app can't use the bridge's commands (texts,
+# settings, calls) itself; it goes through the phone service (phoned), which asks the user.
+# (Android's binder is out of reach in the whole chroot already: its /dev is a non-recursive bind,
+# without /dev/binderfs, so /dev/binder & co. point nowhere. Keep that bind non-recursive.)
+# The chroot's / isn't a mount point, so unshare can't change the propagation of everything:
+# /androidcache is made a slave first (it is shared with Android's own mount), so the bind
+# can never leave this namespace; if that fails, nothing is mounted.
+if [ -z "$ENZUI_APP_NS" ] && unshare --mount --propagation unchanged true 2>/dev/null; then
+  ENZUI_APP_NS=1 exec unshare --mount --propagation unchanged -- "$0" "$@"
+fi
+if [ -n "$ENZUI_APP_NS" ] && [ -S /androidcache/android-bridge.sock ] && mount --make-rslave /androidcache; then
+  mount --bind /dev/null /androidcache/android-bridge.sock
+fi
+UID_=$(id -u $U); H=/home/$U; R=/run/user/$UID_
+mkdir -p "$R" && chown $U:$U "$R" && chmod 700 "$R"
+mkdir -p "$H" && chown $U:$U "$H" && chmod 750 "$H"
+for d in .config .local .local/share .local/state .cache; do
+  [ -d "$H/$d" ] || { mkdir -p "$H/$d" && chown $U:$U "$H/$d"; }
+done
+# the session bus admits enzui (the shell's bus runs as root; D-Bus admits only its own user
+# unless told otherwise). A bus started before this file existed reloads its configuration.
+C=/etc/dbus-1/session.d/enzui.conf
+if [ ! -f $C ]; then
+  mkdir -p ${C%/*}
+  cat > $C <<'CONF'
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<!-- enzim apps run as enzui on the shell's session bus (enzui-app-launch) -->
+<busconfig>
+  <policy context="default">
+    <allow user="enzui"/>
+  </policy>
+</busconfig>
+CONF
+  chmod 644 $C
+  [ -n "$DBUS_SESSION_BUS_ADDRESS" ] && dbus-send --session --type=method_call --dest=org.freedesktop.DBus \
+    /org/freedesktop/DBus org.freedesktop.DBus.ReloadConfig >/dev/null 2>&1
+fi
+(
+  flock 9
+  # the shell's enzUI theme (root's, under a 0750 /root), read-only: the apps follow it live
+  T=$H/.config/enzui
+  if [ -d /root/.config/enzui ] && ! mountpoint -q "$T"; then
+    mkdir -p "$T" && chown $U:$U "$T" && mount --bind /root/.config/enzui "$T" && mount -o remount,bind,ro "$T"
+  fi
+  # the apps' data from root's home, once per folder (copied: root's stays for the way back). The
+  # marker lists what was done; an app switched later gets its folders when it is added here
+  M=$H/.local/state/enzui-migrated
+  FIRST=".config/files-app
+    .local/share/calendar-app .local/share/enz-calculator .local/share/enz-messages
+    .local/share/enzui-remote .local/share/enzui-video .local/share/music-app
+    .local/share/reader-app .local/share/text-app .local/share/Trash
+    .local/state/enz-photos .local/state/io.github.enzui.Calendar .local/state/mail-app
+    .local/state/reader-app .local/state/task-manager-app
+    .cache/enz-photos .cache/music-app .cache/thumbnails"
+  # (an older marker without the list: those folders were copied)
+  if [ -e "$M" ] && ! grep -qxF .config/files-app "$M"; then
+    for d in $FIRST; do echo "$d"; done >> "$M"
+  fi
+  for d in $FIRST .local/share/store-app .cache/store-app; do
+    grep -qxF "$d" "$M" 2>/dev/null && continue
+    if [ -d "/root/$d" ] && [ ! -e "$H/$d" ]; then
+      mkdir -p "$H/${d%/*}" && cp -a "/root/$d" "$H/$d" && chown -R $U:$U "$H/$d"
+    fi
+    echo "$d" >> "$M"
+  done
+  chown $U:$U "$M"
+  # sound: PulseAudio (root, anonymous clients allowed) keeps its socket in a root-only /tmp/pulse;
+  # the socket is bound into the runtime folder (again each launch: a restarted PulseAudio makes a
+  # new socket; apps already running keep their connection)
+  if [ -S /tmp/pulse/native ]; then
+    mkdir -p "$R/pulse" && chown $U:$U "$R/pulse"
+    while umount "$R/pulse/native" 2>/dev/null; do :; done
+    touch "$R/pulse/native" && mount --bind /tmp/pulse/native "$R/pulse/native"
+  fi
+) 9>/run/enzui-app-launch.lock
+# Store installs into the user's own Flatpak installation: the first time, it gets root's
+# per-user repositories (name, address and signing key; the apps themselves can't start on this
+# kernel for anyone: bubblewrap)
+if [ "${1##*/}" = store-app ] && ! grep -qxF flatpak-remotes "$H/.local/state/enzui-migrated" 2>/dev/null; then
+  flatpak remotes --user --columns=name,url 2>/dev/null | while read -r name url; do
+    key=/root/.local/share/flatpak/repo/$name.trustedkeys.gpg
+    [ -n "$url" ] || continue
+    imp=""
+    if [ -f "$key" ] && cp "$key" "$R/.remote-key" && chown $U:$U "$R/.remote-key"; then imp=--gpg-import=$R/.remote-key; fi
+    setpriv --reuid=$U --regid=$U --init-groups env -i HOME=$H PATH=/usr/bin \
+      flatpak remote-add --user --if-not-exists $imp "$name" "$url" >/dev/null 2>&1
+    rm -f "$R/.remote-key"
+  done
+  echo flatpak-remotes >> "$H/.local/state/enzui-migrated"
+fi
+P=""
+[ -S "$R/pulse/native" ] && P="PULSE_SERVER=unix:$R/pulse/native"
+# files the user makes are group-writable: in shared storage (group media_rw) Android's apps can
+# change and delete them as well as read them
+umask 002
+exec setpriv --reuid=$U --regid=$U --init-groups --no-new-privs --inh-caps=-all --bounding-set=-all \
+  env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u ENZUI_APP_NS \
+  HOME=$H USER=$U LOGNAME=$U XDG_RUNTIME_DIR="$R" $P "$@"

@@ -1,0 +1,217 @@
+{
+ "contacts": [
+  {
+   "name": "Alex Rivera",
+   "number": "+1 555 0100"
+  },
+  {
+   "name": "Mia Chen",
+   "number": "+1 555 0101"
+  },
+  {
+   "name": "Jonas Weber",
+   "number": "+1 555 0102"
+  },
+  {
+   "name": "Priya Patel",
+   "number": "+1 555 0103"
+  },
+  {
+   "name": "Sam Okafor",
+   "number": "+1 555 0104"
+  },
+  {
+   "name": "Lena Novak",
+   "number": "+1 555 0105"
+  },
+  {
+   "name": "Mom",
+   "number": "+1 555 0106"
+  },
+  {
+   "name": "Dr. Hughes Dental",
+   "number": "+1 555 0107"
+  },
+  {
+   "name": "Noah Kim",
+   "number": "+1 555 0108"
+  },
+  {
+   "name": "Emma Laurent",
+   "number": "+1 555 0109"
+  },
+  {
+   "name": "Carlos Mendes",
+   "number": "+1 555 0110"
+  },
+  {
+   "name": "Yuki Tanaka",
+   "number": "+1 555 0111"
+  },
+  {
+   "name": "Office Front Desk",
+   "number": "+1 555 0112"
+  },
+  {
+   "name": "Grace Miller",
+   "number": "+1 555 0113"
+  }
+ ],
+ "calls": [
+  {
+   "name": "Mia Chen",
+   "number": "+1 555 0101",
+   "type": "Missed",
+   "ago_min": 9
+  },
+  {
+   "name": "Mom",
+   "number": "+1 555 0106",
+   "type": "Incoming",
+   "ago_min": 95,
+   "duration_s": 754
+  },
+  {
+   "name": "Alex Rivera",
+   "number": "+1 555 0100",
+   "type": "Outgoing",
+   "ago_min": 180,
+   "duration_s": 212
+  },
+  {
+   "name": "Dr. Hughes Dental",
+   "number": "+1 555 0107",
+   "type": "Incoming",
+   "ago_min": 300,
+   "duration_s": 95
+  },
+  {
+   "name": "Jonas Weber",
+   "number": "+1 555 0102",
+   "type": "Outgoing",
+   "ago_min": 1460,
+   "duration_s": 1320
+  },
+  {
+   "name": "Priya Patel",
+   "number": "+1 555 0103",
+   "type": "Missed",
+   "ago_min": 1600
+  },
+  {
+   "name": "Sam Okafor",
+   "number": "+1 555 0104",
+   "type": "Incoming",
+   "ago_min": 2900,
+   "duration_s": 48
+  },
+  {
+   "name": "Lena Novak",
+   "number": "+1 555 0105",
+   "type": "Outgoing",
+   "ago_min": 4300,
+   "duration_s": 403
+  },
+  {
+   "name": "Office Front Desk",
+   "number": "+1 555 0112",
+   "type": "Incoming",
+   "ago_min": 5800,
+   "duration_s": 130
+  },
+  {
+   "name": "Noah Kim",
+   "number": "+1 555 0108",
+   "type": "Outgoing",
+   "ago_min": 8700,
+   "duration_s": 615
+  }
+ ],
+ "sms": [
+  {
+   "address": "+1 555 0101",
+   "body": "Are we still on for dinner tonight?",
+   "incoming": true,
+   "ago_min": 14
+  },
+  {
+   "address": "+1 555 0101",
+   "body": "Yes! 7:30 at the Italian place?",
+   "incoming": false,
+   "ago_min": 12
+  },
+  {
+   "address": "+1 555 0101",
+   "body": "Perfect. I'll book a table for two",
+   "incoming": true,
+   "ago_min": 11
+  },
+  {
+   "address": "+1 555 0100",
+   "body": "Did you see the new build? The floating tab bar looks great",
+   "incoming": true,
+   "ago_min": 160
+  },
+  {
+   "address": "+1 555 0100",
+   "body": "Thanks! Glass blur with almost no cost",
+   "incoming": false,
+   "ago_min": 158
+  },
+  {
+   "address": "+1 555 0100",
+   "body": "Let's demo it on Friday",
+   "incoming": true,
+   "ago_min": 150
+  },
+  {
+   "address": "+1 555 0106",
+   "body": "Call me when you're free, nothing urgent ❤️",
+   "incoming": true,
+   "ago_min": 120
+  },
+  {
+   "address": "+1 555 0106",
+   "body": "Will do, in a meeting until 4",
+   "incoming": false,
+   "ago_min": 118
+  },
+  {
+   "address": "+1 555 0102",
+   "body": "Train is delayed 20 minutes",
+   "incoming": true,
+   "ago_min": 1500
+  },
+  {
+   "address": "+1 555 0102",
+   "body": "No worries, I'll grab coffee",
+   "incoming": false,
+   "ago_min": 1495
+  },
+  {
+   "address": "+1 555 0107",
+   "body": "Reminder: your appointment is Tue 10:00. Reply C to confirm",
+   "incoming": true,
+   "ago_min": 2600
+  },
+  {
+   "address": "+1 555 0107",
+   "body": "C",
+   "incoming": false,
+   "ago_min": 2590
+  },
+  {
+   "address": "+1 555 0103",
+   "body": "Photos from the hike are up 🏔️",
+   "incoming": true,
+   "ago_min": 4400
+  },
+  {
+   "address": "+1 555 0109",
+   "body": "Bonne nuit! See you at the conference",
+   "incoming": true,
+   "ago_min": 7000
+  }
+ ],
+ "notifications": []
+}

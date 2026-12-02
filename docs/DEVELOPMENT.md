@@ -1,0 +1,112 @@
+# Development
+
+Everything is built on an x86_64 Linux machine and pushed to the phone over ADB.
+
+## Toolchain
+
+```bash
+tools/dev/setup_toolchain.sh check   # report
+tools/dev/setup_toolchain.sh         # set up what's missing
+```
+
+- **Rust**: the version in the shell repo's `rust-toolchain.toml`, targets `aarch64-unknown-linux-gnu` (shell,
+  services, apps) and `aarch64-linux-android` (compositor); `cargo install cargo-ndk`.
+- **Android**: SDK + NDK 27 (the host repo's `local.properties`: `sdk.dir=`, `ndk.dir=`); Gradle comes with `./gradlew`.
+- **Cross C toolchain** for the chroot binaries: zig 0.14 as `zig cc -target aarch64-linux-gnu.2.38`
+  (wrappers `aarch64-cc.sh` / `aarch64-ar.sh`) and an aarch64 **sysroot** pulled from a phone's chroot
+  (pkg-config and the linker resolve against it). Both live in `$SCRATCH` (see `tools/dev/env.sh`) with
+  the build caches (~40 GB); default `~/.cache/enzui-mobile-build`. Keep build trees out of snapshotted
+  directories: `$SCRATCH` and the host repo's `android/build` and `android/src/main/rust/target` can be
+  symlinks into a volume that isn't snapshotted.
+- **The workspace** (`tools/workspace.sh`, README): every repo checked out side by side at the commits
+  `workspace.tsv` pins. Builds use the workspace's enzUI / iced / WebKit adapter / Smithay checkouts
+  (`ENZ_LOCAL_FORKS=0`: the revisions the repos pin on GitHub instead). Desktop mode also needs the
+  desktop shell's submodules: `tools/workspace.sh --with-desktop`.
+
+`tools/dev/env.sh` holds the per-machine settings; override with `ENZ_DEVICE=<serial or ip:port>` (default:
+adb's only device), `ENZ_WORKSPACE=<folder>` and `SCRATCH=<folder>`.
+
+## Build and deploy
+
+| What | Build | Deploy (restarts it on the phone) |
+| --- | --- | --- |
+| CompositorApp (APK + module zip) | `tools/dev/build_app.sh` | `tools/dev/deploy_app.sh` |
+| phone-shell | `tools/dev/build_shell.sh` | `tools/dev/deploy_shell.sh` |
+| enzim-phoned and `enzui-sudo` (installed as `sudo`) | `tools/dev/build_services.sh` | `tools/dev/deploy_services.sh` |
+| an enzim app | `tools/dev/build_enzui_app.sh <app>` | `tools/dev/deploy_enzim_app.sh <app>` |
+| WPE WebKit engine (the browser's) | `tools/wpe-cross/` (hours: on a big VM, see below) | `tools/dev/install_wpe.sh` |
+| Desktop mode: the enzimOS compositor (enz-hyprland + libraries + the shell's scene plugin) | `desktop/displaylink/build_desktop_compositor.sh` (~15 min from scratch; sysroot from the phone) | `desktop/displaylink/install_desktop_compositor.sh` |
+| Desktop mode: the enzimOS desktop shell, its config, launcher scripts, packages | `desktop/displaylink/build_desktop_shell.sh` | `desktop/displaylink/install_desktop_shell.sh` |
+| Desktop mode: the session script | (none) | `desktop/displaylink/hyprland-nested.sh auto` (installs and restarts it) |
+
+- Builds use `CARGO_BUILD_JOBS=6` (RAM). Run one build at a time; `./gradlew --stop` after APK builds.
+- A framework change (enzUI / iced fork) reaches the shell on its next build and each app on its next
+  build: rebuild all apps when it matters (`for a in task-manager text files mail messages video music
+  photos store calculator calendar reader terminal remote; do …; done`).
+- Never copy over a running binary: the deploy scripts push `*.new`, `mv -f` and restart.
+- The browser (`apps/browser` in the workspace) needs the aarch64 WPE WebKit engine (enzim-webkit fork) in the
+  phone's chroot and in the cross sysroot: `tools/dev/install_wpe.sh build/wpe/wpe-aarch64.tar.zst` does
+  both. Building the engine itself is a cross-build of the whole WebKit (~4,700 steps):
+  `tools/wpe-cross/` (Arch x86_64 chroot + Arch Linux ARM sysroot; `setup.sh`, `libwpe.sh`, `flite.sh`,
+  then `build.sh configure | build | install | package` inside the chroot). On an 8-core, 50 GB Google
+  Colab CPU VM (High-RAM, ~0.26 units/h; no GPU needed) it took about 2 hours. Apps without a
+  `rust-toolchain.toml` (the browser) build with the shell's pinned toolchain.
+- `deploy_app.sh` refreshes `build/enzui-mobile-os.zip`; it must never contain dev-only files
+  (`/data/adb/service.d/00-wifi-adb.sh` stays on the dev phone): `unzip -l build/enzui-mobile-os.zip`.
+
+## Test on the phone
+
+| Script | Does |
+| --- | --- |
+| `tools/dev/awake.sh` | exits 1 unless the screen is on (run before any scripted tap) |
+| `tools/dev/wake.sh` | wakes the screen and restarts phone-shell (which starts unlocked) — **dev only** |
+| `tools/dev/in.sh <input args>` | `adb shell input …` only while the screen is on (refuses otherwise) |
+| `tools/dev/browser.sh [url]` | restarts the sandboxed browser through its launcher on `url`, waits until it is up (log: chroot `/tmp/browser.log`) |
+| `tools/dev/shot.sh NAME` | screenshot → `build/shots/NAME.png` (+ a 1/3-size copy) |
+| `tools/dev/rec.sh NAME SECS "cmds"` | screen recording → frame grid (animations, gestures) |
+| `tools/dev/launch_app.sh BIN [args]` | start a chroot app with the shell's environment (as root; as the apps run: `launch_app.sh /usr/local/bin/enzui-app-launch /usr/local/bin/<binary>`) |
+| `tools/dev/pinch.sh CX CY D0 D1 [MS] [ANGLE]` | a real two-finger pinch (kernel multi-touch on the touchscreen; screen px, fingers D0 → D1 apart, vertical by default); refuses on a sleeping screen |
+| `tools/dev/touch.sh "down X Y; hold MS; move X Y MS; up"` | a one-finger path on the real touchscreen at ~120 Hz (long-press, drag); `input motionevent` sends one event per process (~40 ms apart), too slow to judge smoothness |
+| `tools/dev/applink_server.sh [stop]` | (re)start the App Link server on the phone by hand (log: `/data/local/tmp/applink.log`); `ENZ_APPLINK_SHOT=<dir> enz-applink [--open …]` self-tests the PC app (the host repo's `applink/README.md`) |
+| `tools/dev/osk_type.sh "text"` | type through the shell's keyboard (it must be open) |
+| `tools/collect_logs.sh` | bug-report archive from the phone (`build/logs-<time>.tar.gz`; read it before sharing) |
+| `tools/dev/test_enzui_app.sh <app dir> [filter]` | an enzim app's unit tests, cross-built and run in the chroot (as root; `ENZ_TEST_USER=enzui` / `enzweb`) |
+| `tools/dev/bridge.sh '<json>'` | one bridge command (e.g. `simulate_incoming_call`, `shell_action` `settings:<page>`) |
+| `touch /data/local/tmp/enz-frame-probe` | (on the phone) Home's frame intervals per animation burst in logcat: `FrameProbe: N frames, median / p90 / max` (frame_probe.rs); remove the file when done |
+| `desktop/displaylink/monitor_shot.sh NAME [scale]` | what desktop mode sends to the dock's monitor → `build/shots/NAME.png` |
+| `tools/dev/device/*.sh` | run *on the phone* as root: `gdb.sh` (shell backtraces), `thr.sh PID` (threads' wait states), `notify.sh` (test notification), `mpris.sh` / `killmpris.sh` (fake media player), `soak.sh` (gesture soak loop) |
+
+### Unit tests
+
+| Suite | How |
+| --- | --- |
+| shell | in the shell repo: `cargo test --release` (on the build machine) |
+| phoned, `enzui-sudo` | in the shell repo: `cd services/enzim-phone && cargo test --release --features service` |
+| compositor (host repo, `android/src/main/rust`) | Android-only crates: `cargo ndk -t arm64-v8a -P 30 test --release --no-run` (API 30: older levels lack `posix_spawn`), push the test binary and `android/src/main/jniLibs/arm64-v8a/libxkbcommon.so` to one folder in `/data/local/tmp`, run it there with `LD_LIBRARY_PATH=.` |
+| enzim apps | `tools/dev/test_enzui_app.sh` (above) |
+| Secret Service (oo7, through the enzUI credential store) | `ENZ_TEST_USER=enzui ENZ_TEST_ENV="DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/phone-shell-dbus.sock" tools/dev/test_enzui_app.sh browser "system_secret_service_roundtrip --include-ignored"` (a fixture login, removed after) |
+| iced fork | `cd enzui/enzim-iced && cargo test -p iced_widget --lib` (a debug build: the widget tests' null renderer exists only with debug assertions) |
+| enzUI fork | in `enzui/enzui`: `cargo test -p <crate> --lib` (it pins the iced fork's `enzimos-mobile` commit) |
+| MMS codec | in the host repo: `tests/test_mms_pdu.sh` |
+
+Touch coordinates are physical pixels (1080 × 2400, 3 px per dp); `adb shell input motionevent
+DOWN/MOVE/UP x y` holds a finger down. Measure tap targets on full-resolution screenshots.
+
+Profiling the shell: `simpleperf record -p <phone-shell pid> --call-graph dwarf` on the phone; for symbols,
+relink once with `cargo rustc --release --target aarch64-unknown-linux-gnu --bin phone-shell -- -C strip=none
+-C link-arg=-g` (same env as `build_shell.sh`) and deploy that build while profiling.
+`ENZUI_RENDER_PASS_TRACE=1|2` in the shell's environment prints each frame's render passes (enzim-iced).
+
+**Test hygiene:** restore every setting a test changes; never tap the Wi-Fi or
+Flight tiles (ADB runs over Wi-Fi); gesture tests in Files / Photos / Mail only in scratch folders (the
+home folders are the phone's real files); never print message, contact or location contents.
+
+## Logs
+
+- phone-shell: `/data/local/tmp/phone-shell.log` (`.prev.log` = the previous compositor session)
+- compositor: `adb logcat -s RustStdoutStderr CompositorActivity`
+- boot service: `/data/local/tmp/enzui-boot.log`
+
+## Docs to keep current
+
+`docs/CHANGELOG.md` (one line per user-visible change) and `docs/KNOWN_ISSUES.md`.

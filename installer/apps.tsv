@@ -1,0 +1,20 @@
+# The enzim apps: installed by installer/install.sh (bundle) and tools/dev/deploy_enzim_app.sh.
+# Tab-separated: app, binary, desktop id, name, icon (the shell repo's assets/icons), categories, comment, exec (empty: /usr/local/bin/<binary>)
+# exec enzui-app-launch …: the app runs as the ordinary user enzui (docs/SECURITY.md); every app does,
+# but the browser (its own launcher drops to enzweb). Terminal's administrator commands go through
+# `sudo` (enzui-sudo: asked on the phone's screen); Store installs into the user's Flatpak installation.
+task-manager	task-manager-app	io.github.enzui.TaskManager	Task Manager	taskmanager	System;Monitor;	Apps, processes and system performance	/usr/local/bin/enzui-app-launch /usr/local/bin/task-manager-app
+text	text-app	io.github.enzui.Text	Text	text	Utility;TextEditor;	Text editor	/usr/local/bin/enzui-app-launch /usr/local/bin/text-app
+files	files-app	io.github.enzui.Files	Files	files	System;FileManager;	Browse your files	/usr/local/bin/enzui-app-launch /usr/local/bin/files-app
+mail	mail-app	io.github.enzui.Mail	Mail	mail	Network;Email;	Email	/usr/local/bin/enzui-app-launch /usr/local/bin/mail-app
+messages	enz-messages	io.github.enzui.Messages	Chats	messages	Network;Chat;	Signal, Matrix and WhatsApp	/usr/local/bin/enzui-app-launch /usr/local/bin/enz-messages
+video	video-app	io.github.enzui.Video	Videos	video	AudioVideo;Video;Player;	Video player	/usr/local/bin/enzui-app-launch /usr/local/bin/video-app
+music	music-app	io.github.enzui.Music	Music	music	AudioVideo;Audio;Player;	Music, radio and podcasts	/usr/local/bin/enzui-app-launch /usr/local/bin/music-app
+photos	enz-photos	io.github.enzui.Photos	Photos	photos	Graphics;Viewer;	Your photos and videos	/usr/local/bin/enzui-app-launch /usr/local/bin/enz-photos
+store	store-app	io.github.enzui.Store	Store	store	System;PackageManager;	Install and update apps	/usr/local/bin/enzui-app-launch /usr/local/bin/store-app
+calculator	enz-calculator	org.enzimos.Calculator	Calculator	calculator	Utility;Calculator;	Calculator, unit conversion and history	/usr/local/bin/enzui-app-launch /usr/local/bin/enz-calculator
+calendar	calendar-app	io.github.enzui.Calendar	Calendar	calendar	Office;Calendar;	Events and reminders	/usr/local/bin/enzui-app-launch /usr/local/bin/calendar-app
+reader	reader-app	io.github.enzui.Reader	Reader	reader	Office;Viewer;	PDF, EPUB and comic books	/usr/local/bin/enzui-app-launch /usr/local/bin/reader-app
+terminal	terminal-emulator	io.github.enzui.Terminal	Terminal	terminal	System;TerminalEmulator;	Local shells and SSH	/usr/local/bin/enzui-app-launch /usr/local/bin/terminal-emulator
+browser	enzim-browser	org.enzim.Browser	Browser	browser	Network;WebBrowser;	Explore the web	/usr/local/bin/enzim-browser-launch
+remote	remote-app	io.github.enzui.Remote	Remote	remote	Network;RemoteAccess;	VNC, RDP, SPICE and Moonlight remote desktops	/usr/local/bin/enzui-app-launch /usr/local/bin/remote-app

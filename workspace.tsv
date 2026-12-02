@@ -1,0 +1,24 @@
+# The enzimOS mobile workspace: <path in the workspace>, repository, branch, pinned commit.
+# tools/workspace.sh checks each one out at its commit (--latest: the branch tip).
+os/enzimos-mobile-shell	https://github.com/enz1m/enzimos-mobile-shell.git	main	627b20adaed64a4b5468ca1f44852378d83576c4
+os/enzimos-mobile-host	https://github.com/enz1m/enzimos-mobile-host.git	main	f199caaaea29f8e8b0d5a881837ffe670976c4f6
+os/enzim-smithay	https://github.com/enz1m/enzim-smithay.git	enzimos-mobile	6e3cae2c1154ccb351d4f24f3c4c4d3317d45be1
+os/enzimos-shell	https://github.com/enz1m/enzimos-shell.git	enzimos-mobile	30b9ba97bc52973c4f5dd683d27c726b8ad54526
+enzui/enzui	https://github.com/enz1m/enzui.git	enzimos-mobile	627ed2e55c02d64d275adc7358b0e6d5026fe667
+enzui/enzim-iced	https://github.com/enz1m/enzim-iced.git	enzimos-mobile	b356564b8fb10ae92cac495ef75421a438444c8e
+enzui/enzim-webkit-rs	https://github.com/enz1m/enzim-webkit-rs.git	enzimos-mobile	2ee471ef358c67085abf60719f0a50c4ec46b72a
+apps/browser	https://github.com/enz1m/enzim-browser.git	enzimos-mobile	a3f9a604e0633d810be99b3e4acdfadcfd589916
+apps/calculator	https://github.com/enz1m/calculator.git	enzimos-mobile	98dd02f18975bde01cc8bb930080caf03f9d9ec8
+apps/calendar	https://github.com/enz1m/calendar.git	enzimos-mobile	382514f87e6f3e1a9cda6022ef833add01ca04ea
+apps/files	https://github.com/enz1m/files.git	enzimos-mobile	8511b663eeefc30ac7e28d2e98816d745a45f616
+apps/mail	https://github.com/enz1m/mail.git	enzimos-mobile	b14e6e0732bf4e008a5c95aaf3fc555786653312
+apps/messages	https://github.com/enz1m/messages.git	enzimos-mobile	62a58cdb573ec49e17e2a3cab3530e38c81776f7
+apps/music	https://github.com/enz1m/music.git	enzimos-mobile	89793e198c58591ee9a53d72f8dd852ab27241cd
+apps/photos	https://github.com/enz1m/photos.git	enzimos-mobile	d88134eabf4734161f9aad1c33b09e4d261b13c2
+apps/reader	https://github.com/enz1m/reader.git	enzimos-mobile	a213c72673a01a0b5bc82a81e972bfab86cc7b44
+apps/remote	https://github.com/enz1m/remote.git	enzimos-mobile	6b39cfb830e03a178b9851c3e2ee4375415ffa1a
+apps/store	https://github.com/enz1m/store.git	enzimos-mobile	4a31057db7bf9f92d20c3374881579a6cea5a0b8
+apps/task-manager	https://github.com/enz1m/task-manager.git	enzimos-mobile	f14db730a10ee9bf05343c238340964a4554c43b
+apps/terminal	https://github.com/enz1m/terminal.git	enzimos-mobile	5b8779f1c558f9dc5a5ccade5e936295fd7b2347
+apps/text	https://github.com/enz1m/text.git	enzimos-mobile	15221ef3990ba61417219549efe851e66181ec6d
+apps/video	https://github.com/enz1m/video.git	enzimos-mobile	98bc75d954449ab416d378689d3abbd51e62ad67

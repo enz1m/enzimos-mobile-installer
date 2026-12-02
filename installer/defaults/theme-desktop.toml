@@ -1,0 +1,79 @@
+# The desktop's theme in desktop mode, made by the phone shell from the phone's theme
+# (desktop sizing, window buttons): edits here are replaced; change the phone's theme.
+# enzUI shared theme. Every enzUI application reads this file.
+# Omitted values inherit from the built-in enzUI Nebula default.
+version = 1
+mode = "dark"
+
+[typography]
+
+[light.palette]
+accent = "#004b97"
+accent_hover = "#004084"
+accent_pressed = "#003671"
+accent_soft = "#d7e8ff"
+background = "#e4e8ed"
+border = "#82878c"
+border_strong = "#5f646a"
+button_primary_bg = "#ffffff"
+button_primary_hover_bg = "#e8ebef"
+button_primary_pressed_bg = "#dbdee3"
+control_border = "#494d53"
+control_border_strong = "#2a2e33"
+disabled = "#6e7276"
+field = "#ffffff"
+field_border = "#6e7276"
+field_border_strong = "#4a4d51"
+focus_ring = "#004b97"
+selected = "#c6cbd2"
+shadow = "#292e3621"
+surface = "#ffffff"
+surface_alt = "#dbdee3"
+surface_elevated = "#ffffff"
+surface_hover = "#dbdee3"
+surface_selected = "#c6cbd2"
+text = "#06070a"
+text_muted = "#2b2e33"
+text_subtle = "#3f4348"
+
+[dark.palette]
+accent = "#91c1ff"
+accent_hover = "#add1ff"
+accent_pressed = "#6eadff"
+accent_soft = "#193355"
+background = "#05070b"
+border = "#636972"
+border_strong = "#868d95"
+button_primary_bg = "#393e43"
+button_primary_hover_bg = "#464b51"
+button_primary_pressed_bg = "#2f3339"
+control_border = "#b1b8c1"
+control_border_strong = "#d1d8e2"
+disabled = "#82878c"
+field = "#26292e"
+field_border = "#606469"
+field_border_strong = "#9a9fa5"
+focus_ring = "#91c1ff"
+selected = "#383e45"
+shadow = "#0000003b"
+surface = "#13161b"
+surface_alt = "#1e2226"
+surface_elevated = "#26292e"
+surface_hover = "#23272b"
+surface_selected = "#383e45"
+text = "#ffffff"
+text_muted = "#dbdee3"
+text_subtle = "#babec4"
+
+[radius]
+lg = 16
+md = 12
+sm = 9
+xl = 22
+xs = 6
+xxl = 30
+
+[sizing]
+
+[window]
+buttons = "all"

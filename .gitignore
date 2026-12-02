@@ -1,0 +1,4 @@
+build/
+payload/
+tools/dev/.test-build.*
+__pycache__/

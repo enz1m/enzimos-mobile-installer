@@ -1,0 +1,543 @@
+# Changelog
+
+What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
+
+## System and boot
+- **Public repos**: the phone shell (`enzimos-mobile-shell`), the Android host (`enzimos-mobile-host`)
+  and this installer are separate repos; the forks and apps carry their phone changes on
+  `enzimos-mobile` branches, each pinning the others, and `tools/workspace.sh` checks out the commits
+  `workspace.tsv` pins. The dev scripts no longer default to one phone's address (`ENZ_DEVICE`).
+- **A swipe up closes the Control Center from anywhere on it**: with the notifications under the
+  controls only the thin strip at the very bottom closed it. When the page is scrolled to its end
+  (or fits on the screen), a swipe or flick up anywhere closes it; while there is more to scroll it
+  scrolls, and the bottom strip still closes it.
+- **Control Center follows the finger from the top edge**: a pull from the very top jumped the Control
+  Center open (Android took the swipe for its own status bar and cancelled the shell's touch); it now
+  follows the finger as a pull on Home does, and a second pull right after works too. Android's own
+  status bar, which it shows for a moment on such a pull, no longer appears as a faded band over the
+  top bar (it is made fully clear; set up by the app's shell launch, so after a reinstall too).
+- **Lock screen without a PIN opens only with a flick up from the bottom**: a touch anywhere (or on
+  the lock button) unlocked it, so a stray finger or a pocket did; it now only nudges
+  "Swipe up to unlock". With a PIN a tap still brings up the keypad; tapping a notification still opens it.
+- **Notification controls**: a long press on a notification (lock screen, notification center, Home)
+  opens its options, as on Android / iOS: Mute for 1 hour or for today (no banner, off the lock screen,
+  still listed), keep it off the lock screen, turn off its category (Android's channel), turn off the
+  whole app, or open its settings. A tap on one with nothing to open (an Android system notice) opens
+  the same options instead of doing nothing; Android's own notices that do open something (screen lock,
+  wireless debugging) now open. Settings → Notifications lists every app that has sent one, each with
+  its own page: allowed, lock screen, banners, the mute, and its categories. Turning an Android app
+  off also takes its notification permission in Android (no sound or vibration either). The lock
+  screen shows what Android's does: silent and minimised notifications stay off it (a switch brings
+  them back), and "+N more" counts only what belongs there.
+- **One shell at a time**: when the app was started twice in quick succession (a deploy; boot and its
+  watchdog), a second shell supervisor could keep running, with two shells side by side: one of them
+  still "locked" sent every app that opened back to Home, and the first screen-off didn't lock. A
+  supervisor that isn't the latest now exits, and two launches at the same moment (the app restarted
+  with SystemUI) take turns instead of each starting a shell.
+- **Screen scale follows the phone**: the scale (dp → pixels) was fixed at 3×; it now follows
+  Android's screen density, rounded to a whole number (a 720-pixel phone gets 2×, a 1080-pixel one 3×,
+  a 1440-pixel one 4×), and Settings → Display → Scale picks 2×, 3× or 4× where that leaves the
+  screen a phone's width (300–600 dp). It changes at once, without a restart; Android apps shown in
+  the shell get the phone's real density instead of a fixed 440 dpi.
+- **Camera cutout at any scale**: the status bar keeps clear of the punch-hole at every scale (it was
+  converted to dp at a fixed 3×, so at 2× the clock ran into the camera); the cutout is still
+  Android's own (DisplayCutout), and a hole on the right side is now kept clear too.
+- **Lock screen notifications**: an open stack stays above the unlock row and scrolls there (it ran
+  off the bottom of the screen); stacks fold again each time the phone locks, and the list starts
+  at its top; dragging over the cards scrolls them instead of counting as the tap that unlocks.
+  Arriving cards animate at ~48 fps instead of ~28 with a stall at the start: the frames start as
+  the cards are first drawn, the cards' glass blurs the wallpaper once instead of per card per
+  frame, and a card drops in inside its own space (it was drawn over the card below).
+- **A pull from the very top edge opens Control Center again after the Android PIN is removed**
+  while the phone runs (Settings → Security, or Android's own screen): Android's swipe keyguard
+  stayed up behind the shell, and after the next screen-off SystemUI's shade window kept focus and
+  took the top 39 dp of every touch until a reboot. The app now dismisses a keyguard that has no
+  PIN behind it on every wake (as the boot service does at boot).
+- **Control Center with the notifications below**: a swipe up that starts on the lowest card
+  scrolls the list (the close zone was the bottom 120 dp, which covered that card; now only the
+  handle strip under the list).
+- Settings → Display → **Colour**: colour inversion, colour correction (green / red / blue weak,
+  greyscale) and Extra dim where Android has it: Android's colour transforms, applied by
+  SurfaceFlinger to the whole screen, the shell included. Settings → Security → **Location**
+  (Android's switch, Android 11+).
+- **Settings → System**: Date & time (automatic time and time zone, a time-zone search, 24-hour time,
+  moved here from Display), Languages & input (QWERTY / QWERTZ / AZERTY keyboard, key vibration),
+  Storage (what uses the space, removing downloaded Linux packages), Backup (Seedvault), System
+  update (Android / LineageOS / security patch; a check for Linux package updates, installed in
+  Terminal), Reset options (enzUI settings to defaults, keeping Home, apps, PIN and files), Developer
+  options (USB debugging, stay awake, show taps, pointer location, Android's animation scale).
+  **Network**: Private DNS, Data Saver, NFC; Hotspot & tethering, VPN and Cast open Android's screens.
+  **Display**: refresh rate (the panel's top rate, up to 144 Hz), always-on display, double-tap and
+  lift to wake, screen saver. The compositor reads and changes only an allow-listed set of Android
+  settings (`hardware_bridge/system_settings.rs`), each value checked. Every row is general Android:
+  Android's screens are found by standard intent, device features asked of Android (always-on
+  display, lift sensor, screen savers, time detectors), and a setting that doesn't come back hides
+  its row. **Android's system updates are turned off** (installer, and once per phone at boot) until
+  one has been tested with enzUI.
+- **The shell lays out at the screen's real size** instead of a fixed 360 × 800 dp (`shell/src/screen.rs`,
+  from the Home window the compositor configures): a phone with another screen gets its dock, edges
+  and pages in place (checked at 360 × 780 and 420 × 900 dp). About and Battery show the real
+  display and GPU (they said "Adreno 650" and "1080 × 2400" on any phone).
+- Settings → Battery → **Battery percentage** in the status bar; Settings → Display → **24-hour time**
+  (Android's setting, which every clock follows).
+- **Saved passwords are encrypted: oo7 replaces gnome-keyring** (as on the PC's enzimOS). Mail, Chats
+  and the browser keep their passwords in oo7's encrypted keyring, unlocked without a prompt with a
+  random password that Android's credential-encrypted storage holds (opened by the PIN after a
+  reboot; the PIN itself is never kept). The shell starts it as `enzui` once Android is unlocked
+  (`enzui-keyring`); the browser and desktop mode get their own. gnome-keyring's plain-text,
+  empty-password keyrings are moved over and deleted (`install.sh packages` removes gnome-keyring).
+- **Terminal and Store run as the ordinary user too; `sudo` asks on screen.** Terminal's shell is
+  `enzui`'s; `sudo <command>` (`enzui-sudo`, `/usr/local/bin/sudo`) shows the command and the app that
+  asks in a full-screen prompt ("Run as administrator" / "Cancel", every time, never while locked or
+  in a call), and only then the phone service runs it as root on the same terminal (Ctrl-C passed on,
+  exit status returned). Store installs into the user's own Flatpak installation (Flathub added from
+  root's on its first start). The hardware bridge refuses uid 5900 (only root and the app); `phoned`
+  checks that the prompts come from the real system UI. Files: a shared folder's trash is its hidden
+  `.Trash-5900` and the Trash page lists it; trashed folders can be deleted for good.
+- **The apps run as an ordinary user** (`enzui`, uid 5900) instead of root (docs/SECURITY.md): Files,
+  Photos, Music, Video, Reader, Text, Mail, Chats, Calendar, Calculator, Task Manager and Remote start
+  through `enzui-app-launch` (their `.desktop` Exec): no capabilities, `no_new_privs`, their own home
+  (`/home/enzui`, the shared folders bound from the folder behind Android's FUSE view) and no reach to
+  the hardware bridge. A bug in an app's parsers is no longer root on the phone. Terminal and Store
+  keep root; the browser runs as `enzweb` as before. Way back: `/etc/enzui/apps-as-root`. Also: the
+  compositor's shared folder is sticky, and `phoned` trusts the system UI only as root.
+- **Security groundwork** (docs/SECURITY.md): the installer takes adb's root back after a finished
+  install (`--keep-adb-root` keeps it on dev phones); it creates the ordinary user `enzui` (uid 5900;
+  readproc, inet, media_rw) that the shell is to run as; measured what an ordinary user can reach
+  (shared storage only through `/data/media/0`, not FUSE).
+- Installer: web pages get real fonts (`ttf-croscore`: serif, and Arial / Times / Courier stand-ins)
+  without changing the UI font (`installer/fonts`); a fresh install drew pages' serif text in Adwaita
+  Mono.
+- Settings → Network & Internet → the connected network's details: **Randomized MAC address** (Android's
+  Wi-Fi Privacy setting): a random address for this network (Android's default) or the phone's own (a
+  router's address reservation or MAC filter needs it). Changing it reconnects (`EnzWifiRoot`, root;
+  bridge `set_wifi_mac_random`, the details' Privacy entry).
+- Every hardware-bridge command checked on Android 16 against Android's own state: two had changed
+  under it and are fixed (ringer mode: `cmd audio set-ringer-mode`; mobile data: per-SIM on Android 16,
+  read back from telephony, and with no data SIM chosen the SMS SIM becomes it).
+- Runs on **Android 16** (LineageOS 23.2): a clean install with `installer/install.sh all` (main system
+  and the DSU) passes every step and check as on Android 15.
+  The installer's root step grants adb's shell root itself when Rooted debugging is on (a fresh
+  Android 16 Magisk refused it with no prompt) and waits for Magisk's one-time setup.
+- Settings → Security → **Android screen lock**: shows whether Android has a PIN, pattern or password
+  and removes a PIN (asked for, checked by Android, sent to the root helper on stdin, never a command
+  line). Android's own Settings app is hidden behind the shell, so there was no way to turn it off,
+  and the installer needs it off (after a reboot Android keeps adb locked until the PIN is typed).
+- Installing: the `gpu` step tries every driver that can work on the phone's GPU family with a real GPU
+  test, not a device listing (`enz-vkprobe`, `tools/gpu-probe`: a compute shader run and checked), in
+  the order `installer/gpu/prefer.tsv` gives a known GPU, then the rest of `installer/gpu/drivers.tsv`,
+  then Lavapipe. New drivers: Turnip from Mesa main and a Mesa 25.0 Turnip (cross-built,
+  `tools/turnip/cross-build.sh`), the Banners-Turnip glibc builds for Adreno 8xx, 710-722, 8 Gen 2 One UI
+  and all-Adreno (`tools/turnip/fetch-banners.sh`), Mesa PanVK and PowerVR on Mali / PowerVR phones.
+  The install ends with a warning when only software rendering (or nothing) worked. A new install starts
+  with the reference look (`installer/defaults`: theme, desktop theme, shell settings; an existing setup is
+  kept). Found by a clean install (stock LineageOS + Magisk, nothing left of an earlier install) and
+  fixed:
+  - Magisk's root prompt for the app, unanswered during the install's reboot, was stored as "deny": a
+    blank screen with nothing started. The `module` step now grants it; `verify` checks it.
+  - a fresh install runs the app as priv_app, whose data is privapp_data_file: SELinux refused the
+    Wayland socket and the pipes (sepolicy.rule allows them now).
+  - pacman's free-space check fails in a chroot ("could not determine cachedir mount point"): off.
+  - systemd-sysusers fails on 4.19 kernels, so packages' system users (avahi, polkitd, rtkit …) were
+    never made: `installer/sysusers-fallback.sh` makes them from sysusers.d.
+  - Turnip's package was unpacked from its .sig file, and Mesa 26's manifest names (no .aarch64)
+    broke the paths: the newest non-.sig file, one manifest name.
+  - Arch's kernel and firmware (~1 GB, useless in a chroot; their initramfs hook failed) are removed.
+  - the bundle's rootfs unpack ran tar without the chroot's PATH (no zstd).
+  Arch's Turnip 26.3.1 finds no GPU on phones whose kernel also has an msm DRM render node (it gives up
+  on /dev/dri/renderD128 instead of trying KGSL): the next driver in the list takes over.
+- **Demo mode for screen recordings** (`tools/dev/demo.sh on|off`, takes with `tools/dev/demo_take.sh`):
+  while `<shared>/demo-mode` exists, the bridge serves made-up calls, texts, contacts and notifications
+  (`tools/dev/demo/demo-data.json`, times relative to when it was switched on). It also:
+  - swallows calls, texts and mark-read;
+  - shows generic SIM names, carrier, number, Wi-Fi name, Bluetooth device name and time zone;
+  - shows a fixed London weather widget;
+  - drops Linux notifications in the shell;
+  - starts apps with a scratch data / state / cache (config, so the theme, kept).
+  The phone's own data is never touched.
+- Fixed a black screen (status bar only) after a reboot: the activity starts as HOME before the first
+  unlock, and the Android lock wallpaper flag was read from credential-encrypted prefs, which threw in
+  `onCreate`. The flag now lives in device-protected storage, and a failure never stops start-up.
+- **Boot into the enzUI lock screen**, not Android's: the shared folder (sockets, pipes, icons, snapshots) moved
+  to device-protected storage, so the compositor and the shell run before the first unlock after a reboot (in
+  credential storage it didn't exist yet: a black screen after the PIN). The lock screen then asks for
+  Android's PIN ("Enter your PIN to unlock after restart"; any length with the ✓ key; enzUI's own PIN goes at
+  once) and unlocks Android with it (`EnzUnlockRoot`, root, `verifyCredential`); fingerprint works from the
+  next lock on, as on Android. The module no longer runs `wm dismiss-keyguard` when an Android PIN is set
+  (it raised Android's PIN bouncer over ours). `deploy_app.sh` stops when `adb install` fails (e.g. /data
+  nearly full) instead of restarting the old APK.
+- Installing: a prebuilt **dev-preview bundle** (`tools/release/make_bundle.sh` → `build/release/enzui-<version>.tar`:
+  the installer, the APK and module, the shell, services, apps, browser runtime) installs with one command,
+  `./installer/install.sh all`, resumable. New steps: `root` (Magisk from a clean LineageOS with Rooted
+  debugging: the phone's own boot image patched by Magisk's script, backed up first, written after asking) and
+  `gpu` (detects the Adreno, keeps the first Vulkan driver that works — Turnip, Turnip from Mesa main, Lavapipe —
+  in `/opt/enzui/gpu.env`, which the shell launcher and the desktop session read). Fixed: a comment in the
+  `packages` step ran `pacman -Scc` on the installing computer.
+- The folder the phone shares with Linux (its sockets, audio / camera pipes, the desktop frame, icons) moved out of
+  the app's cache folder, which Android empties when storage runs low: on a nearly full phone the compositor's
+  sockets were deleted and the phone's UI stayed black after the next shell restart.
+- Android's own lock screen (locked under the shell's; it can show for a split second on a rare sluggish wake) is
+  all but empty: black wallpaper (set once by the app), no notifications, media, wallet / device controls or weather
+  on it (service.sh; uninstall.sh restores the defaults). The shell's lock screen and notifications are unaffected.
+- Desktop mode: GTK apps (GNOME Weather …) no longer show desktop window buttons on the phone after the dock was
+  pulled: the session's cleanup removes its launch FIFO, and the shell counts a desktop as running only while its
+  display answers (a leftover FIFO had switched GTK apps to desktop buttons at every shell start).
+- Desktop mode: the monitor stays dark while the desktop starts instead of showing the phone's UI for a second.
+- Desktop mode: several Android apps at once on the desktop (up to four), each in its own window; opening one
+  again brings its window forward; they open on the monitor while the phone is locked.
+- Desktop mode: the desktop's wallpaper follows its Settings, live wallpapers (Enzwall) too.
+- Desktop mode: the desktop shell's volume control and sounds work; apps on the desktop play on the dock's
+  speakers (Android's USB output).
+- Desktop mode: screenshots and screen recording from the desktop (Ctrl+Alt+P), saved in the phone's
+  Pictures/Screenshots and Videos/Screencasts.
+- Desktop mode: the desktop has a lock screen, opened with the phone's PIN; locking the phone locks it, and so do
+  Ctrl+Alt+L and the shell's Lock. The monitor keeps its picture while the phone's screen is off (it went black).
+- Desktop mode: the desktop shell's key commands work (they never arrived: the compositor's event socket path was
+  one byte too long), and its own notification centre and banners show the phone's notifications.
+- Desktop mode: the desktop has its own theme (the phone's colours, desktop sizing): the phone's apps on the
+  monitor drop their touch-sized controls and get minimize / maximize / close back (GTK / Qt apps too); the
+  desktop shell's Search works (Alt+Space, the phone's Android apps listed too), starting the phone's own apps;
+  Files on the desktop shows the phone's folders and no longer opens on a folder that has gone.
+- Desktop mode: a click on a notification banner on the desktop opens it (as a tap on the phone's banner); the
+  monitor keeps going while the phone's screen is off (it froze on the last frame); the dock is found again after a
+  compositor restart (a root command's fork could deadlock its watcher).
+- Notifications of a hibernated app open the app again (a tap only focused its snapshot card).
+- Desktop mode: apps coming back from the desktop redraw at phone size right away (one suspended before that kept
+  a desktop-shaped switcher card); quick desktop-mode toggles no longer start two desktop shells (two bars).
+- Desktop mode: during a call the monitor shows "On a call" over the dimmed desktop instead of a frozen frame.
+- Home Screen: the page slide and the single-page bounce run at ~100 fps on the dev phone (frame median 28.5 →
+  10.2 ms; ~35 fps before): a slide rebuilds and redraws Home alone, the shell runs in Android's top-app CPU
+  groups, and the glass widgets blur the wallpaper once per slide instead of every frame.
+- Desktop mode: phone apps take their desktop layout in a wide desktop window and their phone layout back on the
+  phone, live (enzUI: phone layout = a phone session and not a wide window).
+- Desktop mode is lighter: frames paced to the monitor's 60 Hz (a cursor sweep drew ~104 a second) and forwarded
+  windows send only the rows that changed (a blinking caret sent the whole window).
+- Desktop mode: Android apps run as desktop windows too (their own virtual display at a desktop density, mouse as
+  touch, right click = Back, keys typed into them).
+- Desktop mode: apps started on the desktop (its Apps, Alt+Space: a menu of the phone's apps) run as the phone's own
+  apps with the user's data, in their desktop layout, and move to the phone when the monitor goes.
+- Desktop mode: the phone's notifications show as banners on the desktop (mako on the desktop session's bus).
+- Desktop mode: an incoming call brings the phone's call screen back to the phone (desktop mode paused for the
+  call, the desktop session kept); the desktop returns as it was afterwards. Before, a call rang unseen.
+- Desktop mode runs the real enzimOS desktop: the enzimOS compositor build (cross-built for the phone at the shell's
+  pinned revisions, with the shell's scene plugin): the islands bar, Apps (starting Files, Text, Terminal and
+  System Monitor as desktop windows), control centre and panels work as on a PC.
+- Desktop mode: the phone's screen is a touchpad (tap to click, two-finger tap to right-click, two fingers to
+  scroll, tap-and-press to drag).
+- Desktop mode: one clipboard: text copied in a phone app pastes in desktop apps and the other way round.
+- Desktop mode: an app launcher on Alt+Space (fuzzel, dark theme), a still wallpaper behind the desktop shell,
+  hardware keyboards type into the desktop, and forwarded apps show their own cursor shapes (text beam, hands).
+- Desktop mode, full desktop: with a monitor on the dock the phone starts a desktop session by itself
+  (Hyprland nested in the compositor, with the enzimOS desktop shell when installed), even with the panel off.
+  The phone's open apps appear as ordinary desktop windows (taskbar, tiling, menus) and keep running and their
+  state; they return to the phone when the monitor goes. Settings → Connected devices → Desktop mode switches it.
+- Home Screen: page snap / single-page bounce paced by the display and carried by the finger's velocity; glass
+  widgets cost ~40 % less GPU time per frame while they move (bounce ~20 → ~35 fps on the dev phone).
+- Desktop mode: a mouse on the dock drives a cursor on the monitor (pointer capture: relative motion,
+  wheel, all buttons; the client's cursor image or a built-in arrow). Nested Hyprland runs full screen on
+  the monitor (`tools/displaylink/hyprland-nested.sh start [app…]`), rendering with Zink on Turnip.
+  The compositor offers wl_compositor v6 (with preferred buffer scale) and a `wayland-nested` socket.
+- Desktop mode (first step): plug in a DisplayLink dock with a monitor and the shell moves to the monitor at its
+  size (1080p tested); the phone panel dims to a "Desktop mode" card and works as a touch surface for the
+  monitor. DisplayLink's driver runs in the chroot with our libevdi stand-in (`tools/displaylink/`).
+- Secret Service for Mail / Chats: gnome-keyring (D-Bus activated) with an empty-password login keyring;
+  KWallet's ksecretd kept off the name. Installer: package list, keyring, kwalletrc.
+  The browser (enzweb, private bus) gets its own: its password manager works (keyring made by deploy_enzim_app.sh).
+- Files → Network discovery: the shell supervisor starts a system D-Bus and avahi-daemon (browsing only,
+  `disable-publishing=yes`) when they aren't running. Installer sets the Avahi config; `avahi` in packages.
+- Installer: the package cache is really emptied (`pacman -Scc --noconfirm` kept it); the phone's ~300 MB freed.
+- Module `service.sh` installed on the dev phone (no second, unsupervised phone-shell at boot).
+- Fixed: calls showed Android's own call screen. CompositorApp never qualified for the Dialer role (no
+  DIAL activity), so the boot grant failed silently; a `DialActivity` alias now takes DIAL / `tel:` (opens
+  the Phone keypad, never calls) and enzUI's call screen (`EnzInCallService`) handles calls.
+- Call screen catches up with the stock one: saved contacts' names (Contacts lookup), "Private number",
+  Hold / Resume, call waiting ("Answering holds your call with …"), Swap / Merge with a held call, a
+  timer from Telecom's connect time (survives shell restarts, per call), speaker off returns to a
+  Bluetooth / wired headset, the screen stays on while it rings, a call waiting for a SIM gets the
+  default calling SIM instead of hanging unseen. `installer/install.sh verify` checks the Dialer / SMS roles.
+- Missed calls are enzUI's: Telecom hands its notification to the default phone app (`EnzMissedCalls`); a tap
+  opens Phone → Recents, and opening Recents (or dismissing it) marks them seen. The call screen's subtitle is
+  the number's type and the SIM ("Mobile 089… · Sky IE"; nothing made up for unknown numbers), and a call ends
+  on a short "Call ended" screen (who, how long) before the interrupted app comes back.
+- Installer adds Flathub for the user as well, so the Store (which installs per user) has a source.
+- The shell starts locked whenever a PIN is set (boot, crash, update); a restart is no way past the PIN.
+- Builds no longer depend on one machine: forks found beside the checkout, icons vendored, toolchain in
+  `~/.cache/enzui-mobile-build`, NDK from `local.properties`.
+- Boot animation "Powered by enzimOS" (Magisk module; `tools/bootanim/`).
+- Installer: `installer/install.sh` (check / rootfs / packages / module / enzui / verify).
+- Magisk module: Home / Dialer / SMS / notification-listener roles, permissions, SELinux rules (stays
+  Enforcing), Android storage linked into the Linux home, stock launcher and UI apps disabled
+  (restored by uninstall).
+- phone-shell runs under a restart supervisor; app lifecycle: background apps are suspended
+  (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
+
+## Shell
+- Lock screen: notifications (a card or a closed stack) are dismissed with a sideways swipe, as in the shade;
+  a tap still opens one after unlocking.
+- Settings: Material-style header (bare back arrow, no filled circle), drill-in rows without "Change" / "Manage" / "Open" labels; touch-size presets carry a visual height
+  (Default: 40 in 48).
+- Settings → Fingerprints: each fingerprint is a row (a tap edits its name, Remove under it) instead of pencil /
+  trash buttons; Security's "Lock Screen style" is a row of its group. Clock: the "+" is a bare header icon.
+- Status bar: a tap no longer opens Control Center; it opens by pulling down (or a flick) from the top.
+- Weather widget: any town as its location: Edit Widget → Location → Change opens a search (Open-Meteo's place
+  search, no key; "Dublin, Leinster, Ireland" vs "Dublin, Ohio, United States"), results right under the field
+  above the keyboard; a few quick picks before typing. A Smart Stack showing the weather has it too (there was
+  nowhere to set its city). Older widgets keep their city. The widget doesn't depend on GNOME Weather.
+- Fingerprint: the Lock Screen listens for a fingerprint with no Android dialog (it showed Android's
+  BiometricPrompt over the shell); Settings → Security → Fingerprints lists, renames, removes and adds prints
+  in the shell (adding asks for Android's own PIN, which Android requires) instead of opening Android's Settings.
+- Fingerprints: adding one is a Pixel / Touch ID style flow: a phone drawing with the power-key sensor glowing
+  for the first touch, then the print filling from the bottom up inside an easing progress ring, a pulse and a
+  tick per accepted touch, "Now the edges" past halfway, hints from the sensor, and a success screen.
+- Lock Screen: tapping a notification opens it once the phone is unlocked (keypad / fingerprint first; at once
+  without a PIN), as a tap in the shade would: a missed call opens Phone's Recents, an Android app its own screen.
+  Cancel forgets it; a notice with nothing to open (an Android system message) is a plain tap. (A tap used to
+  only show the keypad, and unlocking went back to the previous app.)
+- Settings: Appearance & Home is a one-screen index of sub-pages (Theme, Wallpaper, Text & font, Materials & glass,
+  Shell style, Home Screen & App Library, Lock Screen), each one subject you set and see together; Materials & glass,
+  Home Screen and Lock Screen keep a live preview pinned under the title while the page scrolls. The Lock Screen
+  page (also under Security) gathers the clock, its glass, what shows and Lock now; Wallpaper is its own page
+  (from Display, Appearance and Theme). Back returns to the page a sub-page was opened from.
+- Fonts: Settings → Appearance → Font picks the shell's UI font (Default, Inter, Roboto, Plex, Legible —
+  Atkinson Hyperlegible — or Rounded); it applies at once, also in Settings, Phone, Messages and Clock.
+- Lock Screen: the clock's font (Default = the UI font, Rounded, Inter, Roboto, Serif, Condensed, Mono, Legible)
+  and colour (white, accent, six soft tints) under Security → Lock Screen Style; the date line follows the
+  clock's face, the glass clock is cut from the chosen face and filled in its colour, the style tiles preview it.
+- Lock Screen: opening the keypad is one motion: the clock shrinks and rises into place in its own style
+  (Stacked stays stacked), the lock badge appears over the date, the cards slip away as the keypad rises;
+  Cancel plays it back. ~75 fps on the dev phone (frame median 13 ms; closing ~16 ms).
+- Notifications show their app's own icon (Phone, Clock and the other built-ins too) on the lock screen, in
+  the shade and in banners; a sender without an app gets its symbol on a quiet tile instead of a blue one.
+- Settings → Sound: Phone ringtone, Notification sound and Alarm sound pickers (Android's own lists and
+  defaults, so Telecom's ringtone, Android notifications and enzUI alarms follow them; tap = hear it and use
+  it); a separate Notification Volume (unlinked from Ring the first time it is moved); Vibrate for calls.
+- Phone app redesigned (`phone_view.rs`): large titles; Recents by day (Today / Yesterday / weekday / date) in
+  rounded cards with avatars, direction icon and the time at the right edge; repeats folded ("Name (3)"); All / Missed
+  segmented switch; a row opens Call / Copy number instead of calling. Contacts: search (name or digits),
+  A–Z sections. Keypad: filled round keys, call button disabled when empty, backspace only with digits,
+  the matching contact's name while dialling. Tabs: Recents, Contacts, Keypad.
+- Fixed: Recents rows of withheld / unknown callers were blank: "Private number" / "Unknown" / "Payphone"
+  (no call-back), unsaved callers show their number once. Declined / blocked / voicemail calls are labelled.
+- App Library long-press is Android's: a popup at the icon (Open, Add to Home screen, the app's shortcuts);
+  moving the finger turns it into a drag: the App Library slides away, the icon follows the finger onto Home
+  (icons make room, edge flips pages, the top strip cancels) and lands where it is let go. (Before: the
+  library closed and a "tap a spot" banner asked for a second tap.)
+- Long-press menus (Home icons, dock, widgets) are popups above / below what was pressed (Pixel), not a
+  dimmed centred dialog; app header with icon and description.
+- App shortcuts (the desktop entry's actions, e.g. Firefox's New Private Window) in the long-press popups.
+- Icon shapes (Android 16 QPR2): Customize → Icon shape: off, circle, squircle, square, arch (Home + dock).
+- Silent notifications bundled (Android 17 QPR2): two or more low-urgency ones go into one "Silent" stack
+  at the bottom of the list.
+- App icon badges: Home, dock and App Library icons count an app's notifications that came in since it was last
+  opened (red pill, top-right; "99+"). Linux notifications match by their `desktop-entry` hint, then the app
+  name; Android ones by package; website notifications go on the browser; ongoing / low-urgency ones don't
+  count. Opening the app (or having it in front) clears it. Settings → Notifications → App icon badges.
+- An Android screen opened from Settings (Pair new device, Android apps) returns to Settings when its frame is
+  closed, instead of to Home.
+- Battery → Usage by app counts an app's child processes too (the browser's web / GPU processes were missing;
+  process list cached 2 s).
+- Settings → Connected Devices: "Pair new device" (Android's pairing screen in the Android frame; enzUI had
+  no way to pair), a proper empty state, and no "No paired devices" before the list has loaded.
+- Fixed: an Android activity with `$` in its name opened the app's main screen (su's shell expanded it);
+  a deeper screen of an app shows the app's name, not its package. Shell action `settings:<page>`
+  (`_` for `-`) opens Settings at a page.
+- Fixed: an app on an automatic display size (the browser) could show enlarged and re-wrapped after
+  Home or a layout change until restarted.
+- Screenshots: volume up + volume down together, or the Control Center's Screenshot tile (add it under
+  Settings › Control Center); saved to Pictures › Screenshots (shows in Android's Gallery), with a
+  "Screenshot saved" notification that opens Photos, and a corner preview of the shot for a few
+  seconds (tap: Photos).
+- Dark theme, Night Light and Do Not Disturb schedules (Settings › Appearance › Mode, Display › Night
+  Light, Sound › Do Not Disturb): sunset to sunrise (computed for the weather city) or custom times; a
+  manual switch holds until the next turn.
+- Screenshots flash the screen as they are taken.
+- Android notifications show their app's icon in the notification list.
+- Notification banners show over apps, not only on the Home screen; flick one up to dismiss it, and
+  its action (e.g. "Add to Home screen") is a button on the banner. Android apps' new notifications get
+  banners too; low-urgency Linux ones arrive without one.
+- Keyboard: hold a letter for its digit and accented forms (é, ö, ő …), the period for punctuation.
+- Lock screen: a running Clock timer counts down live beside the next alarm, and a running stopwatch
+  counts up; the stopwatch survives a Clock restart.
+- Browser downloads reach Downloads (and Android's Download folder): the shell copies each finished one
+  out of the sandboxed browser's folder and posts "Download complete"; tapping it opens the file (an
+  APK opens the Android installer list). A download in progress shows "Downloading" with its size so
+  far, and an arrow in the status bar.
+- Keyboard: emoji panel, accented letters (á é í ó ö ő ú ü ű and more, € £), double space types ". "
+  and capitalises, double-tap shift for caps lock, Delete repeats while held, hold and slide the space
+  bar to move the cursor, a magnified preview of the key under the finger. Colour emoji now show in
+  every app (Noto Color Emoji).
+- Widget redesign: rounded numerals and headings, Weather in the colours of the sky (with a 5-day range-bar
+  forecast), Android-style toggle tiles, fuller Battery / Favourites layouts, readable Tinted cards; fixed the
+  clipped small clock, "-0°" and the Smart Stack dots over content.
+- Home Screen placement like Android: icons and widgets go in any cell and stay there (no reflow), items
+  make room only when you hold over them, a drop outline shows where it lands, the dock is a drop target,
+  long press without moving opens the app menu (Open / Remove / Edit Home Screen).
+- Settings and Phone use the enzim icons (Settings' panel; a new handset Phone icon).
+- Shell styles: **Classic** and **Frame** (rounded Home window in a frame; App Library / Control Center
+  grow out of the frame's bands), with frame colour, side width and corner options.
+- Home: pages, widgets (Clock, Weather, Calendar, Batteries, System, Notes, Quick Toggles, Now Playing,
+  Favourites, Smart Stack), jiggle-mode editing, icon / grid sizes, wallpapers incl. photos.
+- App Library with universal search (apps, settings, people, calculator), search bar at the bottom that
+  rides the keyboard; floats over the list.
+- Control Center (tiles, sliders, media), notifications (stacks, swipe to dismiss, history), volume HUD.
+- App switcher with snapshot cards, quick switch along the home bar, launch / go-home zoom animations.
+- Lock screen with PIN, glass clock, notifications; screen on/off iris; alarms ring over it.
+- On-screen keyboard; apps resize above it (no Home showing through), one keyboard (the main shell's).
+- Liquid glass materials (optional) across Home, Control Center, App Library and the switcher.
+- Settings app (own process): Network, SIMs and mobile network, Bluetooth, Display & Wallpaper,
+  Appearance & Home, Sound, Notifications, Security & Lockscreen, Battery, Screen Time, Apps,
+  Android apps, Control Center, About. Remembers each page's scroll position and its last page.
+- Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
+
+## Phone integration
+- App Link: the phone's Android apps in windows on a Linux PC (Settings → Connected Devices → App Link;
+  PC client: an enzUI app, `tools/applink/desktop`). Each app runs on its own virtual display sized like its PC window and
+  follows window resizes (re-laid out at the new size); H.264 hardware encoding, VA-API decoding straight
+  to the GPU (DMA-BUF, no copies; CPU fallback); touch,
+  scroll, Back, keyboard and text; pairing code with lockout, LAN discovery.
+- Calls, SMS (default SMS app, dual SIM, MMS receive), contacts, call log through Android.
+- `enzim-phoned` (org.enzim.Phone, API 1.5): texts, calls, contacts, SIMs, location, sensors, camera,
+  microphone, recording, for Linux apps, with per-app consent (Chats has a system grant for texts).
+- Android apps: install (F-Droid / Aurora / files), manage, open inside the shell's frame; their
+  notifications mirrored.
+- Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
+
+## enzim apps (phone layouts, local forks)
+- All 15 apps rebased onto their upstream main (commits upstream merged in its own form dropped). Chats starts with no sample workspace on a phone (and offers Add account with no account);
+  Music's empty library is centred and its player bar waits for something to play; Reader's empty
+  library has Open File; Files' Trash / Network / Download Manager don't repeat their title; Calendar's
+  agenda rows line up without a location; the browser takes its page density from enzUI's viewport
+  scale.
+- Bottom bars float: a frosted glass pill over the page (iOS-like) in every app with a bottom bar; pages scroll
+  under it and their last row scrolls clear of it. Settings → Appearance → Theme → Tab bar switches between
+  Floating glass and Solid, live. Title-bar actions end 4 px from the edge (were 16 + padding).
+- One phone style across the apps: sections in a bottom bar swipe sideways (Mail, Photos,
+  Music, Store, Files, Task Manager, Chats); Store's featured carousel swipes without tapping the banner; plain
+  app bars with a 22 px title and the navigation-drawer menu icon; Back closes the top thing first in every app
+  (menus, confirms, settings sub-pages one level, then pages; Store no longer loops on Search, Photos' Cloud
+  page and Video's Plex browser close); Files' bottom-bar sections start a fresh Back history; Photos resizes
+  thumbnails by pinch (no floating −/+); Music's radio / podcast genres and countries are one chip line (they
+  took half the page) and its title shows; Chats' filters are a labelled bottom bar (All / Unread / Archived)
+  with accounts as chips; Text's settings sheet shows every setting. Swipes in Calendar
+  (periods), Calculator (modes), Photos' viewer (photos) and Reader (paginated pages); Store's search panel fits
+  the screen; Task Manager's bottom bar no longer taps the process row behind it; Photos' Albums has a title and
+  a proper empty page; Reader, Store and the other root pages share one large title at a 16 px margin; Back at
+  Task Manager's root goes Home (its live charts kept the compositor from seeing that Back did nothing);
+  Calendar's / Photos' title-bar dropdowns are plain "Week ⌄" / "All ⌄"; drawers are Material width.
+- Browser pinch is smooth: the page's last frame is scaled on the GPU while the fingers move (no more
+  10 % jumps), the page zooms once as they lift, and new frames are held back until one shows the zoomed,
+  re-scrolled page, so the picture changes once, without a stray frame.
+- Pinch zoom, tested on the phone with real two-finger input (`tools/dev/pinch.sh`): Browser (page zoom
+  50–300 %, anchored at the fingers), Photos (image viewer zooms about the fingers), Reader (pages zoom
+  around the fingers instead of jumping to the page top), Files (list / grid zoom steps), Terminal (text
+  size; a pinch's lifts no longer click or bring up the keyboard). Android apps in the frame pinch too.
+- Browser, immersive view on the phone: a tap just inside the screen edge brings the sidebar out (and back);
+  the edge strip was a mouse-only area, so a finger's tap went through to the page.
+- Fixed: YouTube's full screen in portrait left the video at its inline size at the top. The player lays
+  itself out with script while the browser is still resizing the view for full screen; the page now gets a
+  `resize` event 350 ms and 900 ms after entering or leaving full screen (3 / 3 runs centred on the phone).
+  (`<video>` / container full screen were already right; the earlier "1.2× cropped" reading was wrong: the
+  test clip's left bar is black.) enzim-iced's `window::scale_factor` reports the scale the window is laid
+  out at (window × application).
+- Browser: the bundled-helper integrity cache only remembers a file unchanged for 2 s: with this kernel's coarse
+  timestamps a same-size rewrite in the same tick reused the "verified" result (its test failed on the phone).
+- Browser: date / time fields inside frames (booking widgets, embedded forms; same- or cross-origin) get
+  the picker too, centred on the page; the choice goes back through the top frame to the frame holding
+  that click's one-time token.
+- Fixed: the browser's PDF viewer failed every PDF as "damaged" and Photos failed videos (duration,
+  thumbnails, edits) and HEIC / AVIF / RAW files: their helpers ran in bubblewrap, which can't start on
+  the phone's kernel. They now run without it there, under the same resource limits (browser: as `enzweb`).
+- Browser: a tab opened only for a download is saved as a new tab, so restoring the session no longer
+  downloads the file again.
+- **Browser** (enzim Browser, WPE WebKit 2.55 cross-built for the phone): pages load, scroll by touch and
+  follow the system theme. Phone layout: the address bar on top (site identity, bookmark star, page tools
+  folded behind one button), tabs / back / forward / reload / assistant / downloads / menu in a bottom bar;
+  Back closes the top panel, then goes back in history, then leaves to Home. It runs as an unprivileged
+  `enzweb` user on its own session bus (the kernel cannot host WebKit's bubblewrap sandbox).
+- Browser: sharp pages (WebKit now renders at the screen's density, not 1x stretched); mobile sites by
+  default with a per-site "Desktop site" switch in the menu; a tab switcher of page cards (two columns,
+  tap / ✕ / swipe away / long-press menu) with the tab count on its button; pull down at the top of a
+  page to refresh; swipe the address bar sideways for the previous / next tab.
+- Browser, touch: tabs close with an always-visible ✕ and move from their long-press menu (the tab list
+  takes the page's place); long press on a link / image opens its menu, on text selects the word (Copy,
+  Search, Select all); Back closes menus, the assistant, developer tools and immersive view first and
+  restores an edited address.
+- Browser: the address bar shows the site without `https://` / `www.` until you edit it; a thicker
+  page-load line inside the page's top edge; tab-switcher pictures are kept across restarts.
+- Browser: Reader view and Translate page in the phone menu; local files, reader view and page source
+  load (they were blank: the 4.19 kernel lacks `openat2`); tabs opened in the background render sharp.
+- Browser: Back on a tab a page opened (a link in a new tab, reader view, its own Settings) closes it
+  and returns to the page; reader view names itself in the address bar and drops the duplicate title.
+- Browser: a long press on text can grow the selection to its sentence or paragraph; copying says
+  "Copied".
+- Browser: a playing video or song shows in the lock screen's and Control Center's media card, with
+  play / pause / skip.
+- Browser: website notifications appear in the shell's notifications.
+- Browser: websites see a touch screen (no hover, coarse pointer), so they drop hover-only menus and
+  previews, as on any phone browser.
+- Browser: "Add to Home screen" puts a website on the Home screen after you confirm it in the
+  notification (its long-press menu can delete it again); dropdown lists are finger-sized.
+- Browser: fixed "Close other tabs" leaving the kept tab unable to load; a Home-screen shortcut (or
+  another app) opening a page that is already open shows its tab instead of a duplicate.
+- Touch-sized controls in every app (theme-driven); Calendar on a phone moves ‹ Today › beside the
+  period title so the bar keeps the view picker, search and New event at finger size.
+- Calculator (thumb-sized keypad, no keyboard over it), Calendar, Reader (pinch-to-zoom pages),
+  Terminal (pinch sets the text size; Back goes Home), Remote; all with phone Back. They replace
+  GNOME Calculator, GNOME Calendar, Okular and the old Terminal build on Home and in the App Library.
+- Files, Text, Mail, Chats (with SMS), Music, Videos (Plex / Jellyfin / Emby), Photos, Store (Flatpak),
+  Task Manager. Phone layouts keep every original function (titlebar actions and menus, sidebars as
+  drawers or pages); system Back closes the top thing first; long press opens context menus.
+- Media playback through GStreamer (good + libav plugins).
+
+## Framework (enzUI / enzim-iced forks)
+- enzUI rebased onto main 05e1b1f, its iced onto 72167eb, the WebKit adapter onto e7b7645 and the
+  desktop shell onto e43f5fb. A tap on a select-all-on-focus field (the browser's address
+  bar) keeps the selection: typing replaces the address instead of appending to it.
+- enzUI (mobile): buttons and icon buttons lifted to the touch minimum draw at
+  `sizing.min_control_visual_height` inside it (Material's 40 dp in 48 dp; 0 = desktop / upstream unchanged);
+  `page_swipe` / `phone::enz_swipe_pages` / `enz_nav_pages` (swipe between sibling pages; sideways lists,
+  carousels and sliders keep their own drags, a long press never swipes); `enz_chip_row`; on a phone the title
+  bar is plain (no glass island), titles 22 px, the sidebar toggle is the "menu" icon. enzim-iced: scrollable
+  reports `sideways_press`. The carousel hides a claimed swipe from its page body (no tap on lift).
+  Phone defaults: 16 px side margins, Material-width drawers, 48 px sidebar rows, popovers within the screen,
+  no hover tooltips, the ← arrow in settings sub-pages, date fields at the touch height. Fixed: a finger
+  landing outside a table's or list's viewport tapped a row scrolled out of view (Task Manager's bottom bar).
+- enzim-iced: `FontSystem::set_sans_serif_family` re-points `Font::DEFAULT` and advances the font version, so
+  every paragraph shapes again in the new face (the phone shell's UI font).
+- enzim-iced: a static backdrop (`Material::backdrop_key`, enzUI `EnzSurface::static_backdrop`): glass over a
+  backdrop that doesn't change (a wallpaper) is blurred once and composited from that cache wherever it moves,
+  with no copy, filter pass or render-pass break per frame; dropped as soon as a frame doesn't use it.
+- enzim-iced: opt-in idle frame cap (`ICED_IDLE_FPS`, `iced_winit::idle_cap`): a window redrawing with no input
+  for 1.2 s draws at most that often; touch / pointer / keys lift it at once. The browser launches with 30: a
+  page's endless little animation (Wikipedia's pulsing dot) cost browser 65 % + compositor 46 % CPU, now
+  54 % + 31 % (10 fps would be 23 % + 11 %; 30 keeps video, capped at 30 fps here, whole).
+- Touch: hover-revealed buttons (row close / delete / edit) always show on the phone, small icon buttons
+  are at least 40 dp, drop-downs no longer open when a scroll starts on them, popovers keep off the edges.
+- State files save for non-root apps on the phone's 4.19 kernel (unprivileged `linkat(AT_EMPTY_PATH)`
+  fails with ENOENT there; it now falls back to `/proc/self/fd`).
+- Touch targets from the theme: `sizing.control_scale` and `sizing.min_control_height` size every
+  control (tabs, buttons, fields, menus, rows, checkboxes, calendar cells); Settings → Appearance →
+  Touch targets (Desktop / Compact / Default / Large).
+- Two-finger pinch widget; read-only fields don't call up the keyboard; buttons can fill a row.
+- Touch: Android-style flings, iOS-style rubber-band overscroll, scroll-vs-tap discrimination, controls
+  act on lift, long-press menus, in-app file chooser on the phone (xdg-foreign in the compositor).
+- Phone widgets: bottom navigation, page headers with Back, large titles, chip bars.
+
+## Compositor
+- Swipe up from an app (Home / app switcher) follows the finger: the card's bottom edge moves exactly with
+  it (it ran ~1.1x ahead) and sideways 1:1; touches are resampled to each frame's time from their own
+  touchscreen timestamps (frames showed whatever batch arrived: a still frame, then a double step). Frame
+  hitches removed: the unused `switcher_armed` message (made the shell redraw mid-gesture), shell frame
+  callbacks held while the finger drives the swipe, hibernated apps' card textures uploaded at load, a
+  high-priority EGL context, the render loop at urgent-display priority, the panel kept at its top refresh
+  rate while anything moves (Android switched 144 / 60 Hz under the finger).
+- Cold-start launch smooth: the launch screen now grows out of the tapped icon in the compositor (a rounded
+  card in the shell's background colour, display rate, app-window corner rounding) instead of the shell
+  redrawing Home at ~20 fps while the app loaded (3 frames of growth before). An app arriving mid-way takes
+  the zoom over; a slower one gets the shell's icon + "Opening…" screen at ~0.5 s, which replaces the card.
+- Two-finger input: a pinch no longer pops the keyboard (or closes an open one); the next plain tap shows it.
+  The Android app frame forwards a second finger (multi-pointer MotionEvents), so Android apps pinch.
+- An app minimizing itself goes Home (the browser does on Back with nothing left); Back reaches the
+  enzim Browser (`org.enzim.`).
+- Render on demand (idle ≈1 % CPU), GPU backdrop blur and glass lens, rounded clips, edge-to-edge app
+  bars, per-app scaling, wp_viewporter, xdg-foreign, text-input-v3 with keyboard auto-show guards.

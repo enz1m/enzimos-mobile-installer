@@ -1,0 +1,8 @@
+The look a new install starts with (the enzui step copies these into the chroot's /root/.config when
+there is no file there yet; an existing setup is never overwritten):
+  theme.toml          -> enzui/theme.toml          (every enzUI app: colours, radius, sizes)
+  theme-desktop.toml  -> enzui/theme-desktop.toml  (the same for desktop mode)
+  settings.json       -> enzui-mobile/settings.json (shell: home layout, dock, lock screen, frame, glass)
+Taken from the reference phone's setup with everything personal removed (PIN hash, recent apps,
+the weather widget's place, per-device Android apps). Refresh them the same way; never ship a
+lock_pin_hash.

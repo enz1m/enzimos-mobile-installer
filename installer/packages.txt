@@ -1,0 +1,78 @@
+# Arch Linux ARM packages for the enzUI chroot (installer/install.sh packages).
+# One per line; `# optional:` marks the start of the optional section (installed with --with-optional).
+# Taken from the development phone's `pacman -Qqe` (2026-11-23).
+
+# --- required: the shell, its services and the enzim apps ---
+base
+archlinuxarm-keyring
+sudo
+which
+dbus
+pulseaudio
+gst-plugins-base
+gst-plugins-good
+gst-libav
+flatpak
+wl-clipboard
+libdisplay-info
+net-tools
+# colour emoji in every app, the browser and the keyboard
+noto-fonts-emoji
+# web pages' serif (without it a page's serif text comes out in Adwaita Mono, the only fonts being
+# libadwaita's) and Arial / Times / Courier's metric-compatible stand-ins. Not DejaVu / Liberation /
+# Noto: enzUI picks its UI font from a list of those (installer/fonts/60-enzui-fonts.conf)
+ttf-croscore
+# Secret Service: oo7, as on the PC's enzimOS (Mail, Chats and the browser store their passwords;
+# encrypted, unlocked with a password in Android's PIN-protected storage: tools/dev/enzui-keyring.sh)
+oo7
+avahi
+# GPU: vulkaninfo checks a driver works (installer/gpu/select-driver.sh); Lavapipe, Mesa's CPU
+# Vulkan, is the driver of last resort for GPUs Turnip can't run
+vulkan-tools
+vulkan-swrast
+# libraries the enzim apps link that nothing above pulls in (without them a clean install's browser,
+# Files, Reader and Remote don't start; install.sh verify checks every program's libraries)
+# - the browser's WPE WebKit engine
+libavif
+enchant
+gst-plugins-bad-libs
+harfbuzz-icu
+hyphen
+libinput
+libmanette
+libxslt
+# - Files and Reader (PDF previews and pages)
+poppler-glib
+# - Remote (SPICE)
+spice-gtk
+
+# optional:
+# Chinese / Japanese / Korean text in web pages and apps (about 100 MB; "Noto Sans CJK …" isn't on
+# the list enzUI takes its UI font from, so the UI keeps Adwaita)
+noto-fonts-cjk
+# --- desktop Linux apps the phone has been tested with ---
+firefox
+chromium
+dolphin
+okular
+kate
+nautilus
+loupe
+elisa
+vvave
+gnome-calculator
+gnome-calendar
+gnome-clocks
+gnome-weather
+gnome-text-editor
+gnome-system-monitor
+pavucontrol
+weston
+# --- debugging ---
+strace
+gdb
+mesa-utils
+mesa-demos
+glmark2
+openssh
+nano

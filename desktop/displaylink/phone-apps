@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# The desktop's app menu (Alt+Space in phone-desktop.lua): the phone's apps (the phone shell's list),
+# chosen in fuzzel and started by the phone shell as phone apps, shown on the desktop by window
+# forwarding (see launch-desktop-app). Installed to /opt/enzimos-shell/scripts.
+set -uo pipefail
+# (the phone's shared dir, outside the session's private runtime)
+fifo=/androidcache/hypr-run/phone-launch
+[ -p "$fifo" ] || exec fuzzel
+# the phone shell's own list (written beside the FIFO): the apps it starts for the desktop
+list=/androidcache/hypr-run/phone-apps.tsv
+[ -s "$list" ] || exec fuzzel
+ids=()
+names=()
+icons=()
+while IFS=$'\t' read -r name id icon; do
+  names+=("$name"); ids+=("$id"); icons+=("$icon")
+done < <(sort -f -t$'\t' -k1,1 "$list")
+[ ${#ids[@]} -gt 0 ] || exit 0
+# (dmenu rows: "name\0icon\x1fICON"; bash strings can't hold the NUL, printf writes it)
+i=$(for k in "${!names[@]}"; do printf '%s\0icon\x1f%s\n' "${names[$k]}" "${icons[$k]}"; done |
+  fuzzel --dmenu --index --prompt 'Apps  ') || exit 0
+[ -n "$i" ] && [ "$i" -ge 0 ] 2>/dev/null || exit 0
+timeout 2 sh -c 'printf "%s\n" "$1" > "$2"' _ "${ids[$i]}" "$fifo"

@@ -1,0 +1,5 @@
+#%PAM-1.0
+# enzUI Mobile OS desktop mode: the desktop's lock screen opens with the phone's PIN, checked by the
+# phone shell (tools/displaylink/phone-pin-check). Installed as /etc/pam.d/enzui-lock in the chroot.
+auth       required     pam_exec.so quiet expose_authtok /opt/displaylink/phone-pin-check
+account    required     pam_permit.so

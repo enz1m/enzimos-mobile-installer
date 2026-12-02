@@ -1,0 +1,133 @@
+# Known issues
+
+Open problems, roughly by importance.
+
+## Security
+- **The shell runs as root** (and chroot root is real root on the phone), with phoned, PulseAudio and the
+  session bus. The enzim apps run as the ordinary user `enzui` (one user for all of them: no per-app
+  users or sandbox; they can call the root shell's D-Bus methods). The shell's switch to a user of its
+  own is the next step (docs/SECURITY.md).
+- **App Link's traffic is unencrypted** (the pairing code, the video and the input): keep it off on
+  networks you don't trust.
+- **Browser web content is not sandboxed by WebKit**: the 4.19 kernel has no user / PID namespaces, so
+  WebKit's bubblewrap sandbox cannot run. The browser and its web processes run as the unprivileged
+  `enzweb` user (no capabilities, no_new_privs, own session bus) instead; a WebKit exploit gets that user,
+  not root, but is not confined further: it reaches the network, the Wayland socket, the GPU, PulseAudio
+  and world-readable chroot files. The same kernel limits every helper sandbox: bubblewrap fails for every user (no
+  PID / IPC / user namespaces, and the chroot's `/` is no mount point), so the browser's PDF renderer
+  (poppler, as `enzweb`) and Photos' decoders (ffmpeg, ImageMagick, LibRaw, as `enzui`) run unsandboxed under
+  their prlimit limits. Files refuses third-party extensions (they need the sandbox). The compositor bridge socket refuses it (only root and the app's own
+  uid), and the camera socket and audio / microphone FIFOs are owner-only (0600: the app; root's
+  PulseAudio / phoned pass by privilege).
+
+## Platform
+- One phone tested (Mi 10T Pro, Adreno 650, kernel 4.19), on Android 15 (LineageOS 22.2) and Android 16
+  (LineageOS 23.2). Other Android versions aren't tested (the installer warns). The shell needs Vulkan:
+  Adreno phones get Turnip; other GPUs fall back to software rendering (slow; the installer warns).
+- The scale is a whole number (Wayland's output scale): Auto takes Android's density rounded (440 dpi → 3×,
+  320 → 2×, 560 → 4×), so a screen between Android's steps comes out a little larger or smaller than in
+  Android (a 1440-pixel 560 dpi screen: 360 dp across at 4×, Android's 411); Settings → Display → Scale
+  picks another. Only the reference phone's 1080 × 2400 panel is tested (2× and 3×; other sizes with `wm size`), and
+  other screens' layouts haven't been looked through page by page.
+- Package name is still `com.example.compositorapp`; the APK is debug-signed.
+
+## Apps and features
+- Browser, pinch zoom is page zoom underneath (WPE has no visual zoom): the pinch itself is smooth (the last
+  frame scaled), but as the fingers lift the page re-lays out at the new zoom, so text can rewrap (~0.3 s
+  later); zooming out shows blank around the shrinking picture until then (only the visible part was drawn).
+- Browser, touch: no selection handles (a long press selects a word, then its
+  sentence, paragraph or the whole page).
+- Browser, find in page: the current match is highlighted right, but some of the other matches' marks
+  are drawn small and shifted up from their words (WebKit's text-match markers; seen at 3× device scale). Not
+  reproduced on 2026-11-24 on a simple page (24 matches, all marks aligned, also after scrolling).
+- Browser video decodes in software (no hardware decoder reaches WebKit in the chroot): YouTube plays,
+  but its web process takes ~110 % CPU and the GPU process ~45 % (measured on Big Buck Bunny). The decoder
+  nodes exist (`/dev/video32` / `33`, Qualcomm msm_vidc), but GStreamer's v4l2 plugin finds no devices in
+  the chroot (it enumerates through udev, which isn't there) and the downstream driver may need vendor
+  controls: a project of its own.
+- Browser (as `enzweb`): downloads
+  land in `/home/enzweb/Downloads` and the shell copies each finished one into `~/Downloads`
+  (`web_downloads.rs`), so a download takes its space twice until the browser's copy is removed; no
+  Bitwarden connector (x86_64 only); sound reaches PulseAudio but playback hasn't been listened to in
+  a test; the engine has no PGO and no AV1 encoder (svt-av1); media uses the chroot's GStreamer plugins
+  and libsoup, not the fork's patched ones.
+- Text: the editor area scrolls with its own code, without the rubber-band overscroll.
+- The audible alarm ringtone hasn't been heard in a test (silent test alarms only).
+
+## Settings gaps against Android 15
+- Network: Hotspot & tethering, VPN and Cast open Android's own screens in the shell's frame (no enzUI
+  pages: turning a hotspot on from the shell needs a privileged Android call the app doesn't make). No
+  Linux-side VPN (WireGuard in the chroot).
+- System: setting the date and time by hand, Android's languages, factory reset and mobile-network reset
+  open Android's screens. The keyboard has QWERTY / QWERTZ / AZERTY but no word suggestions, autocorrect,
+  spell check or other alphabets; the shell is English only. Backup is Android's (Seedvault): the Linux
+  apps' own data (`/home/enzui`) isn't backed up. System update checks Linux packages but installs them
+  only in Terminal (`sudo pacman -Syu`).
+- **Android's own system updates are off** (LineageOS's updater is disabled by the installer and, once
+  per phone, the boot service): an update replaces the boot image and with it Magisk's root, which
+  enzUI runs on. Untested; back on with `pm enable org.lineageos.updater` (as root).
+- Display: always-on display, lift to wake and the screen saver are Android's, shown only where Android
+  says the phone has them (none of them seen working with enzUI on screen yet: the reference phone has
+  no always-on display and no lift sensor); the screen saver is picked in Android's screen.
+- Accessibility: Reduce Motion, text size, per-app display size, and Android's colour inversion,
+  colour correction and Extra dim (Display → Colour); no bold text, magnification, screen reader or
+  captions (Android's TalkBack and magnification would take the shell's touches: not offered).
+- Privacy: Location is one switch (Android's); the enzUI apps' permissions are reviewed and revoked in
+  Security → App permissions; the Android apps' permissions only in Android's own app info.
+- Apps: no default apps page (which Linux app opens links, mail, files); Android's default-apps screen
+  isn't offered, as it would let Home or SMS move away from enzUI. No per-app notification sounds.
+- Notifications: a category (Android channel) turned off, and anything of Android's own system packages
+  (which Android never lets anyone block), is hidden by the shell only: Android still plays its sound or
+  vibration for it. Turning a whole Android app off does stop that (its notification permission is taken).
+  Categories are listed once the app has sent one (Android has no way to list another app's channels
+  without system rights).
+- Safety & emergency (SOS, emergency contacts, medical info), Users, Passwords & accounts.
+- Sound: no per-contact ringtones, touch / dial-pad / charging / screen-lock sounds (the shell plays none).
+
+## App Link (Android apps on a PC)
+- Android apps only: the phone's Linux apps can't be streamed yet (that needs the compositor to render a
+  window offscreen at the PC window's size and encode it).
+- No sound from the app on the PC (video and input only); no clipboard between PC and app.
+- The stream isn't encrypted (pairing code only); LAN use. Five wrong codes lock pairing for a minute
+  (for everyone).
+- An app that is open on the phone moves to the PC window while it's open there; closing the window closes it.
+- Text the virtual key map can't type (accented letters, emoji) is skipped.
+
+## Desktop mode (DisplayLink)
+- The desktop shell runs on the enzimOS compositor build (`/opt/enz-hyprland`, cross-built at the shell's pins)
+  in preview mode: no Enzwall (a still wallpaper instead), the shell's Apps list only its own catalog (Files,
+  Text, Terminal, System Monitor, Settings; Alt+Space lists every phone app), no document portal (no
+  /dev/fuse), no PipeWire (screen sharing). Without `/opt/enz-hyprland` the session falls back to Arch's
+  Hyprland, where the shell's fork-only calls fail.
+- Desktop notifications are mako banners: a click opens the notification (as a tap on the phone's banner), but there
+  are no other actions or replies and no history on the desktop (the phone keeps it); the desktop shell's own
+  notification center needs its launcher's session.
+- A call (ringing or live) takes the phone's screen back from desktop mode for its length (the call screen
+  shows there); the monitor shows the last desktop frame dimmed, with "On a call" (English only, a fixed
+  picture), and the desktop session waits behind it.
+- Touchpad: no kinetic scrolling of our own (apps glide if they support it), no three-finger gestures.
+- Android takes Meta (Super) key combinations for itself; the desktop's own Super bindings never arrive.
+- Android apps on the desktop: up to four at once (a fifth replaces the shell's current one), frames read back
+  at ≤ 30 fps, the mouse as touch (no hover), a right click is Back. Opening one again raises its window
+  (it is reopened, so it comes back at its default place and size).
+- Forwarded app windows: SHM apps only (all of ours under MESA_VK_WSI_DEBUG=sw), the changed rows copied per
+  commit; clipboard is text only (images and files stay in their app), no drag-and-drop across, no subsurfaces.
+- Each frame is read back from the GPU (8 MB at 1080p, at most 60 a second) and copied by the shim.
+- enzUI apps without a RoundedClip in their tree don't switch to their desktop layout on the desktop (the live
+  switch was checked with System Monitor, Calculator and Terminal; the others not one by one).
+- One monitor only, no hot-switching of resolution.
+- Any full-screen animation on the monitor (a live wallpaper, video) costs the compositor ~1.6 cores: every
+  monitor frame is read back whole for DisplayLink. A live wallpaper keeps that up all the time (opt-in).
+- The desktop's lock has no idle timeout yet (locking the phone, Ctrl+Alt+L or the shell's Lock lock it).
+- Print is Android's (a screenshot of the phone's touchpad card): the desktop's capture is on Ctrl+Alt+P.
+- Clipboard history and screen sharing are missing on the desktop (docs/DESKTOP_MODE.md).
+
+## Dev phone specifics (not product issues)
+- DSU data partition is 16 GB; keep the pacman cache empty.
+- A plain reboot may boot the primary system instead of the DSU slot.
+
+## Calls (enzUI call screen, since 2026-11-24)
+- Verified with simulated calls (`tools/dev/bridge.sh` simulate_incoming_call with label / sim / other /
+  can_hold) and a root-sent missed-call broadcast; Telecom confirmed it routes missed calls to enzUI. A real call
+  is still needed to confirm contact names, Hold / Swap / Merge on a network, call waiting and the SIM pick.
+- First real call (2026-11-24, withheld number): rang on the enzUI screen, answered, 8 s, ended cleanly.

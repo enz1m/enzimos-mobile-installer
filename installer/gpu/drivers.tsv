@@ -1,0 +1,18 @@
+# The Vulkan drivers the installer can try (installer/gpu/select-driver.sh), all glibc builds that
+# load in the chroot. Android's own drivers (Adreno, Mali, PowerVR blobs) and AdrenoTools-style
+# Turnip builds are bionic libraries and can't.
+# Tab-separated: name, GPU family (adreno | mali | powervr | any), ICD manifest in the chroot (may be a
+# glob: Mesa 26 dropped the .aarch64 from the names; the installer renames the ones it unpacks to the
+# name given here), source.
+# A driver is tried only on its own family (never a Mali driver on an Adreno); `any` on every phone.
+# Order here is the fallback order after a phone's preferred list (prefer.tsv).
+turnip	adreno	/opt/turnip/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	Mesa release (Arch Linux ARM vulkan-freedreno)
+turnip-git	adreno	/opt/turnip-git/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	Mesa main (tools/turnip/cross-build.sh turnip-git main)
+turnip-b-aio	adreno	/opt/turnip-b-aio/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	experimental: Banners-Turnip all-Adreno build (tools/turnip/fetch-banners.sh)
+turnip-b-a8xx	adreno	/opt/turnip-b-a8xx/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	experimental: Banners-Turnip Adreno 8xx (8 Elite / 8 Elite Gen 5)
+turnip-b-a7xx-710	adreno	/opt/turnip-b-a7xx-710/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	experimental: Banners-Turnip Adreno 710 / 720 / 722
+turnip-b-8g2-oneui	adreno	/opt/turnip-b-8g2-oneui/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	experimental: Banners-Turnip Adreno 740 with newer (One UI) firmware
+turnip-legacy	adreno	/opt/turnip-legacy/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	Mesa 25.0 (tools/turnip/cross-build.sh turnip-legacy mesa-25.0.7): older kernels
+panvk	mali	/opt/panvk/usr/share/vulkan/icd.d/panfrost_icd.aarch64.json	Mesa PanVK (Arch vulkan-panfrost): Mali on a panfrost/panthor kernel only
+powervr	powervr	/opt/powervr/usr/share/vulkan/icd.d/powervr_mesa_icd.aarch64.json	Mesa PowerVR (Arch vulkan-powervr): needs the upstream pvr kernel driver
+lavapipe	any	/usr/share/vulkan/icd.d/lvp_icd*.json	Mesa Lavapipe (vulkan-swrast): software, always works, slow

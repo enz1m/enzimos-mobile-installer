@@ -1,0 +1,13 @@
+# Drivers to try first for a known GPU (installer/gpu/select-driver.sh), before the rest of its
+# family in drivers.tsv and the software fallback. Tab-separated: GPU model pattern (sh case glob on
+# /sys/class/kgsl/kgsl-3d0/gpu_model, e.g. Adreno650v3, or the SurfaceFlinger GLES name for other
+# GPUs, e.g. Mali-G77), drivers in order. First matching line wins; no match: drivers.tsv order.
+# (A driver that fails the probe is skipped, so a wrong guess here costs a few seconds, nothing more.)
+Adreno6*	turnip	turnip-git	turnip-legacy
+Adreno71*	turnip-git	turnip-b-a7xx-710	turnip
+Adreno72*	turnip-git	turnip-b-a7xx-710	turnip
+Adreno740*	turnip	turnip-git
+Adreno7*	turnip	turnip-git
+Adreno8*	turnip-git	turnip-b-a8xx	turnip-b-aio	turnip
+Mali*	panvk
+PowerVR*	powervr

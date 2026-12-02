@@ -1,0 +1,213 @@
+{
+  "wallpaper_id": 4,
+  "wallpaper_set": 2,
+  "dark_mode": true,
+  "home_ids": [
+    "enzui-terminal.desktop",
+    "org.gnome.Weather.desktop",
+    "org.gnome.Calculator.desktop",
+    "org.gnome.Calendar.desktop",
+    "org.gnome.TextEditor.desktop",
+    "org.gnome.clocks.desktop",
+    "builtin:settings"
+  ],
+  "dock_ids": [
+    "builtin:phone",
+    "io.github.enzui.Messages.desktop",
+    "org.enzim.Browser.desktop",
+    "io.github.enzui.Photos.desktop"
+  ],
+  "lockscreen_enabled": true,
+  "fingerprint_unlock": true,
+  "hide_lockscreen_notifs": false,
+  "lock_clock_style": 2,
+  "lock_clock_accent": false,
+  "lock_clock_color": 0,
+  "lock_clock_font": "rounded",
+  "ui_font": "system",
+  "lock_glance": true,
+  "suspend_after_secs": 10,
+  "background_allowed": [],
+  "hibernate_after_secs": 900,
+  "home_pages": [
+    [
+      {
+        "type": "widget",
+        "uid": 18,
+        "kind": "stack",
+        "size": "medium",
+        "opts": {
+          "analog": false,
+          "h24": true,
+          "world_city": null,
+          "city": 1,
+          "place": null,
+          "fahrenheit": false,
+          "week_monday": true,
+          "note": "Tap and hold, then Edit Widget to write a note.",
+          "tinted": false,
+          "sky": true,
+          "contact_message": false,
+          "stack": [
+            "music",
+            "weather",
+            "battery"
+          ],
+          "stack_index": 1
+        }
+      },
+      {
+        "type": "app",
+        "id": "io.github.enzui.Messages.desktop"
+      },
+      {
+        "type": "app",
+        "id": "io.github.enzui.TaskManager.desktop"
+      },
+      {
+        "type": "app",
+        "id": "builtin:clock"
+      },
+      {
+        "type": "app",
+        "id": "io.github.enzui.Calendar.desktop"
+      },
+      {
+        "type": "app",
+        "id": "io.github.enzui.Files.desktop"
+      },
+      {
+        "type": "app",
+        "id": "io.github.enzui.Music.desktop"
+      },
+      {
+        "type": "app",
+        "id": "io.github.enzui.Video.desktop"
+      },
+      {
+        "type": "app",
+        "id": "org.enzimos.Calculator.desktop"
+      },
+      {
+        "type": "app",
+        "id": "builtin:settings"
+      },
+      {
+        "type": "app",
+        "id": "io.github.enzui.Terminal.desktop"
+      }
+    ]
+  ],
+  "home_cells": {
+    "io.github.enzui.Messages.desktop": [
+      4,
+      6
+    ],
+    "builtin:settings": [
+      0,
+      5
+    ],
+    "io.github.enzui.Video.desktop": [
+      1,
+      5
+    ],
+    "io.github.enzui.Music.desktop": [
+      3,
+      6
+    ],
+    "org.enzimos.Calculator.desktop": [
+      2,
+      5
+    ],
+    "widget:18": [
+      0,
+      0
+    ],
+    "io.github.enzui.Files.desktop": [
+      4,
+      5
+    ],
+    "io.github.enzui.Calendar.desktop": [
+      0,
+      6
+    ],
+    "builtin:clock": [
+      1,
+      6
+    ],
+    "io.github.enzui.TaskManager.desktop": [
+      2,
+      6
+    ],
+    "io.github.enzui.Terminal.desktop": [
+      3,
+      5
+    ]
+  },
+  "next_widget_uid": 19,
+  "icon_size": 45.0,
+  "icon_shape": 0,
+  "home_columns": 5,
+  "show_labels": false,
+  "panel_glass": 5,
+  "app_scales": {},
+  "recent_apps": [],
+  "world_cities": [],
+  "messages_app": "",
+  "nav_buttons": false,
+  "cc_tiles": [
+    "torch",
+    "rotate",
+    "flight",
+    "dark"
+  ],
+  "cc_notifications_below": true,
+  "drawer_icon_size": 45.0,
+  "drawer_columns": 5,
+  "android_apps": [],
+  "sim_numbers": {},
+  "battery_saver": false,
+  "muted_notif_apps": [],
+  "reduce_motion": false,
+  "dark_schedule": 0,
+  "dark_from": 1320,
+  "dark_to": 420,
+  "night_schedule": 0,
+  "night_from": 1320,
+  "night_to": 420,
+  "focus_schedule": 0,
+  "focus_from": 1320,
+  "focus_to": 420,
+  "screen_off_anim": false,
+  "screen_on_anim": true,
+  "keyboard_haptics": true,
+  "theme_scheme": "contrast default",
+  "notif_banners": true,
+  "app_link": true,
+  "desktop_mode": true,
+  "notif_badges": true,
+  "notif_group": true,
+  "lock_show_notifs": true,
+  "notif_history": false,
+  "notif_history_limit": 250,
+  "notif_history_days": 7,
+  "glass_tuning": null,
+  "panel_glass_fx": null,
+  "liquid_glass": false,
+  "glass_clock": true,
+  "glass_clock_opacity": 0.12004617,
+  "glass_lock_buttons": true,
+  "glass_cc": true,
+  "style": {
+    "style": "frame",
+    "frame": {
+      "color": [
+        12,
+        12,
+        14
+      ],
+      "side": 8.0,
+      "radius": 28.0
+    }
+  }
+}

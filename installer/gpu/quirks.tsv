@@ -1,0 +1,3 @@
+# Per-GPU extras for the shell's environment, appended to gpu.env by select-driver.sh.
+# Tab-separated: model pattern (sh case glob on /sys/class/kgsl/kgsl-3d0/gpu_model), driver (or *), VAR=value
+# Only add lines a tested phone needed (with the phone in a comment); none are known yet.
