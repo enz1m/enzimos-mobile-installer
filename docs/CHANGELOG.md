@@ -3,6 +3,10 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **Cheaper frame uploads**: the compositor copies each app frame into a linear, uncached Android
+  buffer the GPU samples directly, instead of the GL driver's upload (which converted every frame to
+  its own layout on the CPU). On an Adreno 650, during Home's page swipe: the compositor's main thread
+  ~7.0 → ~5.5 ms a frame, frames ~13.0 → ~12.1 ms apart.
 - **The phone's own GPU driver as a fallback**: where no Mesa driver (Turnip) works, Linux apps now use
   the phone's Android Vulkan driver through Mesa's Venus and a Venus server outside the chroot
   (virglrenderer, our fork: mappable memory through AHardwareBuffers), before falling back to software
