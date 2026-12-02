@@ -415,8 +415,10 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   sign-in answering the Android app that started it, which gets it even when other apps share the
   scheme), `intent:` and `market:` links. As on Android, a web link goes to an app only when the app
   is verified (or approved) for its domain. The browser hands such navigations on (the engine stops
-  them); other apps through `enzui-android-open` (also the desktop entry for `intent:` / `market:`)
-  or the phone service's `org.enzim.Phone1.AndroidApps` (API 1.6).
+  them) over the shell's link socket, `/tmp/enzui-open-link.sock` (it runs on its own bus); its call,
+  text and mail links go there too, to Phone, Messages and Mail. Other apps use `enzui-android-open`
+  (also the desktop entry for `intent:` / `market:`) or the phone service's
+  `org.enzim.Phone1.AndroidApps` (API 1.6). Tested with an Android app's sign-in round trip.
 - **Android apps open things in the Linux apps**: enzUI is the default for what Android apps open:
   web links (Browser; enzUI holds the browser role), mail links (Mail), images, video, audio, PDF and
   EPUB (Photos, Music, Reader: a file in the shared folders opens in place, anything else is copied
