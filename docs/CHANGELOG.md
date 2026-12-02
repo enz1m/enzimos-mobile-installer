@@ -404,11 +404,18 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- **Android apps open things in the Linux apps**: enzUI is the default for what Android apps open:
+  web links (Browser; enzUI holds the browser role), mail links (Mail), images, video, audio, PDF and
+  EPUB (Photos, Music, Reader: a file in the shared folders opens in place, anything else is copied
+  to the app's hand-over folder first), a new calendar event (Calendar, as a one-event import to
+  confirm), alarms and timers (set right away, the shell's Clock shows them). The app opens in front
+  like a launch from Home.
 - **No stock duplicates**: the stock LineageOS apps the shell replaces are turned off (Messaging,
-  Contacts, Clock, Calculator, Calendar, Music, besides the launcher, browser and gallery; the module's
-  removal turns them back on), and the stock Phone and Messages apps' notifications (voicemail, texts)
-  no longer show beside enzUI's while enzUI holds their role. The stock Phone app stays enabled, hidden:
-  it is Telecom's fallback call screen. Settings, Camera, Recorder, the file picker and SIM Toolkit stay.
+  Contacts, Clock, Calculator, Calendar, Music, the PDF viewer, besides the launcher, browser and
+  gallery; the module's removal turns them back on), and the stock Phone and Messages apps'
+  notifications (voicemail, texts) no longer show beside enzUI's while enzUI holds their role. The
+  stock Phone app stays enabled, hidden: it is Telecom's fallback call screen. Settings, Camera,
+  Recorder, the file picker and SIM Toolkit stay.
 - App Link: the phone's Android apps in windows on a Linux PC (Settings → Connected Devices → App Link;
   PC client: an enzUI app, `tools/applink/desktop`). Each app runs on its own virtual display sized like its PC window and
   follows window resizes (re-laid out at the new size); H.264 hardware encoding, VA-API decoding straight
