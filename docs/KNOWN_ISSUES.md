@@ -36,9 +36,11 @@ Open problems, roughly by importance.
 
 ## Apps and features
 - Android apps' calls: only tested with a test app built to ring the way WhatsApp / Signal do (Telecom
-  self-managed calls and call notifications), not with those apps themselves. A call answered on the
-  lock screen shows the app ("Open app") only after unlocking. Calls that only post a notification are
-  muted / put on speaker in the app's own screen (the call screen can't reach them).
+  self-managed calls, call notifications, a ringing screen only), not with those apps themselves.
+  A call known only from its notification has no number in Recents (the caller's name stands in) and
+  its direction is guessed when enzUI first sees it already in progress (after a restart mid-call).
+  Group calls and meetings that run without a call notification (a voice channel, a video meeting)
+  aren't calls to the call screen.
 - Desktop portals the phone shell doesn't answer yet: Notification (apps use org.freedesktop.Notifications,
   which works), Inhibit (keeping the screen on), Background, Screenshot / ScreenCast, Print, Account,
   DynamicLauncher. AppChooser has no list to pick from: the app used before, else the first offered.

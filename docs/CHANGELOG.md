@@ -415,10 +415,22 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   Answer / Decline / Hang up reach the app. Calls apps place through Android's Telecom (self-managed)
   are followed as Telecom calls (mute, speaker, hold work through it); apps that only post a call
   notification have their own Answer / Decline / Hang up actions fired, and answering opens the app's
-  call screen in the Android frame. "Open app" on the call screen shows the app (video, chat) with a
-  green "Call" chip back to the call screen; a call started inside the app keeps the app in front.
-  The app's duplicate incoming-call notification is left out. Tested with a test app ringing both
-  ways (incoming, outgoing, answer, decline, hang up on either side, screen off).
+  call screen in the Android frame; mute and speaker on the call screen work for those too (Android's
+  microphone mute and call audio route, put back when the call ends). The oldest kind, a call
+  notification with only the app's ringing screen, rings the same way. "Open app" on the call screen
+  shows the app (video, chat) with a green "Call" chip back to the call screen; a call started inside
+  the app keeps the app in front. The app's duplicate incoming-call notification is left out. An
+  app's ringing screen that Android starts on its own display (phone locked or asleep) no longer
+  covers the shell: the call screen comes back in front, and the app's task moves into the frame when
+  opened.
+- **On the lock screen**: an app's call is answered on the call screen without unlocking; the app
+  itself (its chats) opens only once unlocked ("Open app" asks to unlock first), as on other phones.
+- **Android apps' calls in Recents**: calls in WhatsApp, Signal and other apps are added to the call
+  history as that app's ("WhatsApp · Missed", "Signal · Incoming 2:14"): missed, declined, incoming
+  and outgoing, unless the app logs them itself. "Call in WhatsApp" calls back through the contact's
+  own call entry in that app (the one its contacts sync adds), else opens the app. Tested with a test
+  app ringing every way (incoming, outgoing, answer, decline, hang up on either side, screen off, lock
+  screen, call back).
 - **Linux apps open links in Android apps**: what a Linux app or the browser can't open itself goes
   to the Android app that takes it, shown in the shell's Android frame: an app's own scheme (an OAuth
   sign-in answering the Android app that started it, which gets it even when other apps share the

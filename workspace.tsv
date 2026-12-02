@@ -1,7 +1,7 @@
 # The enzimOS mobile workspace: <path in the workspace>, repository, branch, pinned commit.
 # tools/workspace.sh checks each one out at its commit (--latest: the branch tip).
-os/enzimos-mobile-shell	https://github.com/enz1m/enzimos-mobile-shell.git	main	f5dfc5b361fd592631c4881f620f5e68a02587f9
-os/enzimos-mobile-host	https://github.com/enz1m/enzimos-mobile-host.git	main	70349f2c286425a0b20cb01bf01582d6b386d80c
+os/enzimos-mobile-shell	https://github.com/enz1m/enzimos-mobile-shell.git	main	5bf3855d7ae6d263b41338c6db8962638258d812
+os/enzimos-mobile-host	https://github.com/enz1m/enzimos-mobile-host.git	main	62d6d7ebe587e4a95acf40c86127f090aeefb625
 os/enzim-smithay	https://github.com/enz1m/enzim-smithay.git	enzimos-mobile	0ee2ebe58df0656474e2d21a2a4bc081a21807d0
 os/enzim-virglrenderer	https://github.com/enz1m/enzim-virglrenderer.git	enzimos-mobile	bfc29b6434537f046e8e5dbc2fac7f9624439761
 os/enzimos-shell	https://github.com/enz1m/enzimos-shell.git	enzimos-mobile	30b9ba97bc52973c4f5dd683d27c726b8ad54526
