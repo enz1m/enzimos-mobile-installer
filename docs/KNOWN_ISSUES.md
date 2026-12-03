@@ -39,7 +39,9 @@ Open problems, roughly by importance.
   with surrounding text; Android apps in the frame use Android's own keyboard). The shell's own
   search field (App Library) shows them from the first letter on (no prediction before it). No dictionaries for Ukrainian and Hungarian
   (their keys type, without suggestions). No spell-check underlines in apps, no clipboard or emoji
-  suggestions in the strip. A typo that is itself a word isn't corrected ("out" for "our").
+  suggestions in the strip. A typo that is itself a word ("go hone") is corrected only when
+  the sentence makes it near-certain; otherwise the likelier word is offered first in the strip ("of
+  out" → our). A word the user writes often is never corrected that way.
 - Android apps' calls: only tested with a test app built to ring the way WhatsApp / Signal do (Telecom
   self-managed calls, call notifications, a ringing screen only), not with those apps themselves.
   A call known only from its notification has no number in Recents (the caller's name stands in) and
