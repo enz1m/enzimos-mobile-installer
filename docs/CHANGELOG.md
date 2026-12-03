@@ -286,6 +286,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Paste what was just copied**: for a minute after a copy (in any app, Linux or Android) the
+  keyboard's strip offers the text as a chip; a tap pastes it (dots in a password field). Typing
+  a letter puts the suggestions back.
 - **Emoji keyboard**: every emoji, by category (smileys, people, animals, food, travel, activities,
   objects, symbols, flags) in a scrolling grid, with the ones used last first; the panel takes the
   keys' place, so the keyboard keeps its height. A typed word that names an emoji offers it in the
