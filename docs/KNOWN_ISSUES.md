@@ -48,6 +48,10 @@ Open problems, roughly by importance.
   its direction is guessed when enzUI first sees it already in progress (after a restart mid-call).
   Group calls and meetings that run without a call notification (a voice channel, a video meeting)
   aren't calls to the call screen.
+- `wl-copy` (Terminal, scripts) often can't set the clipboard: without the data-control protocol
+  it needs keyboard focus for a hidden window, which the shell's app handling doesn't give it. The
+  compositor doesn't offer data-control, as it would let any Linux app read the clipboard without
+  focus; allowing it for `wl-copy` alone would be the fix.
 - Desktop portals the phone shell doesn't answer yet: Notification (apps use org.freedesktop.Notifications,
   which works), Background, Screenshot / ScreenCast, Print, Account,
   DynamicLauncher. AppChooser has no list to pick from: the app used before, else the first offered.
