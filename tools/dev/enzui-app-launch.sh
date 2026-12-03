@@ -37,6 +37,9 @@ if [ -n "$ENZUI_APP_NS" ] && [ -S /androidcache/android-bridge.sock ] && mount -
   mount --bind /dev/null /androidcache/android-bridge.sock
 fi
 UID_=$(id -u $U); H=/home/$U; R=/run/user/$UID_
+# hardware video decoding (GStreamer's msmvidcdec, for Videos and Music): the decoder node alone,
+# not the camera group's other nodes (again each launch: the ACL goes with a reboot)
+[ -c /dev/video32 ] && setfacl -m "u:$U:rw" /dev/video32 2>/dev/null
 mkdir -p "$R" && chown $U:$U "$R" && chmod 700 "$R"
 mkdir -p "$H" && chown $U:$U "$H" && chmod 750 "$H"
 for d in .config .local .local/share .local/state .cache; do

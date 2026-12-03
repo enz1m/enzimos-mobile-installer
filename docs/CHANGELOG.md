@@ -286,6 +286,14 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Hardware video decoding**: a GStreamer element of our own (installer/media/gst-msmvidc,
+  `msmvidcdec`) drives the Snapdragon's video decoder through Qualcomm's downstream msm_vidc driver
+  (which GStreamer's v4l2 decoders can't: ION buffers by fd, vendor events, no udev in the chroot):
+  H.264, HEVC, VP9 and VP8, picked automatically by decodebin3 / playbin3 over the software decoders
+  (which stay as the fallback). 1080p H.264 / VP9 played in real time: ~14 % CPU for the whole
+  pipeline instead of 90–180 %; every frame byte-identical to ffmpeg's; a thread hands decoded
+  pictures on as soon as they're ready. The browser and the apps get the decoder node alone (an ACL
+  for their users, set by their launchers). Installed by the installer (tools/dev/install_media.sh).
 - **A keyboard that predicts**: word suggestions over the keys as you type (the likeliest in the
   middle), the next word after a space, autocorrect on space or punctuation (Backspace right after
   takes it back, and that word is never corrected again), glide typing (slide across the letters;

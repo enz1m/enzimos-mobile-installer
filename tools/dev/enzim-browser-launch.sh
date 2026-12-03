@@ -12,6 +12,10 @@ R=/tmp/$U-runtime
 export ICED_IDLE_FPS="${ICED_IDLE_FPS:-30}"
 if [ "$(id -u)" = 0 ]; then
   mkdir -p "$R" && chown "$U:$U" "$R" && chmod 700 "$R"
+  # hardware video decoding (GStreamer's msmvidcdec): the decoder node is Android's camera group's;
+  # the browser's user gets that node alone (its camera nodes stay closed), again each launch (the
+  # ACL goes with a reboot)
+  [ -c /dev/video32 ] && setfacl -m "u:$U:rw" /dev/video32 2>/dev/null
   # the user's enzUI theme (root's, under a 0750 /root), shown read-only so the browser follows it
   T=/home/$U/.config/enzui
   if [ -d /root/.config/enzui ] && ! mountpoint -q "$T"; then

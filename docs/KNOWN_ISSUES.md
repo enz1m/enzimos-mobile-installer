@@ -60,11 +60,20 @@ Open problems, roughly by importance.
 - Browser, find in page: the current match is highlighted right, but some of the other matches' marks
   are drawn small and shifted up from their words (WebKit's text-match markers; seen at 3× device scale). Not
   reproduced on 2026-11-24 on a simple page (24 matches, all marks aligned, also after scrolling).
-- Browser video decodes in software (no hardware decoder reaches WebKit in the chroot): YouTube plays,
-  but its web process takes ~110 % CPU and the GPU process ~45 % (measured on Big Buck Bunny). The decoder
-  nodes exist (`/dev/video32` / `33`, Qualcomm msm_vidc), but GStreamer's v4l2 plugin finds no devices in
-  the chroot (it enumerates through udev, which isn't there) and the downstream driver may need vendor
-  controls: a project of its own.
+- Browser video: decoding is on the video hardware now (msmvidcdec), but WebKit still draws each frame
+  on the CPU: the browser's WPE display is headless without a GPU device
+  (`wpe_display_headless_new()` in enzim-webkit-rs), so pages render in software, accelerated
+  compositing is off and WebKit uses its plain video sink (NV12 → BGRx in software, then painted and
+  copied). YouTube at 360p still takes ~135 % (web, GPU and UI processes together; software decoding
+  ~138 %), a 1080p video ~160 %. The fix is GPU rendering for the browser
+  (`wpe_display_headless_new_for_device` on the render node, with its frames as DMA-BUF), after which
+  WebKit's GL / DMA-BUF video sinks can take the decoder's frames without copies; the decoder's
+  zero-copy output (DMA-BUF instead of copied NV12) belongs to the same step. GStreamer apps with
+  their own sink (Videos) get the whole gain (1080p: ~14 % instead of 90–180 %).
+- Hardware video decoding (installer/media/gst-msmvidc) covers H.264, HEVC (8-bit), VP9 (profile 0)
+  and VP8 on Qualcomm's downstream msm_vidc driver only; AV1 and 10-bit play in software. The video
+  firmware is shared with Android: the element follows the driver's rules (a session waiting for a
+  size change is never closed), as a firmware restart drops every Android codec session too.
 - Browser (as `enzweb`): downloads
   land in `/home/enzweb/Downloads` and the shell copies each finished one into `~/Downloads`
   (`web_downloads.rs`), so a download takes its space twice until the browser's copy is removed; no

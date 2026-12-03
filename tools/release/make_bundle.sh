@@ -49,7 +49,7 @@ cp -a "$HOST_DIR/magisk_module/." "$M/"
 rm -rf "$M/system/etc/init.d" "$M/service.d" 2>/dev/null || true
 mkdir -p "$M/system/priv-app/CompositorApp" && cp "$APK" "$M/system/priv-app/CompositorApp/CompositorApp.apk"
 sed -i "s/^version=.*/version=$VER/" "$M/module.prop"
-(cd "$M" && zip -qr9 "$OUT/payload/android/enzui-mobile-os.zip" module.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh system/)
+(cd "$M" && zip -qr9 "$OUT/payload/android/enzui-mobile-os.zip" module.prop system.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh system/)
 rm -rf "$M"
 if unzip -l "$OUT/payload/android/enzui-mobile-os.zip" | grep -q -E 'wifi-adb|service\.d/'; then die "the module zip contains dev-only files"; fi
 
@@ -57,6 +57,10 @@ if unzip -l "$OUT/payload/android/enzui-mobile-os.zip" | grep -q -E 'wifi-adb|se
 install -Dm755 "$SHELL_BIN" "$FS/usr/local/bin/phone-shell"
 # the shell's portals: its file chooser window and the files xdg-desktop-portal reads
 install -Dm755 "${SHELL_BIN%/*}/enzui-file-chooser" "$FS/usr/local/bin/enzui-file-chooser"
+# the keyboard's dictionaries (crates/enz-keyboard/data)
+for d in "$SHELL_DIR"/crates/enz-keyboard/data/*.dict; do install -Dm644 "$d" "$FS/usr/local/share/enzui-keyboard/${d##*/}"; done
+# hardware video decoding for GStreamer (installer/media/gst-msmvidc; the browser, Videos)
+sh installer/media/gst-msmvidc/build.sh && install -Dm755 installer/media/gst-msmvidc/libgstmsmvidc.so "$FS/usr/lib/gstreamer-1.0/libgstmsmvidc.so"
 install -Dm644 "$SHELL_DIR/data/portal/enzui-phone.portal" "$FS/usr/share/xdg-desktop-portal/portals/enzui-phone.portal"
 install -Dm644 "$SHELL_DIR/data/portal/enzui-phone-portals.conf" "$FS/usr/share/xdg-desktop-portal/enzui-phone-portals.conf"
 install -Dm755 "$PHONED" "$FS/usr/local/bin/enzim-phoned"

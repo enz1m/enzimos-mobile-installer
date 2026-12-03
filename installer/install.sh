@@ -663,6 +663,9 @@ enzui_from_checkout() {
   ok "Phone service"
   q bash "$ROOT/tools/dev/deploy_shell.sh" || failed "Installing the shell failed"
   ok "Shell"
+  # GStreamer's hardware video decoder (the browser, Videos); without the phone's video driver it
+  # stays inert and the software decoders play as before
+  if q bash "$ROOT/tools/dev/install_media.sh"; then ok "Hardware video decoding"; else warn "Hardware video decoding not installed: video plays in software"; fi
   # the browser needs the cross-built WPE WebKit runtime first (tools/wpe-cross, install_wpe.sh)
   if [ -f "$ROOT/build/wpe/wpe-aarch64.tar.zst" ]; then
     if q bash "$ROOT/tools/dev/install_wpe.sh"; then ok "Web engine (for the browser)"; else warn "Web engine not installed: the browser is left out"; fi
