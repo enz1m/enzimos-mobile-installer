@@ -286,6 +286,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Copy one-time codes**: a notification with a verification code (SMS, a bank's or any app's)
+  gets a "Copy 482913" button in the Notification Center and "Copy code" on its banner; the code
+  goes to the clipboard through the compositor, so the keyboard offers it to paste right away.
 - **Reset learned words**: Settings → Languages & input → Reset learned words (tap twice) makes the
   keyboard forget what it picked up from typing, on disk and in the running keyboard.
 - **Keyboard knows contacts' names**: the names in Contacts count as words (never autocorrected,
