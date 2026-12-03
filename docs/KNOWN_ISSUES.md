@@ -37,7 +37,7 @@ Open problems, roughly by importance.
 ## Apps and features
 - Keyboard: suggestions and autocorrect only in apps that report their field's text (text-input
   with surrounding text; Android apps in the frame use Android's own keyboard). The shell's own
-  search field (App Library) gets no suggestions yet. No dictionaries for Ukrainian and Hungarian
+  search field (App Library) shows them from the first letter on (no prediction before it). No dictionaries for Ukrainian and Hungarian
   (their keys type, without suggestions). No spell-check underlines in apps, no clipboard or emoji
   suggestions in the strip. A typo that is itself a word isn't corrected ("out" for "our").
 - Android apps' calls: only tested with a test app built to ring the way WhatsApp / Signal do (Telecom
