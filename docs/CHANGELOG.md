@@ -286,6 +286,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Hungarian and Ukrainian, accents**: words typed without accents get them back on space
+  ("koszonom szepen" → köszönöm szépen); other corrections stay off in these two languages.
 - **Emoji search**: 🔍 in the emoji panel opens a search with letters of its own; matches (by
   name and shortcode, exact ones first) show as you type and a tap puts one in.
 - **Emergency SOS switch**: Settings → Security → Medical ID turns Android's Emergency SOS (the
