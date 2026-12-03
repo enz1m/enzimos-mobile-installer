@@ -286,6 +286,12 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Videos keep the screen on**: an app playing a video (or anything asking the screen to stay on)
+  holds it on until it lets go or quits, then the screen times out as before: the shell answers
+  `org.freedesktop.ScreenSaver` on its session bus (GTK, Qt, SDL, mpv, GStreamer apps) and the
+  Inhibit portal, and the browser (on its own bus) through a relay that holds the shell's link socket
+  while WebKit asks (a playing video with sound). Tested: on while a page's video plays, off when it
+  ends or the app quits.
 - **Hardware video decoding**: a GStreamer element of our own (installer/media/gst-msmvidc,
   `msmvidcdec`) drives the Snapdragon's video decoder through Qualcomm's downstream msm_vidc driver
   (which GStreamer's v4l2 decoders can't: ION buffers by fd, vendor events, no udev in the chroot):

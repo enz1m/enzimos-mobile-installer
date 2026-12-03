@@ -5,6 +5,8 @@
 A push "$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/phone-shell" /data/local/tmp/phone-shell.new >/dev/null || exit 1
 # the portals it serves (file chooser window, the portal files xdg-desktop-portal reads)
 A push "$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/enzui-file-chooser" /data/local/tmp/enzui-file-chooser.new >/dev/null || exit 1
+# the browser's ScreenSaver relay (keeps the screen on while a page plays a video)
+A push "$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/enzui-screensaver-relay" /data/local/tmp/enzui-screensaver-relay.new >/dev/null || exit 1
 A push "$SHELL_DIR/data/portal/enzui-phone.portal" /data/local/tmp/enzui-phone.portal >/dev/null || exit 1
 A push "$SHELL_DIR/data/portal/enzui-phone-portals.conf" /data/local/tmp/enzui-phone-portals.conf >/dev/null || exit 1
 # the shell's own app icons (Clock, Settings, Phone) next to the enzim icons the apps use
@@ -26,6 +28,8 @@ A shell '/debug_ramdisk/su -c "
   chmod 755 /data/local/tmp/chrootarch/usr/local/bin/phone-shell && chown 0:0 /data/local/tmp/chrootarch/usr/local/bin/phone-shell
   mv -f /data/local/tmp/enzui-keyring /data/local/tmp/chrootarch/usr/local/bin/enzui-keyring
   chmod 755 /data/local/tmp/chrootarch/usr/local/bin/enzui-keyring && chown 0:0 /data/local/tmp/chrootarch/usr/local/bin/enzui-keyring
+  mv -f /data/local/tmp/enzui-screensaver-relay.new /data/local/tmp/chrootarch/usr/local/bin/enzui-screensaver-relay
+  chmod 755 /data/local/tmp/chrootarch/usr/local/bin/enzui-screensaver-relay && chown 0:0 /data/local/tmp/chrootarch/usr/local/bin/enzui-screensaver-relay
   mv -f /data/local/tmp/enzui-file-chooser.new /data/local/tmp/chrootarch/usr/local/bin/enzui-file-chooser
   chmod 755 /data/local/tmp/chrootarch/usr/local/bin/enzui-file-chooser && chown 0:0 /data/local/tmp/chrootarch/usr/local/bin/enzui-file-chooser
   P=/data/local/tmp/chrootarch/usr/share/xdg-desktop-portal; mkdir -p \$P/portals

@@ -67,8 +67,12 @@ CONF
   if [ -x /usr/local/bin/enzui-keyring ] && F=$(/usr/local/bin/enzui-keyring keyfile "$U") && exec 3<"$F"; then
     K="/usr/local/bin/enzui-keyring serve --"
   fi
+  # a video playing keeps the screen on: WebKit asks org.freedesktop.ScreenSaver on the browser's
+  # bus, where this relay answers through the shell's link socket
+  S=""
+  [ -x /usr/local/bin/enzui-screensaver-relay ] && S="/usr/local/bin/enzui-screensaver-relay --"
   exec setpriv --reuid="$U" --regid="$U" --init-groups --no-new-privs --inh-caps=-all --bounding-set=-all \
     env -u DBUS_SESSION_BUS_ADDRESS HOME=/home/$U USER=$U LOGNAME=$U XDG_RUNTIME_DIR="$R" $P \
-    dbus-run-session --config-file="$B" -- $K /usr/local/bin/enzim-browser "$@"
+    dbus-run-session --config-file="$B" -- $S $K /usr/local/bin/enzim-browser "$@"
 fi
 exec dbus-run-session -- /usr/local/bin/enzim-browser "$@"

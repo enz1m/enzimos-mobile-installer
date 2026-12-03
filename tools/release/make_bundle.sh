@@ -57,6 +57,7 @@ if unzip -l "$OUT/payload/android/enzui-mobile-os.zip" | grep -q -E 'wifi-adb|se
 install -Dm755 "$SHELL_BIN" "$FS/usr/local/bin/phone-shell"
 # the shell's portals: its file chooser window and the files xdg-desktop-portal reads
 install -Dm755 "${SHELL_BIN%/*}/enzui-file-chooser" "$FS/usr/local/bin/enzui-file-chooser"
+install -Dm755 "${SHELL_BIN%/*}/enzui-screensaver-relay" "$FS/usr/local/bin/enzui-screensaver-relay"
 # the keyboard's dictionaries (crates/enz-keyboard/data)
 for d in "$SHELL_DIR"/crates/enz-keyboard/data/*.dict; do install -Dm644 "$d" "$FS/usr/local/share/enzui-keyboard/${d##*/}"; done
 # hardware video decoding for GStreamer (installer/media/gst-msmvidc; the browser, Videos)

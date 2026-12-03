@@ -9,5 +9,5 @@ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$SCRATCH/aarch64-cc.sh" \
 CC_aarch64_unknown_linux_gnu="$SCRATCH/aarch64-cc.sh" \
 AR_aarch64_unknown_linux_gnu="$SCRATCH/aarch64-ar.sh" \
 PKG_CONFIG_ALLOW_CROSS=1 \
-cargo build --release --target aarch64-unknown-linux-gnu -p phone-shell -p enzui-file-chooser "${FORK_PATCHES[@]}" 2>&1 | grep -E "^(error|warning: unused)|^\s+--> |Finished|error\[" | head -60
+cargo build --release --target aarch64-unknown-linux-gnu -p phone-shell -p enzui-file-chooser -p enzui-screensaver-relay "${FORK_PATCHES[@]}" 2>&1 | grep -E "^(error|warning: unused)|^\s+--> |Finished|error\[" | head -60
 exit ${PIPESTATUS[0]}

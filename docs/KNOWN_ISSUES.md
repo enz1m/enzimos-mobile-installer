@@ -47,7 +47,7 @@ Open problems, roughly by importance.
   Group calls and meetings that run without a call notification (a voice channel, a video meeting)
   aren't calls to the call screen.
 - Desktop portals the phone shell doesn't answer yet: Notification (apps use org.freedesktop.Notifications,
-  which works), Inhibit (keeping the screen on), Background, Screenshot / ScreenCast, Print, Account,
+  which works), Background, Screenshot / ScreenCast, Print, Account,
   DynamicLauncher. AppChooser has no list to pick from: the app used before, else the first offered.
 - A page redirecting to a web link an Android app is verified for stays in the browser (an app's own
   scheme, intent: and market: links do go to the app). The file chooser shows the Linux home's
