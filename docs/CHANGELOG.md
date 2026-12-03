@@ -286,6 +286,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Keyboard, Hungarian and Ukrainian**: dictionaries for both (AOSP has none), made from the Tatoeba
+  sentences: 75 000 and 25 000 words with next-word data. They suggest and predict but don't
+  autocorrect (a small corpus misses too many correct forms).
 - **Medical ID**: Settings → Security → Medical ID holds name, conditions, allergies, medications,
   blood type, notes and two emergency contacts. When "Show when locked" is on, the lock screen's
   emergency keypad offers it, and its contacts can be called without the PIN (as on iOS).
