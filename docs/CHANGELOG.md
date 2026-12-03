@@ -286,6 +286,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Reset learned words**: Settings → Languages & input → Reset learned words (tap twice) makes the
+  keyboard forget what it picked up from typing, on disk and in the running keyboard.
 - **Keyboard knows contacts' names**: the names in Contacts count as words (never autocorrected,
   suggested while typing), read when the keyboard opens and kept in memory only.
 - **Reply from the notification**: Android notifications show their buttons (up to three) in the
