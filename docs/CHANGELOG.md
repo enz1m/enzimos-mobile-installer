@@ -286,6 +286,10 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Emoji keyboard**: every emoji, by category (smileys, people, animals, food, travel, activities,
+  objects, symbols, flags) in a scrolling grid, with the ones used last first; the panel takes the
+  keys' place, so the keyboard keeps its height. A typed word that names an emoji offers it in the
+  strip ("pizza" → 🍕, tapped: "pizza 🍕 "). The keyboard opens on the letters again.
 - **Keyboard, typos that are words**: "go hone" becomes "go home" at the space when the sentence
   makes it near-certain, and "all of out" offers "our" first in the strip without forcing it (one
   adjacent key away, checked against what the words before it allow; a word the user writes
