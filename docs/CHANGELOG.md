@@ -286,6 +286,26 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **A keyboard that predicts**: word suggestions over the keys as you type (the likeliest in the
+  middle), the next word after a space, autocorrect on space or punctuation (Backspace right after
+  takes it back, and that word is never corrected again), glide typing (slide across the letters;
+  a trail follows the finger and the strip offers the other readings), auto capitals at a sentence's
+  start and a picked word's space giving way to punctuation. Predictions come from the new
+  `enz-keyboard` engine (crates/enz-keyboard): 24 languages' dictionaries (AOSP word lists and
+  Tatoeba word pairs), a touch model that knows where each tap landed on the keys, several languages
+  ranked together (English and German: "fuer" → für), and what the user types learned on the phone
+  (never in password fields). Suggestions and autocorrect need the app's text field
+  (text-input with its surrounding text: GTK, Qt and the enzim apps); password, number, e-mail and
+  URL fields get none, terminals no autocorrect. The strip takes the row of Esc / Tab / arrows, which
+  is a tap away (and stays in terminals and apps without text-input), so the keyboard's height and
+  its slide are unchanged. Engine timings on the host: a key's suggestions in ~0.05 ms (p99
+  0.6 ms with two languages), off the UI thread.
+- **Keyboard languages**: Settings → Languages & input turns languages on (English, German,
+  French, Spanish, Italian, Portuguese, Dutch, Swedish, Finnish, Danish, Norwegian, Polish, Czech,
+  Hungarian, Romanian, Croatian, Turkish, Russian, Ukrainian, Greek), each with its own keys
+  (QWERTZ with ü ö ä, ñ, ç, å æ ø, Turkish, Cyrillic, Greek); with several on, a globe key goes from
+  one to the next and the space bar names the current one. Suggestions, autocorrect and auto
+  capitals have their own switches.
 - **enzUI's own sounds**: a notification, ringtone, alarm and low-battery set of its own (Ripple,
   Pebble, Glint, Drop; Daybreak, Tidal; Sunrise, Beacon), synthesised by the host repo's
   `tools/make_sounds.py` and shipped in the Magisk module as product media, so they are a fresh

@@ -35,6 +35,11 @@ Open problems, roughly by importance.
 - Package name is still `com.example.compositorapp`; the APK is debug-signed.
 
 ## Apps and features
+- Keyboard: suggestions and autocorrect only in apps that report their field's text (text-input
+  with surrounding text; Android apps in the frame use Android's own keyboard). The shell's own
+  search field (App Library) gets no suggestions yet. No dictionaries for Ukrainian and Hungarian
+  (their keys type, without suggestions). No spell-check underlines in apps, no clipboard or emoji
+  suggestions in the strip. A typo that is itself a word isn't corrected ("out" for "our").
 - Android apps' calls: only tested with a test app built to ring the way WhatsApp / Signal do (Telecom
   self-managed calls, call notifications, a ringing screen only), not with those apps themselves.
   A call known only from its notification has no number in Recents (the caller's name stands in) and
@@ -74,8 +79,7 @@ Open problems, roughly by importance.
   pages: turning a hotspot on from the shell needs a privileged Android call the app doesn't make). No
   Linux-side VPN (WireGuard in the chroot).
 - System: setting the date and time by hand, Android's languages, factory reset and mobile-network reset
-  open Android's screens. The keyboard has QWERTY / QWERTZ / AZERTY but no word suggestions, autocorrect,
-  spell check or other alphabets; the shell is English only. Backup is Android's (Seedvault): the Linux
+  open Android's screens. The shell is English only. Backup is Android's (Seedvault): the Linux
   apps' own data (`/home/enzui`) isn't backed up. System update checks Linux packages but installs them
   only in Terminal (`sudo pacman -Syu`).
 - **Android's own system updates are off** (LineageOS's updater is disabled by the installer and, once
