@@ -88,8 +88,9 @@ Open problems, roughly by importance.
   pages: turning a hotspot on from the shell needs a privileged Android call the app doesn't make). No
   Linux-side VPN (WireGuard in the chroot).
 - System: setting the date and time by hand, Android's languages, factory reset and mobile-network reset
-  open Android's screens. The shell is English only. Backup is Android's (Seedvault): the Linux
-  apps' own data (`/home/enzui`) isn't backed up. System update checks Linux packages but installs them
+  open Android's screens. The shell is English only. Backup is Android's (Seedvault); the Linux
+  side's data is backed up by hand (Settings → Backup → Linux: an archive in Documents), not on a
+  schedule, and a restore brings files back without removing ones made since. System update checks Linux packages but installs them
   only in Terminal (`sudo pacman -Syu`).
 - **Android's own system updates are off** (LineageOS's updater is disabled by the installer and, once
   per phone, the boot service): an update replaces the boot image and with it Magisk's root, which
