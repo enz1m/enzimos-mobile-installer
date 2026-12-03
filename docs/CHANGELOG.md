@@ -289,7 +289,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - **Reply from the notification**: Android notifications show their buttons (up to three) in the
   Notification Center; Reply opens a field pinned above the keyboard and sends the text to the app
   the way Android's shade does (RemoteInput), Mark as read and the others fire at once. Tested with
-  a messenger-like test app.
+  a messenger-like test app. A heads-up banner of such a message has Reply too: it opens the
+  shade with the field (a tap in it brings the keyboard).
 - **Clipboard history**: the keyboard's tools row has a clipboard button; its panel lists the last
   20 copies (newest first, dots in a password field) and a tap pastes one. Kept in memory only.
 - **Hungarian and Ukrainian, accents**: words typed without accents get them back on space
