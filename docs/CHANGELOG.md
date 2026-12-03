@@ -286,6 +286,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Linux backup, weekly**: on by default, the shell makes an automatic Linux backup once a week
+  while the phone charges (at low priority), keeping the last three automatic ones; Settings →
+  Backup has the switch.
 - **Keyboard, remove a suggestion**: holding a word in the strip for half a second removes it
   for good (a learned typo then gets corrected again); a tap still puts it in.
 - **Keyboard comes back on a tap into the field**: after hiding the keyboard, tapping the focused

@@ -92,8 +92,8 @@ Open problems, roughly by importance.
   Linux-side VPN (WireGuard in the chroot).
 - System: setting the date and time by hand, Android's languages, factory reset and mobile-network reset
   open Android's screens. The shell is English only. Backup is Android's (Seedvault); the Linux
-  side's data is backed up by hand (Settings → Backup → Linux: an archive in Documents), not on a
-  schedule, and a restore brings files back without removing ones made since. System update checks Linux packages but installs them
+  side's data is backed up weekly while charging with the screen on (and by hand: Settings → Backup
+  → Linux, an archive in Documents); a restore brings files back without removing ones made since. System update checks Linux packages but installs them
   only in Terminal (`sudo pacman -Syu`).
 - **Android's own system updates are off** (LineageOS's updater is disabled by the installer and, once
   per phone, the boot service): an update replaces the boot image and with it Magisk's root, which
