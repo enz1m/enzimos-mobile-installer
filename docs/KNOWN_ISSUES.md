@@ -102,8 +102,9 @@ Open problems, roughly by importance.
   captions (Android's TalkBack and magnification would take the shell's touches: not offered).
 - Privacy: Location is one switch (Android's); the enzUI apps' permissions are reviewed and revoked in
   Security → App permissions; the Android apps' permissions only in Android's own app info.
-- Apps: no default apps page (which Linux app opens links, mail, files); Android's default-apps screen
-  isn't offered, as it would let Home or SMS move away from enzUI. No per-app notification sounds.
+- Apps: the default apps page sets the Linux apps (links, mail, folders, pictures, videos, music, PDF,
+  text); Android's default-apps screen isn't offered, as it would let Home or SMS move away from enzUI
+  (Android apps' own defaults stay in Android's app info). No per-app notification sounds.
 - Notifications: a category (Android channel) turned off, and anything of Android's own system packages
   (which Android never lets anyone block), is hidden by the shell only: Android still plays its sound or
   vibration for it. Turning a whole Android app off does stop that (its notification permission is taken).

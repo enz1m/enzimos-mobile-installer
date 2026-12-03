@@ -286,6 +286,10 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Default apps**: Settings → Apps starts with which Linux app opens web links, mail, folders,
+  pictures, videos, music, PDFs and text files (the system's choice shown until one is picked); a
+  pick goes into `mimeapps.list` for the shell and the apps alike, so links and files handed over
+  from Android, the shell and the apps' own "open with" agree.
 - **Videos keep the screen on**: an app playing a video (or anything asking the screen to stay on)
   holds it on until it lets go or quits, then the screen times out as before: the shell answers
   `org.freedesktop.ScreenSaver` on its session bus (GTK, Qt, SDL, mpv, GStreamer apps) and the
