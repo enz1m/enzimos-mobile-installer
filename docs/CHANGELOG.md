@@ -340,8 +340,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - **Keyboard, typos that are words**: "go hone" becomes "go home" at the space when the sentence
   makes it near-certain, and "all of out" offers "our" first in the strip without forcing it (one
   adjacent key away, checked against what the words before it allow; a word the user writes
-  themselves is left alone). Measured on held-out English text: about one correct word in 10 000
-  changed. The dictionaries keep more of what follows each word (40 instead of 12), which also
+  themselves is left alone). Measured on held-out English and German text (READMEs, man pages):
+  about one correct word in 10 000 changed. The dictionaries keep more of what follows each word (40 instead of 12), which also
   sharpens next-word prediction.
 - **Linux backup**: Settings → Backup → Linux backs up the apps' own data (mail accounts, notes, the
   browser's bookmarks and history, app and shell settings, the keyboard's learned words) into one
