@@ -286,6 +286,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Clipboard history**: the keyboard's tools row has a clipboard button; its panel lists the last
+  20 copies (newest first, dots in a password field) and a tap pastes one. Kept in memory only.
 - **Hungarian and Ukrainian, accents**: words typed without accents get them back on space
   ("koszonom szepen" → köszönöm szépen); other corrections stay off in these two languages.
 - **Emoji search**: 🔍 in the emoji panel opens a search with letters of its own; matches (by
