@@ -286,6 +286,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Emoji skin tone**: the People tab starts with the six tones; the one chosen applies to every
+  emoji that has tones (in the panel and in the strip's suggestion) and is remembered.
 - **Emergency calls from the lock screen**: the PIN pad has an Emergency button; its keypad calls
   an emergency number without unlocking. Android decides what is one (the SIM's, the network's and
   the country's numbers, a short worldwide list when it can't tell) and places the call only then.
