@@ -156,6 +156,11 @@ Open problems, roughly by importance.
 - Clipboard history and screen sharing are missing on the desktop (docs/DESKTOP_MODE.md).
 
 ## Dev phone specifics (not product issues)
+- Standby can only be judged unplugged: on a cable the USB controller holds a kernel wakeup source
+  (`a600000.ssusb`), so the phone never suspends (Android's suspend service makes no attempt).
+  With the screen off and plugged in, enzUI's own processes are idle (compositor ~0.2 % of a core,
+  the shell, phone service and PulseAudio ~0) and hold no wake lock; an unplugged overnight
+  measurement is still to do.
 - DSU data partition is 16 GB; keep the pacman cache empty.
 - A plain reboot may boot the primary system instead of the DSU slot.
 
