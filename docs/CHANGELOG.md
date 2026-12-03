@@ -286,6 +286,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Keyboard, Delete held**: after 1.5 s it takes whole words (with the spaces after them, a
+  punctuation mark on its own) instead of letters, until it's let go.
 - **Browser video, less CPU**: inside the browser the hardware decoder converts its pictures to RGB
   with NEON while copying them out, instead of GStreamer's generic converter afterwards: a 1080p
   video costs ~166 % instead of ~201 % across the browser's processes (the web process 94 % instead
