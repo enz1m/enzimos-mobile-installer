@@ -51,7 +51,8 @@ Open problems, roughly by importance.
 - `wl-copy` (Terminal, scripts) often can't set the clipboard: without the data-control protocol
   it needs keyboard focus for a hidden window, which the shell's app handling doesn't give it. The
   compositor doesn't offer data-control, as it would let any Linux app read the clipboard without
-  focus; allowing it for `wl-copy` alone would be the fix.
+  focus. Allowing it for `wl-copy` alone needs to know the client's executable, which the
+  compositor (an Android app; /proc is `hidepid=2`) can't read: the shell would have to vouch.
 - Desktop portals the phone shell doesn't answer yet: Notification (apps use org.freedesktop.Notifications,
   which works), Background, Screenshot / ScreenCast, Print, Account,
   DynamicLauncher. AppChooser has no list to pick from: the app used before, else the first offered.
