@@ -286,6 +286,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Keyboard, more symbols**: the symbols have a second page (=\<): brackets and braces,
+  # % ^ * + =, _ \ | ~ < >, € £ ¥ •, ` § °.
 - **Copy one-time codes**: a notification with a verification code (SMS, a bank's or any app's)
   gets a "Copy 482913" button in the Notification Center and "Copy code" on its banner; the code
   goes to the clipboard through the compositor, so the keyboard offers it to paste right away.
