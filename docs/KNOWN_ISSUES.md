@@ -38,8 +38,7 @@ Open problems, roughly by importance.
 - Keyboard: suggestions and autocorrect only in apps that report their field's text (text-input
   with surrounding text; Android apps in the frame use Android's own keyboard). The shell's own
   search field (App Library) shows them from the first letter on (no prediction before it). Ukrainian and Hungarian have dictionaries made from
-  a smaller corpus (sentences only): suggestions and predictions, but no autocorrect. No spell-check underlines in apps. Emoji have no search (a word that names
-  one offers it in the strip). A typo that is itself a word ("go hone") is corrected only when
+  a smaller corpus (sentences only): suggestions and predictions, but no autocorrect. No spell-check underlines in apps. Emoji search matches English names only. A typo that is itself a word ("go hone") is corrected only when
   the sentence makes it near-certain; otherwise the likelier word is offered first in the strip ("of
   out" → our). A word the user writes often is never corrected that way.
 - Android apps' calls: only tested with a test app built to ring the way WhatsApp / Signal do (Telecom

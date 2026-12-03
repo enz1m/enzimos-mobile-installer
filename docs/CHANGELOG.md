@@ -286,6 +286,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Emoji search**: 🔍 in the emoji panel opens a search with letters of its own; matches (by
+  name and shortcode, exact ones first) show as you type and a tap puts one in.
 - **Emergency SOS switch**: Settings → Security → Medical ID turns Android's Emergency SOS (the
   power button pressed five times: a countdown, then the call) and its countdown alarm on or off.
 - **Linux backup, weekly**: on by default, the shell makes an automatic Linux backup once a week
