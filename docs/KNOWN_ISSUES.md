@@ -113,7 +113,10 @@ Open problems, roughly by importance.
   vibration for it. Turning a whole Android app off does stop that (its notification permission is taken).
   Categories are listed once the app has sent one (Android has no way to list another app's channels
   without system rights).
-- Safety & emergency (SOS, emergency contacts, medical info), Users, Passwords & accounts.
+- Safety & emergency: the lock screen's Emergency keypad calls emergency numbers without the PIN
+  (Android decides what counts; anything else is refused), checked up to the call button but never
+  dialled in a test. No SOS (power-key presses), emergency contacts or medical info on the lock
+  screen. Also missing: Users, Passwords & accounts.
 - Sound: no per-contact ringtones. Android apps' own notification sounds (an app's channel with its
   own sound) still play as the app chose, as on Android.
 

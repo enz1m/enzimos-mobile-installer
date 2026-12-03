@@ -286,6 +286,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Emergency calls from the lock screen**: the PIN pad has an Emergency button; its keypad calls
+  an emergency number without unlocking. Android decides what is one (the SIM's, the network's and
+  the country's numbers, a short worldwide list when it can't tell) and places the call only then.
 - **Keyboard, Delete held**: after 1.5 s it takes whole words (with the spaces after them, a
   punctuation mark on its own) instead of letters, until it's let go.
 - **Browser video, less CPU**: inside the browser the hardware decoder converts its pictures to RGB
