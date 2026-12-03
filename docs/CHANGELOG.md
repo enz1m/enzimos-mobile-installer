@@ -289,6 +289,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - **Copy one-time codes**: a notification with a verification code (SMS, a bank's or any app's)
   gets a "Copy 482913" button in the Notification Center and "Copy code" on its banner; the code
   goes to the clipboard through the compositor, so the keyboard offers it to paste right away.
+  Even without the button, a code that just arrived is offered in the keyboard's strip for a
+  minute (memory only, not the clipboard), as iOS's "From Messages" does.
 - **Reset learned words**: Settings → Languages & input → Reset learned words (tap twice) makes the
   keyboard forget what it picked up from typing, on disk and in the running keyboard.
 - **Keyboard knows contacts' names**: the names in Contacts count as words (never autocorrected,
