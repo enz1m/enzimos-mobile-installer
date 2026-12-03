@@ -286,6 +286,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Browser video, less CPU**: inside the browser the hardware decoder converts its pictures to RGB
+  with NEON while copying them out, instead of GStreamer's generic converter afterwards: a 1080p
+  video costs ~166 % instead of ~201 % across the browser's processes (the web process 94 % instead
+  of 136 %). Other apps keep getting NV12. Colours follow the stream (BT.601 / 709 / 2020, limited
+  or full range).
 - **Paste what was just copied**: for a minute after a copy (in any app, Linux or Android) the
   keyboard's strip offers the text as a chip; a tap pastes it (dots in a password field). Typing
   a letter puts the suggestions back.

@@ -23,6 +23,7 @@
 #include <gst/gst.h>
 #include <gst/video/video.h>
 #include <gst/video/gstvideodecoder.h>
+#include <arm_neon.h>
 
 GST_DEBUG_CATEGORY_STATIC (msmvidc_debug);
 #define GST_CAT_DEFAULT msmvidc_debug
@@ -61,6 +62,9 @@ typedef struct _GstMsmVidcDec {
   IonMem out[MAX_OUT][2];
   guint nout;
   GstVideoCodecState *out_state;
+  /* BGRx out (converted while copying, see out_format), and its matrix */
+  gboolean rgb;
+  const struct Mat *yuv;
   gboolean eos_seen;
   /* pictures come out as soon as the firmware has them (not only when the next input goes in):
    * a thread waits on the device and pushes them, under the stream lock */
@@ -81,7 +85,114 @@ static GstStaticPadTemplate sink_tmpl = GST_STATIC_PAD_TEMPLATE ("sink", GST_PAD
         "video/x-vp9, width=(int)[16,4096], height=(int)[16,4096]; "
         "video/x-vp8, width=(int)[16,4096], height=(int)[16,4096]"));
 static GstStaticPadTemplate src_tmpl = GST_STATIC_PAD_TEMPLATE ("src", GST_PAD_SRC, GST_PAD_ALWAYS,
-    GST_STATIC_CAPS (GST_VIDEO_CAPS_MAKE ("NV12")));
+    GST_STATIC_CAPS (GST_VIDEO_CAPS_MAKE ("{ NV12, BGRx }")));
+
+/* What the pictures come out as. NV12 (what the hardware writes, a plain copy), except in WebKit's
+ * web process: its video sink without GL takes only RGB, which GStreamer's generic videoconvert
+ * makes at ~1 core for 1080p; converting here while copying out of the decoder (NEON) costs
+ * a fraction of that, and videoconvert passes it through. GST_MSMVIDC_FORMAT=NV12|BGRx overrides. */
+static gboolean
+want_rgb (void)
+{
+  static gint want = -1;
+  if (want < 0) {
+    const gchar *env = g_getenv ("GST_MSMVIDC_FORMAT");
+    gchar comm[32] = { 0 };
+    int f;
+    want = 0;
+    if (env) {
+      want = g_ascii_strcasecmp (env, "BGRx") == 0;
+    } else if ((f = open ("/proc/self/comm", O_RDONLY | O_CLOEXEC)) >= 0) {
+      if (read (f, comm, sizeof comm - 1) > 0)
+        want = g_str_has_prefix (comm, "WPEWebProcess") || g_str_has_prefix (comm, "WebKitWebProces");
+      close (f);
+    }
+  }
+  return want;
+}
+
+/* YUV → RGB in Q6 fixed point: R = Y' + rv·V', G = Y' - gu·U' - gv·V', B = Y' + bu·U', with
+ * Y' = ys·(Y - yo), U' = U - 128, V' = V - 128 (the range's scaling folded into the coefficients) */
+struct Mat { int16_t ys, yo, rv, gu, gv, bu; };
+static const struct Mat M601 = { 75, 16, 102, 25, 52, 129 };
+static const struct Mat M709 = { 75, 16, 115, 14, 34, 135 };
+static const struct Mat M2020 = { 75, 16, 107, 12, 42, 137 };
+static const struct Mat M601F = { 64, 0, 90, 22, 46, 113 };
+static const struct Mat M709F = { 64, 0, 101, 12, 30, 119 };
+static const struct Mat M2020F = { 64, 0, 94, 11, 37, 120 };
+
+/* The matrix of the stream (its caps' colorimetry; else BT.709 for HD, BT.601 below) */
+static const struct Mat *
+yuv_matrix (GstVideoCodecState * state, gint h)
+{
+  GstStructure *s = state->caps ? gst_caps_get_structure (state->caps, 0) : NULL;
+  const gchar *c = s ? gst_structure_get_string (s, "colorimetry") : NULL;
+  GstVideoColorimetry cm;
+  gboolean full = FALSE;
+  GstVideoColorMatrix m = h >= 720 ? GST_VIDEO_COLOR_MATRIX_BT709 : GST_VIDEO_COLOR_MATRIX_BT601;
+  if (c && gst_video_colorimetry_from_string (&cm, c)) {
+    if (cm.matrix == GST_VIDEO_COLOR_MATRIX_BT601 || cm.matrix == GST_VIDEO_COLOR_MATRIX_BT709
+        || cm.matrix == GST_VIDEO_COLOR_MATRIX_BT2020)
+      m = cm.matrix;
+    full = cm.range == GST_VIDEO_COLOR_RANGE_0_255;
+  }
+  switch (m) {
+    case GST_VIDEO_COLOR_MATRIX_BT2020:
+      return full ? &M2020F : &M2020;
+    case GST_VIDEO_COLOR_MATRIX_BT601:
+      return full ? &M601F : &M601;
+    default:
+      return full ? &M709F : &M709;
+  }
+}
+
+static inline guint8
+clamp8 (int v)
+{
+  return v < 0 ? 0 : v > 255 ? 255 : v;
+}
+
+/* NV12 → BGRx (B, G, R, 0xff in memory), 16 pixels a step with NEON */
+static void
+nv12_to_bgrx (const guint8 * yp, int ys, const guint8 * uvp, int uvs, guint8 * dst, int ds,
+    const struct Mat *m, int w, int h)
+{
+  const int16x8_t c128 = vdupq_n_s16 (128), yo = vdupq_n_s16 (m->yo);
+  const uint8x16_t ff = vdupq_n_u8 (0xff);
+  for (int row = 0; row < h; row++) {
+    const guint8 *y = yp + (gsize) row * ys, *uv = uvp + (gsize) (row / 2) * uvs;
+    guint8 *d = dst + (gsize) row * ds;
+    int x = 0;
+    for (; x + 16 <= w; x += 16) {
+      uint8x16_t yv = vld1q_u8 (y + x);
+      uint8x8x2_t c = vld2_u8 (uv + x);
+      int16x8_t u = vsubq_s16 (vreinterpretq_s16_u16 (vmovl_u8 (c.val[0])), c128);
+      int16x8_t v = vsubq_s16 (vreinterpretq_s16_u16 (vmovl_u8 (c.val[1])), c128);
+      int16x8_t rv = vmulq_n_s16 (v, m->rv);
+      int16x8_t gc = vaddq_s16 (vmulq_n_s16 (u, m->gu), vmulq_n_s16 (v, m->gv));
+      int16x8_t bu = vmulq_n_s16 (u, m->bu);
+      /* each chroma sample covers two pixels */
+      int16x8_t rv0 = vzip1q_s16 (rv, rv), rv1 = vzip2q_s16 (rv, rv);
+      int16x8_t gc0 = vzip1q_s16 (gc, gc), gc1 = vzip2q_s16 (gc, gc);
+      int16x8_t bu0 = vzip1q_s16 (bu, bu), bu1 = vzip2q_s16 (bu, bu);
+      int16x8_t y0 = vmulq_n_s16 (vsubq_s16 (vreinterpretq_s16_u16 (vmovl_u8 (vget_low_u8 (yv))), yo), m->ys);
+      int16x8_t y1 = vmulq_n_s16 (vsubq_s16 (vreinterpretq_s16_u16 (vmovl_high_u8 (yv)), yo), m->ys);
+      uint8x16x4_t o;
+      o.val[0] = vcombine_u8 (vqrshrun_n_s16 (vqaddq_s16 (y0, bu0), 6), vqrshrun_n_s16 (vqaddq_s16 (y1, bu1), 6));
+      o.val[1] = vcombine_u8 (vqrshrun_n_s16 (vqsubq_s16 (y0, gc0), 6), vqrshrun_n_s16 (vqsubq_s16 (y1, gc1), 6));
+      o.val[2] = vcombine_u8 (vqrshrun_n_s16 (vqaddq_s16 (y0, rv0), 6), vqrshrun_n_s16 (vqaddq_s16 (y1, rv1), 6));
+      o.val[3] = ff;
+      vst4q_u8 (d + x * 4, o);
+    }
+    for (; x < w; x++) {
+      int yy = (y[x] - m->yo) * m->ys, u = uv[x & ~1] - 128, v = uv[(x & ~1) + 1] - 128;
+      d[x * 4 + 0] = clamp8 ((yy + m->bu * u + 32) >> 6);
+      d[x * 4 + 1] = clamp8 ((yy - m->gu * u - m->gv * v + 32) >> 6);
+      d[x * 4 + 2] = clamp8 ((yy + m->rv * v + 32) >> 6);
+      d[x * 4 + 3] = 0xff;
+    }
+  }
+}
 
 static gboolean
 ion_alloc (GstMsmVidcDec * self, gsize len, guint flags, IonMem * m)
@@ -364,6 +475,11 @@ push_picture (GstMsmVidcDec * self, guint i, guint32 sfn)
   h = GST_VIDEO_FRAME_HEIGHT (&vf);
   y = self->out[i][0].p;
   uv = y + (gsize) self->stride * self->scanlines;
+  if (self->rgb) {
+    nv12_to_bgrx (y, self->stride, uv, self->stride, GST_VIDEO_FRAME_PLANE_DATA (&vf, 0),
+        GST_VIDEO_FRAME_PLANE_STRIDE (&vf, 0), self->yuv, w, h);
+    h = 0;                      /* (no NV12 copy) */
+  }
   for (row = 0; row < h; row++)
     memcpy ((guint8 *) GST_VIDEO_FRAME_PLANE_DATA (&vf, 0) + row * GST_VIDEO_FRAME_PLANE_STRIDE (&vf, 0),
         y + (gsize) row * self->stride, w);
@@ -583,7 +699,20 @@ gst_msm_vidc_dec_set_format (GstVideoDecoder * dec, GstVideoCodecState * state)
   self->fourcc = fourcc;
   self->width = w;
   self->height = h;
-  out = gst_video_decoder_set_output_state (dec, GST_VIDEO_FORMAT_NV12, w, h, state);
+  self->rgb = FALSE;
+  if (want_rgb ()) {
+    /* only when what follows takes it (a converter passes it through) */
+    GstCaps *rgb = gst_caps_new_simple ("video/x-raw", "format", G_TYPE_STRING, "BGRx", NULL);
+    GstCaps *peer = gst_pad_peer_query_caps (GST_VIDEO_DECODER_SRC_PAD (dec), rgb);
+    self->rgb = peer && !gst_caps_is_empty (peer);
+    gst_caps_unref (rgb);
+    if (peer)
+      gst_caps_unref (peer);
+  }
+  self->yuv = yuv_matrix (state, h);
+  out = gst_video_decoder_set_output_state (dec, self->rgb ? GST_VIDEO_FORMAT_BGRx : GST_VIDEO_FORMAT_NV12,
+      w, h, state);
+  GST_INFO_OBJECT (self, "output %s", self->rgb ? "BGRx (converted here)" : "NV12");
   if (self->out_state)
     gst_video_codec_state_unref (self->out_state);
   self->out_state = out;        /* its info maps the output frames */

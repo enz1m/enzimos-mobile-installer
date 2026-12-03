@@ -61,16 +61,17 @@ Open problems, roughly by importance.
 - Browser, find in page: the current match is highlighted right, but some of the other matches' marks
   are drawn small and shifted up from their words (WebKit's text-match markers; seen at 3× device scale). Not
   reproduced on 2026-11-24 on a simple page (24 matches, all marks aligned, also after scrolling).
-- Browser video: decoding is on the video hardware now (msmvidcdec), but WebKit still handles each frame
-  on the CPU. The browser composites in WebKit's GPU process (`UseGPUProcessForCompositing`); its web
-  processes, where the media pipeline runs, have no GL and report accelerated compositing off to the
-  media player, so it takes WebKit's plain video sink (NV12 → BGRx in software, painted into the page
-  as an image) instead of handing frames to the compositor as layer buffers. YouTube at 360p still
-  takes ~135 % (web, GPU and UI processes together; ~138 % with software decoding), a 1080p video
-  ~160 %. Next step: the media player's compositing path with GPU-process compositing (WebKit then
-  sends a DMA-BUF frame to the compositor without a copy, `CoordinatedPlatformLayerBufferVideo`),
-  plus DMA-BUF output from the decoder (its ION buffers, instead of copied NV12). GStreamer apps with
-  their own sink (Videos) get the whole gain (1080p: ~14 % instead of 90–180 %).
+- Browser video: decoding is on the video hardware (msmvidcdec), and in the browser the decoder
+  hands out RGB itself (NEON, while copying the picture out), so GStreamer's generic converter no
+  longer runs: a 1080p video takes ~166 % (web, GPU and UI processes and the compositor together;
+  ~201 % before, more with software decoding). What is left is WebKit's: the browser composites in
+  its GPU process (`UseGPUProcessForCompositing`; with the web processes compositing themselves the
+  page stays blank on this GPU stack), its web processes have no GL and report accelerated
+  compositing off to the media player, so each frame is copied into fresh shared memory and
+  uploaded. Next step (a WebKit change, built on a big machine): the media player's compositing path
+  with GPU-process compositing (`CoordinatedPlatformLayerBufferVideo`, a DMA-BUF frame without a
+  copy), with DMA-BUF output from the decoder. GStreamer apps with their own sink (Videos) get the
+  whole gain (1080p: ~14 % instead of 90–180 %).
 - Hardware video decoding (installer/media/gst-msmvidc) covers H.264, HEVC (8-bit), VP9 (profile 0)
   and VP8 on Qualcomm's downstream msm_vidc driver only; AV1 and 10-bit play in software. The video
   firmware is shared with Android: the element follows the driver's rules (a session waiting for a
