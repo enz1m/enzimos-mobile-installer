@@ -286,6 +286,10 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Keyboard comes back on a tap into the field**: after hiding the keyboard, tapping the focused
+  field again (also an empty one, where the caret doesn't move) brings it back; a drag or scroll
+  doesn't. The enzim apps' toolkit (enzim-iced) enables the input method anew on such a tap, as GTK
+  and Qt do; the apps get it once they're built against that revision.
 - **Keyboard, Hungarian and Ukrainian**: dictionaries for both (AOSP has none), made from the Tatoeba
   sentences: 75 000 and 25 000 words with next-word data. They suggest and predict but don't
   autocorrect (a small corpus misses too many correct forms).
