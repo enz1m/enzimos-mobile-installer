@@ -97,7 +97,8 @@ Open problems, roughly by importance.
   Categories are listed once the app has sent one (Android has no way to list another app's channels
   without system rights).
 - Safety & emergency (SOS, emergency contacts, medical info), Users, Passwords & accounts.
-- Sound: no per-contact ringtones, touch / dial-pad / charging / screen-lock sounds (the shell plays none).
+- Sound: no per-contact ringtones. Android apps' own notification sounds (an app's channel with its
+  own sound) still play as the app chose, as on Android.
 
 ## App Link (Android apps on a PC)
 - Android apps only: the phone's Linux apps can't be streamed yet (that needs the compositor to render a

@@ -595,7 +595,7 @@ step_module() {
   if [ $BUNDLE = 0 ]; then
     mkdir -p "$HOST_DIR/magisk_module/system/priv-app/CompositorApp" "$ROOT/build"
     cp "$APK" "$HOST_DIR/magisk_module/system/priv-app/CompositorApp/CompositorApp.apk"
-    (cd "$HOST_DIR/magisk_module" && rm -f "$ZIP" && zip -qr9 "$ZIP" module.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh system/)
+    (cd "$HOST_DIR/magisk_module" && rm -f "$ZIP" && zip -qr9 "$ZIP" module.prop system.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh system/)
   fi
   # never ship a device's dev-only files
   if unzip -l "$ZIP" | grep -E 'wifi-adb|service\.d/' >/dev/null; then die "The module zip contains dev-only files ($ZIP)."; fi

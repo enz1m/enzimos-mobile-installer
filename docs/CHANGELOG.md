@@ -286,6 +286,20 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **enzUI's own sounds**: a notification, ringtone, alarm and low-battery set of its own (Ripple,
+  Pebble, Glint, Drop; Daybreak, Tidal; Sunrise, Beacon), synthesised by the host repo's
+  `tools/make_sounds.py` and shipped in the Magisk module as product media, so they are a fresh
+  phone's defaults and listed in Settings → Sound beside Android's. On a phone that had Android's
+  stock sounds they replace them once (a sound the user picked is kept). Android's system sounds
+  (charging, screen lock, touch, dial pad) are off by default, with a switch each in Settings →
+  Sound → System sounds; low battery plays enzUI's. Linux apps' notifications now play the
+  notification sound too (Android's notification stream: silent / vibrate mode and Do Not Disturb
+  apply; the shell's own notices stay silent).
+- **Volume keys change the right volume** (as Android / iOS): the call's during a call, the media
+  volume while something plays (Android or Linux sound), the ringer otherwise; while the phone rings
+  they silence it. One press is one step of that stream, so a video's volume no longer moves the
+  ringtone. The HUD shows which volume it is (the ringer's has a ring / vibrate / silent button) and
+  "…" opens it out into Media, Ring, Alerts and Alarm sliders side by side (Call in a call).
 - **Desktop portals**: the shell answers xdg-desktop-portal for the Linux apps
   (`XDG_CURRENT_DESKTOP=enzUI-phone`): a file chooser (open, open several, folders, save, save several;
   a full window over the app, run as the apps' user, a tap opens a folder), Settings (light / dark and
