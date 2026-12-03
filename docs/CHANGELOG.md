@@ -287,7 +287,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 
 ## Shell
 - **Keyboard adapts to the field**: "/" takes the comma's place in a web address (a field that says
-  it's one, or whose text looks like one) and "@" in an email field.
+  it's one, or whose text looks like one) and "@" in an email field. A web address gets no word
+  suggestions or autocorrect (the tools row shows instead).
 - **Keyboard, more symbols**: the symbols have a second page (=\<): brackets and braces,
   # % ^ * + =, _ \ | ~ < >, € £ ¥ •, ` § °.
 - **Copy one-time codes**: a notification with a verification code (SMS, a bank's or any app's)
