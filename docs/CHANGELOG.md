@@ -286,6 +286,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Medical ID**: Settings → Security → Medical ID holds name, conditions, allergies, medications,
+  blood type, notes and two emergency contacts. When "Show when locked" is on, the lock screen's
+  emergency keypad offers it, and its contacts can be called without the PIN (as on iOS).
 - **Emoji skin tone**: the People tab starts with the six tones; the one chosen applies to every
   emoji that has tones (in the panel and in the strip's suggestion) and is remembered.
 - **Emergency calls from the lock screen**: the PIN pad has an Emergency button; its keypad calls
