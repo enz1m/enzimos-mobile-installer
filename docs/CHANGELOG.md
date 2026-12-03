@@ -330,7 +330,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   browser's bookmarks and history, app and shell settings, the keyboard's learned words) into one
   archive in Documents › enzUI backups, which outlives a reinstall and which Android's backup can
   take along. Shared folders and caches stay out. Restore (tap twice) closes the apps, puts the
-  files back and restarts the shell.
+  files back and restarts the shell. As the archives sit where Android apps can write, a restore
+  first checks the archive: only plain files, directories and links inside what a backup covers,
+  no setuid / setgid bits or device files.
 - **Default apps**: Settings → Apps starts with which Linux app opens web links, mail, folders,
   pictures, videos, music, PDFs and text files (the system's choice shown until one is picked); a
   pick goes into `mimeapps.list` for the shell and the apps alike, so links and files handed over
