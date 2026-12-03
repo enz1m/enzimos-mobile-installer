@@ -117,7 +117,8 @@ Open problems, roughly by importance.
 - Safety & emergency: the lock screen's Emergency keypad calls emergency numbers without the PIN
   (Android decides what counts; anything else is refused), checked up to the call button but never
   dialled in a test. A Medical ID (health details, two
-  emergency contacts) can be shown from there. No SOS (power-key presses). Also missing: Users, Passwords & accounts.
+  emergency contacts) can be shown from there. Emergency SOS (the power button five times) is
+  Android's own, switched in Settings → Security → Medical ID; not tried, as it calls. Also missing: Users, Passwords & accounts.
 - Sound: no per-contact ringtones. Android apps' own notification sounds (an app's channel with its
   own sound) still play as the app chose, as on Android.
 
