@@ -308,6 +308,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   is a tap away (and stays in terminals and apps without text-input), so the keyboard's height and
   its slide are unchanged. Engine timings on the host: a key's suggestions in ~0.05 ms (p99
   0.6 ms with two languages), off the UI thread.
+- **The keyboard slides away**: put away (its hide key, Back, the field let go) it slides down in
+  every app, as it slides up (it vanished at once outside the App Library); the app takes the room
+  back as it starts, so nothing empty shows under it. Measured on the phone: a frame every ~7 ms
+  both ways, opening unchanged (~190 ms to the first frame, ~150 ms slide; the same as before the
+  suggestions).
 - **Keyboard languages**: Settings → Languages & input turns languages on (English, German,
   French, Spanish, Italian, Portuguese, Dutch, Swedish, Finnish, Danish, Norwegian, Polish, Czech,
   Hungarian, Romanian, Croatian, Turkish, Russian, Ukrainian, Greek), each with its own keys
