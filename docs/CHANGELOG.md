@@ -328,6 +328,13 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - **Notification summary**: with AI on, Control Center offers *Summarize* above three or more
   notifications: what needs attention, in a few lines. The model's Markdown is shown as plain text.
 - **Call forwarding, call waiting and the rest**: a SIM's page opens Android's call settings.
+- **Synced calendars in Calendar, on Home and with reminders**: Calendar shows the phone's
+  calendars (synced accounts' and Android apps') in their own sections beside its own, and adds,
+  edits, moves and deletes their events (a whole series or one occurrence) — the change goes to
+  the server at once. Their reminders come from the phone as notifications (Calendar doesn't
+  remind for them again). The Home calendar widget shows today's next event and how many more.
+  Through the phone services' new `Calendars` interface (API 1.8, a "calendar" permission;
+  Calendar has it without asking).
 - **Contacts and calendars sync** (Settings → Contacts & calendars): an account on a CalDAV /
   CardDAV server (Nextcloud, Fastmail, mailbox.org, Radicale, Baïkal…) found from its address and
   synced both ways every 15 minutes or on *Sync now*: the server's address books into the phone's

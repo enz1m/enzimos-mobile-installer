@@ -36,13 +36,12 @@ Android) is in [GAPS.md](GAPS.md).
 - Package name is still `com.example.compositorapp`; the APK is debug-signed.
 
 ## Apps and features
-- **Synced calendars aren't in the Calendar app yet**: CalDAV calendars sync into Android's
-  calendar store, where Android apps see them, but the Calendar app keeps its own calendars and
-  doesn't read Android's yet (nor does the Home calendar widget). Also: a repeating event's
-  exceptions (one meeting moved) stay on the server but the phone shows the series only; servers
-  with a self-signed certificate aren't accepted; iCloud keeps calendars and contacts on two
-  addresses, so it needs two accounts. Tested against a Radicale server; not yet against
-  Nextcloud or Fastmail.
+- **Contacts and calendars sync, limits**: a repeating event's exceptions made elsewhere (one
+  meeting moved) show as their own events; servers with a self-signed certificate aren't
+  accepted; iCloud keeps calendars and contacts on two addresses, so it needs two accounts; a
+  change on the server reaches Calendar after the next sync (15 minutes) and Calendar's next look
+  (2 minutes). Tested against a Radicale server; not yet against Nextcloud or Fastmail. Phone
+  calendars' visibility in Calendar is forgotten when Calendar restarts.
 - **Quick Share works on the same Wi-Fi network only**: Android phones reach this one over the
   network (mDNS), not over Bluetooth or Wi-Fi Direct. Sending to an Android phone needs its Quick
   Share set to "Everyone" (this phone has no Google account, so "Contacts" can't match it) and
