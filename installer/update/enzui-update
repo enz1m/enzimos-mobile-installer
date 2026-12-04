@@ -13,6 +13,10 @@
 #
 # The log of the last upgrade: /var/log/enzui-update.log
 set -u
+# (whatever started it: Android's environment points TMPDIR at a folder the chroot doesn't have,
+# where gpg, checking the packages' signatures, fails)
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin LANG=C.UTF-8
+unset TMPDIR
 STATE=/var/lib/enzui-update
 LOG=/var/log/enzui-update.log
 LOCK=$STATE/lock
@@ -40,9 +44,10 @@ android() {
 
 cmd_check() {
   # (checkupdates' way: a private copy of the package lists, the installed set linked in)
-  local db
-  db=$(mktemp -d /tmp/enzui-update-check.XXXXXX) || exit 1
-  trap 'rm -rf "$db"' EXIT
+  # (global: the exit trap runs after this function has returned)
+  CHECK_DB=$(mktemp -d /tmp/enzui-update-check.XXXXXX) || exit 1
+  trap 'rm -rf "$CHECK_DB"' EXIT
+  local db=$CHECK_DB
   ln -s /var/lib/pacman/local "$db/local"
   if ! pacman -Sy --dbpath "$db" --logfile /dev/null >/dev/null 2>"$db/err"; then
     echo "Couldn't reach the package servers" >&2
@@ -103,6 +108,11 @@ cmd_run() {
   if pacman -Q enzui-mobile >/dev/null 2>&1; then
     pac -S --needed enzui-mobile || fail "Installing enzUI's new parts failed"
   fi
+  # new packages' system users and groups: pacman's hook (systemd-sysusers) fails on older Android
+  # kernels; the installer's fallback makes them with shadow's tools (what exists is left alone)
+  if ! systemd-sysusers >/dev/null 2>&1 && [ -f /usr/local/lib/enzui/sysusers-fallback.sh ]; then
+    bash /usr/local/lib/enzui/sysusers-fallback.sh >> "$LOG" 2>&1 || true
+  fi
   # the downloaded packages: /data is small on phones
   rm -f /var/cache/pacman/pkg/*
   local shell=current
@@ -138,6 +148,10 @@ case "${1:-}" in
   run) cmd_run ;;
   start)
     [ "$(id -u)" = 0 ] || { echo "enzui-update must run as root" >&2; exit 1; }
+    # (running from now on, before it's forked: whoever asks for the status right after this sees it)
+    if flock -n "$LOCK" true; then
+      status_set state=running "step=Starting" message= finished=
+    fi
     # (a session of its own: Settings may close while it runs)
     setsid -f "$0" run </dev/null >/dev/null 2>&1
     ;;

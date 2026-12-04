@@ -151,6 +151,7 @@ for i in clock settings phone; do install -Dm644 "$SHELL_DIR/assets/icons/$i.svg
 install -Dm755 tools/dev/enzui-app-launch.sh "$R/usr/local/bin/enzui-app-launch"
 install -Dm755 tools/dev/enzui-keyring.sh "$R/usr/local/bin/enzui-keyring"
 install -Dm755 installer/update/enzui-update "$R/usr/local/bin/enzui-update"
+install -Dm644 installer/sysusers-fallback.sh "$R/usr/local/lib/enzui/sysusers-fallback.sh"
 cp installer/release/shell.install "$WORK/enzui-mobile-shell/install"
 package enzui-mobile-shell "$(crate_version "$SHELL_DIR/Cargo.toml")" aarch64 "enzUI Mobile: the phone shell" \
   bash util-linux shadow

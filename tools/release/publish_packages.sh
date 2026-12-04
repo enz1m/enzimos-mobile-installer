@@ -75,7 +75,9 @@ for i in $(seq 1 90); do
     while IFS=$'\t' read -r name ver hash file state; do
       curl -fsSI "$PUBLIC/$file" >/dev/null || die "$file isn't downloadable"
     done < "$PKGS/plan.tsv"
-    cut -f1-3 "$PKGS/plan.tsv" > release/mobile-packages.tsv
+    mkdir -p release
+    { echo "# The packages of the last enzimos-mobile release: name, version, files hash (tools/release/build_packages.sh)"
+      cut -f1-3 "$PKGS/plan.tsv"; } > release/mobile-packages.tsv
     echo "  live: $(echo "$want" | wc -l) packages; release/mobile-packages.tsv updated (commit it)"
     exit 0
   fi
