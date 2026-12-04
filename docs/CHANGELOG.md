@@ -315,6 +315,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Passwords**: an app for logins (site, username, password; a strong one generated on request),
+  kept encrypted in the phone's keyring (oo7, the Secret Service); the keyboard's key button lists
+  them and types a username or password into the field in front.
 - **Wi-Fi hotspot** (Settings → Network & Internet → Hotspot): on and off, its name and password
   (shown on request, changeable). Android's tethering (`TETHER_PRIVILEGED`, `OVERRIDE_WIFI_CONFIG`);
   USB and Bluetooth tethering stay in Android's screen.
