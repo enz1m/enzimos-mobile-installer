@@ -157,6 +157,7 @@ for i in clock settings phone; do install -Dm644 "$SHELL_DIR/assets/icons/$i.svg
 install -Dm755 tools/dev/enzui-app-launch.sh "$R/usr/local/bin/enzui-app-launch"
 install -Dm755 tools/dev/enzui-keyring.sh "$R/usr/local/bin/enzui-keyring"
 install -Dm755 installer/update/enzui-update "$R/usr/local/bin/enzui-update"
+install -Dm755 installer/media/enzui-screenrecord "$R/usr/local/bin/enzui-screenrecord"
 install -Dm644 installer/sysusers-fallback.sh "$R/usr/local/lib/enzui/sysusers-fallback.sh"
 install -Dm755 installer/update/repo-first.sh "$R/usr/local/lib/enzui/repo-first.sh"
 cp installer/release/shell.install "$WORK/enzui-mobile-shell/install"

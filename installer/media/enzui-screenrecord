@@ -1,0 +1,81 @@
+#!/bin/bash
+# enzui-screenrecord: screen recording (Control Center → Screen recording), as root in the Linux system.
+#
+#   enzui-screenrecord start [none|mic|device]   starts recording the whole screen (sound: none, the
+#                                                microphone, or what the phone plays); prints nothing
+#   enzui-screenrecord stop                      stops; prints the file (~/Videos/Screen recordings/…)
+#   enzui-screenrecord status                    one JSON line: {"state":"idle|recording|done|failed",…}
+#
+# The recording itself is the enzUI app's EnzScreenRecord, run as root on Android's side: the screen
+# mirrored straight into the hardware H.264 encoder (no copies), AAC sound, an MP4 in Android's
+# Movies/Screen recordings (in Android's gallery too).
+set -u
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin LANG=C.UTF-8
+unset TMPDIR
+APP=com.example.compositorapp
+SHARED_A=/data/user_de/0/$APP/files/shared   # the app's shared folder, as Android sees it
+SHARED=/androidcache                          # … and in the Linux system
+STATE=$SHARED/screenrecord.json
+STOP=$SHARED/screenrecord.stop
+DIR_A="/storage/emulated/0/Movies/Screen recordings"
+DIR="${HOME:-/root}/Videos/Screen recordings"
+[ -d /home/enzui/Videos ] && DIR="/home/enzui/Videos/Screen recordings"
+
+# a command on Android's side, as root, with the environment its Java tools need (zygote's)
+android() {
+  local z
+  z=$(pidof zygote64 2>/dev/null || pidof zygote 2>/dev/null)
+  z=${z%% *}
+  # shellcheck disable=SC2046
+  chroot /proc/1/root /system/bin/env -i $( [ -n "$z" ] && tr '\0' '\n' < "/proc/$z/environ" \
+      | grep -E '^(BOOTCLASSPATH|DEX2OATBOOTCLASSPATH|SYSTEMSERVERCLASSPATH|STANDALONE_SYSTEMSERVER_JARS|ANDROID_[A-Z0-9_]+)=' ) HOME=/ TMPDIR=/data/local/tmp EXTERNAL_STORAGE=/sdcard \
+    PATH=/product/bin:/apex/com.android.runtime/bin:/apex/com.android.art/bin:/system_ext/bin:/system/bin:/system/xbin:/odm/bin:/vendor/bin:/vendor/xbin:/debug_ramdisk \
+    /system/bin/sh -c "$1"
+}
+
+field() { sed -n "s/.*\"$1\":\"\\{0,1\\}\\([^\",}]*\\).*/\\1/p" "$STATE" 2>/dev/null; }
+running() { [ "$(field state)" = recording ] && pidof app_process >/dev/null 2>&1 && pgrep -f 'EnzScreenRecord' >/dev/null 2>&1; }
+
+case "${1:-}" in
+  start)
+    audio=${2:-none}
+    case $audio in none|mic|device) ;; *) echo "sound: none, mic or device" >&2; exit 2;; esac
+    running && { echo "already recording" >&2; exit 1; }
+    apk=$(android "pm path $APP" | sed -n 's/^package://p' | head -1)
+    [ -n "$apk" ] || { echo "the enzUI app isn't installed" >&2; exit 1; }
+    name="Screen_recording_$(date +%Y%m%d_%H%M%S).mp4"
+    rm -f "$STATE" "$STOP"
+    android "mkdir -p '$DIR_A'; CLASSPATH=$apk setsid app_process /system/bin com.example.compositorapp.EnzScreenRecord \
+      '$DIR_A/$name' $SHARED_A/screenrecord.json $SHARED_A/screenrecord.stop $audio </dev/null >/dev/null 2>/data/local/tmp/enzui-screenrecord.log &"
+    for _ in $(seq 1 30); do
+      case "$(field state)" in recording) exit 0;; failed) echo "$(field error)" >&2; exit 1;; esac
+      sleep 0.1
+    done
+    echo "the recording didn't start" >&2; exit 1
+    ;;
+  stop)
+    [ "$(field state)" = recording ] || { echo "not recording" >&2; exit 1; }
+    touch "$STOP"
+    for _ in $(seq 1 100); do
+      case "$(field state)" in
+        done) p=$(field path); echo "$DIR/${p##*/}"; exit 0;;
+        failed) echo "$(field error)" >&2; exit 1;;
+      esac
+      sleep 0.1
+    done
+    echo "the recording didn't stop in time" >&2; exit 1
+    ;;
+  status)
+    if [ -f "$STATE" ]; then
+      # (a "recording" whose recorder is gone: it was stopped, e.g. by a restart)
+      if [ "$(field state)" = recording ] && ! pgrep -f EnzScreenRecord >/dev/null 2>&1; then
+        echo '{"state":"failed","error":"the recording was interrupted"}'
+      else
+        cat "$STATE"
+      fi
+    else
+      echo '{"state":"idle"}'
+    fi
+    ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

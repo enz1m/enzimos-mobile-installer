@@ -304,6 +304,16 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Screen recording**: Control Center's Record tile (add it in Settings → Control Center) asks
+  what sound goes with the picture (none, the microphone, the phone's audio), counts down in the
+  status bar and records the whole screen through the phone's hardware H.264 encoder (the screen
+  mirrored straight into it: no copies, the CPU idle). A red chip in the status bar shows the time
+  and stops it, as do the tile and the ongoing notification; the MP4 lands in Videos › Screen
+  recordings (Android's gallery shows it too) and its notification opens, shares or deletes it.
+- **Share sheet**: Share on a screenshot or recording, or *enzUI* in an Android app's share menu,
+  opens it: send to a person (a picture message, or a text, with a line of your own), open in a
+  Linux app that takes the type, hand to an Android app that takes it (Android's own share targets,
+  the file granted to that app alone), or copy. Screenshots' notifications have Share and Delete.
 - **Keyboard adapts to the field**: "/" takes the comma's place in a web address (a field that says
   it's one, or whose text looks like one) and "@" in an email field. A web address gets no word
   suggestions or autocorrect (the tools row shows instead).

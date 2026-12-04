@@ -46,7 +46,7 @@ android() {
   # shellcheck disable=SC2046
   chroot /proc/1/root /system/bin/env -i ANDROID_DATA=/data ANDROID_ROOT=/system \
     $( [ -n "$z" ] && tr '\0' '\n' < "/proc/$z/environ" \
-      | grep -E '^(BOOTCLASSPATH|DEX2OATBOOTCLASSPATH|SYSTEMSERVERCLASSPATH|STANDALONE_SYSTEMSERVER_JARS|ANDROID_[A-Z_]+)=' ) \
+      | grep -E '^(BOOTCLASSPATH|DEX2OATBOOTCLASSPATH|SYSTEMSERVERCLASSPATH|STANDALONE_SYSTEMSERVER_JARS|ANDROID_[A-Z0-9_]+)=' ) HOME=/ TMPDIR=/data/local/tmp EXTERNAL_STORAGE=/sdcard \
     PATH=/product/bin:/apex/com.android.runtime/bin:/apex/com.android.art/bin:/system_ext/bin:/system/bin:/system/xbin:/odm/bin:/vendor/bin:/vendor/xbin:/debug_ramdisk \
     /system/bin/sh -c "$1"
 }
