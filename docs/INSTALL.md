@@ -62,7 +62,8 @@ the phone and stops, with what to fix, before changing anything if something is 
    drivers first (`installer/gpu/prefer.tsv`). The install ends with a warning when only software
    rendering, or nothing, worked; what each driver said is in `/opt/enzui/gpu-probe.log`.
 6. **enzUI app** and 7. **enzUI shell and apps**: the Android app, its Magisk module, the shell, the
-   phone service, the GPU drivers and the apps, as packages from the repository (`enzui-mobile` and
+   phone service, the GPU drivers, the apps and on-device AI (`enzui-mobile-ai`: speech recognition
+   for voice typing, about 75 MB; docs/AI.md), as packages from the repository (`enzui-mobile` and
    what it depends on). A new install starts with the reference look (`installer/defaults`).
 8. A **restart**, then 9. a **final check**. When everything checks out, adb's root is taken back
    (Magisk's grant for "Shell" removed, adb no longer running as root): left in place, any computer
@@ -117,6 +118,7 @@ tools/gpu-probe/build.sh && tools/turnip/cross-build.sh turnip-git main \
 tools/venus/build.sh   # the Venus server and client: the phone's own GPU driver when no Mesa driver works
 tools/dev/install_wpe.sh build/wpe/wpe-aarch64.tar.zst   # the browser's engine (see below)
 for a in $(awk -F'\t' '!/^#/ && NF {print $1}' installer/apps.tsv); do tools/dev/build_enzui_app.sh $a; done
+tools/ai/build_service.sh && tools/ai/build_runtimes.sh   # on-device AI (docs/AI.md)
 
 # 5. install what you built (finished steps are skipped), or package it for the repository
 installer/install.sh --local all
