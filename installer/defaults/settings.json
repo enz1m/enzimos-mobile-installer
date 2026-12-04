@@ -159,7 +159,11 @@
     "torch",
     "rotate",
     "flight",
-    "dark"
+    "dark",
+    "dnd",
+    "saver",
+    "shot",
+    "rec"
   ],
   "cc_notifications_below": true,
   "drawer_icon_size": 45.0,
