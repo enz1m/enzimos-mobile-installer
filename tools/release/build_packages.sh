@@ -246,7 +246,11 @@ package enzui-mobile-flatpak "$(cat build/bwrap/VERSION)" aarch64 "enzimOS Mobil
 # (/usr/share/enzimos/models/models.tsv: the service's first start adopts them)
 [ -x build/ai/service/enzimos-inference ] || die "missing build/ai/service (tools/ai/build_service.sh)"
 [ -x build/ai/runtimes/speech/whisper-cli ] || die "missing build/ai/runtimes (tools/ai/build_runtimes.sh)"
-WHISPER=$(tools/ai/fetch_models.sh | tail -1)
+[ -x build/ai/streaming/enzimos-streaming-speech ] || die "missing build/ai/streaming (tools/ai/build_streaming.sh)"
+MODELS=$(tools/ai/fetch_models.sh)
+WHISPER=$(grep -m1 'ggml-base' <<<"$MODELS")
+KROKO=$(grep -m1 'kroko-en-streaming$' <<<"$MODELS")
+SILERO=$(grep -m1 'silero_vad.onnx$' <<<"$MODELS")
 R=$(stage enzui-mobile-ai)
 mkdir -p "$R/usr/lib/enzimos-inference"
 cp -a build/ai/runtimes/speech build/ai/runtimes/cpu build/ai/runtimes/vulkan "$R/usr/lib/enzimos-inference/"
@@ -257,8 +261,27 @@ for l in build/ai/runtimes/licenses/*; do install -Dm644 "$l" "$R/usr/share/lice
 install -Dm644 "$WHISPER" "$R/usr/share/enzimos/models/whisper-base.bin"
 printf 'whisper-base\twhisper-base.bin\t%s\tyes\n' "$(sha256sum "$WHISPER" | cut -c1-64)" \
   | install -Dm644 /dev/stdin "$R/usr/share/enzimos/models/models.tsv"
-package enzui-mobile-ai 0.1 aarch64 "enzimOS Mobile: on-device AI (the local inference service, whisper.cpp and llama.cpp, Whisper base)" \
-  vulkan-icd-loader
+# word-by-word voice typing (English): the streaming recogniser; its models are enzui-mobile-ai-kroko
+S=$R/usr/lib/enzimos-inference/streaming-speech
+for f in enzimos-streaming-speech launch libsherpa-onnx-c-api.so libonnxruntime.so; do install -Dm755 "build/ai/streaming/$f" "$S/$f"; done
+for l in build/ai/streaming/LICENSE-*; do install -Dm644 "$l" "$R/usr/share/licenses/enzui-mobile-ai/${l##*/}"; done
+package enzui-mobile-ai 0.1 aarch64 "enzimOS Mobile: on-device AI (the local inference service, whisper.cpp and llama.cpp, Whisper base, streaming speech)" \
+  vulkan-icd-loader enzui-mobile-ai-kroko
+
+# ── the streaming recogniser's models (large and rarely changed: their own package)
+R=$(stage enzui-mobile-ai-kroko)
+S=$R/usr/lib/enzimos-inference/streaming-speech
+for f in encoder.onnx decoder.onnx joiner.onnx tokens.txt; do install -Dm644 "$KROKO/$f" "$S/$f"; done
+install -Dm644 "$SILERO" "$S/silero_vad.onnx"
+install -Dm644 /dev/stdin "$R/usr/share/licenses/enzui-mobile-ai-kroko/NOTICE" <<'NOTICE'
+Kroko Community 64-L English streaming model (Kroko-EN-Community-64-L-Streaming-001) by Banafo,
+licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). encoder.onnx,
+decoder.onnx, joiner.onnx and tokens.txt are its four files, unpacked unchanged from Banafo's
+distribution container.
+
+Silero VAD (silero_vad.onnx) by Silero Team, MIT License (https://github.com/snakers4/silero-vad).
+NOTICE
+package enzui-mobile-ai-kroko 0.1 any "enzimOS Mobile: English streaming speech models (Kroko Community 64-L, Silero VAD)"
 
 # ── the enzim apps (installer/apps.tsv)
 APP_PKGS=()

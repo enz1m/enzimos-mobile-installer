@@ -1,0 +1,85 @@
+--- a/streaming-speech/worker.c
++++ b/streaming-speech/worker.c
+@@ -16,7 +16,9 @@
+ #include <sys/time.h>
+ #include <sys/un.h>
+ #include <sys/wait.h>
++#ifndef ENZ_NO_SYSTEMD
+ #include <systemd/sd-daemon.h>
++#endif
+ #include <unistd.h>
+ 
+ #include "c-api.h"
+@@ -86,9 +88,29 @@
+     decode(stream);
+ }
+ 
++/* The two-byte header, and a microphone pipe the client may pass with it (SCM_RIGHTS: raw
++ * s16le mono at 16 kHz; a phone's microphone comes from its phone service, not PipeWire) */
++static int take_header(int fd, unsigned char header[2], int *passed) {
++    char control[CMSG_SPACE(sizeof(int))];
++    struct iovec io = {.iov_base = header, .iov_len = 2};
++    struct msghdr message = {.msg_iov = &io, .msg_iovlen = 1, .msg_control = control,
++                             .msg_controllen = sizeof(control)};
++    ssize_t got = recvmsg(fd, &message, MSG_CMSG_CLOEXEC);
++    if (got <= 0) return -1;
++    for (struct cmsghdr *c = CMSG_FIRSTHDR(&message); c; c = CMSG_NXTHDR(&message, c))
++        if (c->cmsg_level == SOL_SOCKET && c->cmsg_type == SCM_RIGHTS)
++            memcpy(passed, CMSG_DATA(c), sizeof(int));
++    if (got == 1 && recv(fd, header + 1, 1, MSG_WAITALL) != 1) return -1;
++    return 0;
++}
++
+ static void take(int fd) {
+     unsigned char header[2];
+-    if (recv(fd, header, sizeof(header), MSG_WAITALL) != sizeof(header)) return;
++    int passed = -1;
++    if (take_header(fd, header, &passed) != 0) {
++        if (passed >= 0) close(passed);
++        return;
++    }
+     if ((header[0] != 'a' && header[0] != 'm') || header[1] == 0 || header[1] > 60) {
+         send_event(fd, "error", "Invalid capture request");
+         return;
+@@ -113,7 +135,8 @@
+     size_t filled = 0;
+     char previous[MAX_TEXT + 1] = {0};
+     const char *error = NULL;
+-    if (!vad || !stream || record_audio(&mic, &recorder) != 0) {
++    if (passed >= 0) mic = passed;
++    if (!vad || !stream || (mic < 0 && record_audio(&mic, &recorder) != 0)) {
+         error = "Microphone capture could not start";
+         goto done;
+     }
+@@ -247,13 +270,20 @@
+         },
+         .decoding_method = "modified_beam_search", .max_active_paths = 8,
+     };
++    /* A phone's cores are slower than a desktop's: more threads and greedy search keep the
++     * words coming as they are spoken (ENZ_SPEECH_THREADS, ENZ_SPEECH_DECODING) */
++    SherpaOnnxOnlineRecognizerConfig tuned = config;
++    const char *threads = getenv("ENZ_SPEECH_THREADS"), *decoding = getenv("ENZ_SPEECH_DECODING");
++    if (threads && atoi(threads) > 0 && atoi(threads) <= 8) tuned.model_config.num_threads = atoi(threads);
++    if (decoding && (!strcmp(decoding, "greedy_search") || !strcmp(decoding, "modified_beam_search")))
++        tuned.decoding_method = decoding;
+     vad_config = (SherpaOnnxVadModelConfig){
+         .silero_vad = {.model = argc == 3 ? argv[2] : "silero_vad.onnx", .threshold = 0.5,
+                        .min_speech_duration = 0.2, .min_silence_duration = 0.9,
+                        .max_speech_duration = 12, .window_size = FRAME},
+         .sample_rate = RATE, .num_threads = 1, .provider = "cpu",
+     };
+-    recognizer = SherpaOnnxCreateOnlineRecognizer(&config);
++    recognizer = SherpaOnnxCreateOnlineRecognizer(&tuned);
+     if (!recognizer) return 1;
+     struct sockaddr_un addr = {.sun_family = AF_UNIX};
+     strcpy(addr.sun_path, argv[1]);
+@@ -263,7 +293,9 @@
+         perror("streaming speech socket");
+         return 1;
+     }
++#ifndef ENZ_NO_SYSTEMD
+     (void)sd_notify(0, "READY=1");
++#endif
+     fputs("Kroko streaming speech ready\n", stderr);
+     for (;;) {
+         int fd = accept4(server, NULL, NULL, SOCK_CLOEXEC);

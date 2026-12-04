@@ -315,6 +315,14 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Voice typing word by word (English)**: as on the desktop, the words show in the keyboard's
+  strip while you speak, and the text is typed when you tap ✓ or pause for about two seconds. The
+  desktop's resident streaming recogniser (Kroko Community 64-L, Silero VAD) runs on the phone,
+  loaded when the keyboard first opens, and gets the microphone from the shell; Whisper stays for
+  other languages and until it has loaded (`enzui-mobile-ai`, models in `enzui-mobile-ai-kroko`).
+- **Voice typing types into the shell's own fields**: dictated text in Search, a notification's
+  reply and the share sheet was dropped (the "Listening" strip vanished with nothing typed); it now
+  goes into the field directly.
 - **Transcribe**: the share sheet turns a recording or a voice message (shared from an Android app
   too) into text, on the phone, to copy or share on.
 - **Voice typing, on the phone**: a microphone in the keyboard's suggestion strip types what you

@@ -7,10 +7,11 @@ requests. Nothing leaves the phone; nothing is stored.
 ## What uses it
 
 - **Voice typing**: the microphone in the keyboard's suggestion strip (Settings → Keyboard →
-  Voice typing). Tap it and speak; the take ends with a tap on ✓, or by itself a second and a half
-  after you stop speaking (the desktop's hands-free Dictation), and the words are typed where the
-  keyboard types. Whisper base (multilingual) recognises it in the keyboard's language. Not offered
-  in password fields; closing the keyboard drops the take.
+  Voice typing). Tap it and speak. In English the words appear in the strip as you say them (the
+  desktop's word-by-word Dictation: Kroko's streaming Zipformer); the take ends with a tap on ✓, or
+  by itself when the words stop for about two seconds, and the text is typed where the keyboard
+  types. In other languages Whisper base (multilingual) recognises the take after it ends, in the
+  keyboard's language. Not offered in password fields; ✗ or closing the keyboard drops the take.
 
 - **Transcribe**: in the share sheet, for a recording or a voice message (an Android app's share
   menu → enzUI → Transcribe): its first minute as text, to copy or share on.
@@ -19,6 +20,7 @@ requests. Nothing leaves the phone; nothing is stored.
 
 | What | Result |
 |---|---|
+| Kroko streaming (English), 11 s of speech | words on screen as they are spoken; the text typed about 2 s after the speaking stops (the pause that ends a take); 4 threads, greedy search: 5× faster than real time, 260 MB resident, no CPU while idle |
 | Whisper base, 11 s of speech, language given | 3.8 s (7.0 s when it has to detect the language) |
 | Qwen2.5 0.5B Q4_K_M, a short reply | 1.1–1.8 s, 35 tokens/s, 670 MB; replies often off |
 | Qwen2.5 1.5B Q4_K_M, a short reply | 7–11 s, 1.3 GB; still mediocre |
@@ -32,11 +34,19 @@ small ones aren't good enough for replies and the bigger ones too slow.
 
 | Piece | Where | What |
 |---|---|---|
-| `enzui-mobile-ai` | package | the service, its runtimes and Whisper base |
+| `enzui-mobile-ai` | package | the service, its runtimes, Whisper base and the streaming recogniser |
+| `enzui-mobile-ai-kroko` | package | the streaming recogniser's models: Kroko Community 64-L English (Banafo, CC BY-SA) and Silero VAD (MIT), 156 MB, rarely changed |
+| `enzimos-streaming-speech` | `/usr/lib/enzimos-inference/streaming-speech` | the desktop's resident streaming worker (sherpa-onnx v2.0.3's prebuilt aarch64 C API and onnxruntime), cross-built by `tools/ai/build_streaming.sh` with `tools/ai/streaming-speech-mobile.patch`: the microphone comes with the request (`SCM_RIGHTS`; the phone has no PipeWire), no systemd, `ENZ_SPEECH_THREADS` / `ENZ_SPEECH_DECODING` |
 | `enzimos-inference` | `/usr/bin` | the desktop's service, cross-built (`tools/ai/build_service.sh`; `enzimos-platform` gets a two-line portability patch for aarch64, `tools/ai/enzimos-platform-aarch64.patch`) |
 | runtimes | `/usr/lib/enzimos-inference/{speech,cpu,vulkan}` | whisper.cpp's `whisper-cli`, llama.cpp's `llama-server` for the CPU and with ggml's Vulkan backend (`tools/ai/build_runtimes.sh`, the desktop's revisions) |
 | models | `/usr/share/enzimos/models` | `whisper-base.bin` and `models.tsv`, which the service's first start adopts (`enzimos-inference-models setup`) |
 | microphone | phone service | `Microphone.OpenStreamWithMode(16000, 1, "voice")`: Android's microphone with its noise suppression and automatic gain, only while a take runs |
+
+The shell starts the streaming worker when the keyboard first opens (as root, its socket in
+`/tmp/enzimos-streaming-speech/service.sock`, 4 threads, greedy search), so its model is loaded by
+the first tap on the microphone; until then, a take goes to Whisper. A take is the desktop's
+protocol: a manual request (`m`, 60 s) with the microphone's pipe, `partial` lines while it hears,
+`f` to finish, then `final`.
 
 The shell starts the service the first time something needs it (as root, its socket in
 `/tmp/enzimos-inference/service.sock`, mode 0700) and talks to it as the desktop's Dictation does
@@ -63,4 +73,5 @@ phone's fast cores at low priority, unloads idle models and refuses work when me
 - Text features with a small language model (summaries, smart replies): `llama-server` is
   installed and works (`enzimos-inference-models add <file.gguf>`), but no model ships (see the
   measurements above); phones with 12 GB or a faster GPU path may do better.
-- Choosing another speech model (Parakeet, Moonshine: sherpa-onnx isn't built for phones yet).
+- Word by word in other languages (Kroko's community models are English; others would need their
+  own streaming models).
