@@ -86,11 +86,16 @@ mkpkg() {
     echo "arch = $arch"
     echo "license = custom"
     for d in "$@"; do echo "depend = $d"; done
+    # (provides / conflict / replaces lines, if the package has any: $dir/meta)
+    [ -f "$dir/meta" ] && cat "$dir/meta"
   } > "$pkg/.PKGINFO"
   fakeroot -- bash -c '
     set -e
     cd "$1"
+    # (chown clears setuid bits: noted first, set again after)
+    suid=$(find . -type f -perm -4000 -printf "%P\n")
     chown -R 0:0 .
+    for f in $suid; do chmod u+s "$f"; done
     find . -exec touch -h -d "@$2" {} +
     meta=(.PKGINFO); [ -f .INSTALL ] && meta+=(.INSTALL)
     list() { printf "%s\0" "$@"; LC_ALL=C find . -mindepth 1 ! -name .PKGINFO ! -name .INSTALL ! -name .MTREE -printf "%P\0" | LC_ALL=C sort -z; }
@@ -110,9 +115,10 @@ package() {
   mkdir -p "$root"
   # (an install script belongs to the package: it counts towards its identity)
   [ -f "$dir/install" ] && cp "$dir/install" "$root/.enz-install-script"
+  [ -f "$dir/meta" ] && cp "$dir/meta" "$root/.enz-meta"
   printf '%s\n' "$@" > "$root/.enz-depends"
   local hash; hash=$(tree_hash "$root")
-  rm -f "$root/.enz-install-script" "$root/.enz-depends"
+  rm -f "$root/.enz-install-script" "$root/.enz-meta" "$root/.enz-depends"
   local prev_ver prev_hash
   read -r prev_ver prev_hash < <(awk -F'\t' -v n="$name" '$1 == n {print $2, $3}' "$LOCK" 2>/dev/null) || true
   local ver file
@@ -209,6 +215,21 @@ install -Dm644 /dev/stdin "$R/etc/ld.so.conf.d/usr-local.conf" <<< /usr/local/li
 package enzim-wpewebkit "${WVER:-2}" aarch64 "WPE WebKit for the enzim browser (enzimOS Mobile build)" \
   gst-plugins-base-libs libsoup3
 
+# ── Flatpak on Android kernels: bubblewrap patched for them (tools/bwrap: setuid root, without
+# user / PID / IPC namespaces, in a chroot) in place of Arch's, and statx's mount ID for kernels
+# before 5.8 (tools/flatpak/statx-mntid.c), preloaded everywhere in the Linux system
+[ -f build/bwrap/bwrap ] || die "missing build/bwrap/bwrap (tools/bwrap/build.sh)"
+R=$(stage enzui-mobile-flatpak)
+install -Dm4755 build/bwrap/bwrap "$R/usr/bin/bwrap"
+S=$SCRATCH; $S/aarch64-cc.sh -shared -fPIC -O2 -o "$WORK/libenzui-statx-mntid.so" tools/flatpak/statx-mntid.c 2>/dev/null \
+  || die "building tools/flatpak/statx-mntid.c failed"
+llvm-strip --strip-all "$WORK/libenzui-statx-mntid.so"
+install -Dm644 "$WORK/libenzui-statx-mntid.so" "$R/usr/local/lib/enzui/libenzui-statx-mntid.so"
+install -Dm644 /dev/stdin "$R/etc/ld.so.preload" <<< /usr/local/lib/enzui/libenzui-statx-mntid.so
+printf 'provides = bubblewrap=%s\nconflict = bubblewrap\nreplaces = bubblewrap\n' "$(cat build/bwrap/VERSION)" > "$WORK/enzui-mobile-flatpak/meta"
+package enzui-mobile-flatpak "$(cat build/bwrap/VERSION)" aarch64 "enzimOS Mobile: Flatpak apps on Android kernels (patched bubblewrap, statx mount IDs)" \
+  flatpak libcap
+
 # ── the enzim apps (installer/apps.tsv)
 APP_PKGS=()
 while IFS=$'\t' read -r APP BIN ID NAME ICON CAT C EXEC; do
@@ -235,6 +256,8 @@ while IFS=$'\t' read -r APP BIN ID NAME ICON CAT C EXEC; do
     cp installer/release/browser.install "$WORK/$P/install"
     DEPS+=(enzim-wpewebkit)
   fi
+  # (the apps' group: Settings tells them from the system's packages; they move to Flatpak, Store)
+  echo "group = enzimos-mobile-apps" > "$WORK/$P/meta"
   package "$P" "$(crate_version "$APPS_DIR/$APP/Cargo.toml")" aarch64 "enzim $NAME for enzimOS Mobile" "${DEPS[@]}"
   APP_PKGS+=("$P")
 done < installer/apps.tsv
@@ -245,6 +268,6 @@ REQ=$(sed '/^# optional:/q' installer/packages.txt | grep -v '^\s*#' | grep -v '
 mkdir -p "$WORK/enzui-mobile/root"
 # shellcheck disable=SC2086
 package enzui-mobile 0.1 any "enzimOS Mobile: the shell, the phone's Android side, its drivers and the enzim apps" \
-  enzui-mobile-shell enzim-phone enzui-mobile-android enzui-mobile-gpu enzui-mobile-media enzim-wpewebkit "${APP_PKGS[@]}" $REQ
+  enzui-mobile-shell enzim-phone enzui-mobile-android enzui-mobile-gpu enzui-mobile-media enzui-mobile-flatpak enzim-wpewebkit "${APP_PKGS[@]}" $REQ
 
 echo "$(grep -c new "$OUT/plan.tsv") new, $(grep -c same "$OUT/plan.tsv") unchanged → $OUT"

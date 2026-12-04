@@ -13,5 +13,12 @@ _enzui_user() {
 _root_owned() {
   find /usr /opt -xdev -uid 1000 -exec chown -h 0:0 {} + 2>/dev/null || true
 }
-post_install() { _enzui_user; _root_owned; }
-post_upgrade() { _enzui_user; _root_owned; }
+# Arch Linux ARM's default accounts (root and alarm, with their well-known passwords) locked: setuid
+# works in the Linux system (bubblewrap for Flatpak apps), and `su` must not take those passwords
+_lock_default_accounts() {
+  for u in root alarm; do
+    getent shadow "$u" | cut -d: -f2 | grep -q '^[!*]' || passwd -l "$u" >/dev/null 2>&1 || true
+  done
+}
+post_install() { _lock_default_accounts; _enzui_user; _root_owned; }
+post_upgrade() { _lock_default_accounts; _enzui_user; _root_owned; }

@@ -163,6 +163,8 @@ run_root() {
 # the chroot's mounts + a command inside it (same environment the shell gets)
 CHROOT_PRE='
 mkdir -p $R/proc $R/sys $R/dev $R/dev/pts $R/tmp
+awk -v m=$R "\$5 == m {f = 1} END {exit !f}" /proc/self/mountinfo || mount -o rbind $R $R
+mount -o remount,bind,suid $R 2>/dev/null || true
 mountpoint -q $R/proc || mount -t proc proc $R/proc
 mountpoint -q $R/sys || mount -t sysfs sysfs $R/sys
 mountpoint -q $R/dev || mount -o bind /dev $R/dev
@@ -458,6 +460,9 @@ pac() {
   sleep 20
   in_chroot pacman -Syy --noconfirm --noprogressbar && in_chroot pacman "\$@" --noconfirm --noprogressbar
 }
+# Arch Linux ARM's default accounts (root/root, alarm/alarm) locked: setuid works in the Linux
+# system (bubblewrap for Flatpak apps), and su must not take those passwords
+for u in root alarm; do in_chroot passwd -l \$u >/dev/null 2>&1 || true; done
 say "· Setting up the package signing keys"
 in_chroot pacman-key --init
 in_chroot pacman-key --populate archlinuxarm
@@ -546,7 +551,8 @@ EOF
 pac_enzui() {  # <package…>
   run_root <<EOF
 $CHROOT_PRE
-in_chroot pacman -Sy --needed --noconfirm --noprogressbar ${ADOPT[*]@Q} $* || { sleep 15; in_chroot pacman -Syy --needed --noconfirm --noprogressbar ${ADOPT[*]@Q} $*; }
+# (--ask=4: yes to replacing a conflicting package, Arch's bubblewrap by enzui-mobile-flatpak's)
+in_chroot pacman -Sy --needed --noconfirm --ask=4 --noprogressbar ${ADOPT[*]@Q} $* || { sleep 15; in_chroot pacman -Syy --needed --noconfirm --ask=4 --noprogressbar ${ADOPT[*]@Q} $*; }
 EOF
 }
 

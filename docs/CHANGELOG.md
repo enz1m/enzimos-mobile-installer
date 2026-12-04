@@ -3,6 +3,12 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **Flatpak apps run**: apps from Flathub (Store) work on the phone's kernel, which has none of the
+  namespaces Flatpak needs from it: bubblewrap patched for Android kernels (`enzui-mobile-flatpak`,
+  setuid, the sandbox set up with the user's own file permissions) and statx's mount ID filled in
+  for kernels before 5.8. Store's apps show on Home and run as the ordinary user. Settings → System
+  update covers the system; the enzim apps move to Store as Flatpaks (until then their updates come
+  with the system's, and Settings says so).
 - **Updates over the air**: enzUI, its apps, drivers and Android app are packages in enzimOS
   Mobile's signed repository (`enzimos-mobile`, alpha). The installer installs them from there, and
   Settings → System update updates enzUI and the Linux system together (*Update now*, in the

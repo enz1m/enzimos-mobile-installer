@@ -1,0 +1,208 @@
+diff --git a/bubblewrap.c b/bubblewrap.c
+index a36adcc..f624aa6 100644
+--- a/bubblewrap.c
++++ b/bubblewrap.c
+@@ -57,6 +57,36 @@ static gid_t real_gid;
+ static uid_t overflow_uid;
+ static gid_t overflow_gid;
+ static const char *argv0;
++/* enzimOS Mobile: the sandbox's root was entered by chroot (pivot_root unavailable) */
++static bool chrooted_root = false;
++/* enzimOS Mobile: setuid mode, for kernels without user namespaces (Android's). The
++ * sandbox is set up as root, every filesystem operation with the caller's identity
++ * (setfsuid / setfsgid, as bubblewrap's old setuid mode did), and the program runs as
++ * the caller, without capabilities and with no_new_privs. */
++static bool suid_mode = false;
++static uid_t suid_uid;
++static gid_t suid_gid;
++static gid_t *suid_groups = NULL;
++static int suid_ngroups = 0;
++
++static void drop_cap_bounding_set (bool drop_all);
++
++static void
++suid_become_caller (void)
++{
++  if (!suid_mode)
++    return;
++  /* (nothing to gain later either: no_new_privs is set, but the bounding set goes too) */
++  drop_cap_bounding_set (true);
++  if (setgroups (suid_ngroups, suid_groups) != 0)
++    die_with_error ("setgroups (caller)");
++  if (setresgid (suid_gid, suid_gid, suid_gid) != 0)
++    die_with_error ("setresgid (caller)");
++  if (setresuid (suid_uid, suid_uid, suid_uid) != 0)
++    die_with_error ("setresuid (caller)");
++  if (geteuid () == 0 || getegid () == 0)
++    die ("still root after dropping to the caller");
++}
+ static const char *host_tty_dev;
+ static const char *opt_exec_label = NULL;
+ static const char *opt_file_label = NULL;
+@@ -799,8 +829,24 @@ acquire_privs (void)
+   /* Are we setuid ? */
+   if (real_uid != euid)
+     {
+-      /* Historically we supported this, but now we only do user namespaces */
+-      die ("setuid use of bubblewrap is not supported");
++      int n;
++      if (euid != 0)
++        die ("setuid use of bubblewrap is only supported setuid root");
++      suid_mode = true;
++      suid_uid = real_uid;
++      suid_gid = real_gid;
++      n = getgroups (0, NULL);
++      if (n < 0)
++        die_with_error ("getgroups");
++      suid_groups = xcalloc (n + 1, sizeof (gid_t));
++      suid_ngroups = getgroups (n, suid_groups);
++      if (suid_ngroups < 0)
++        die_with_error ("getgroups");
++      /* root for the setup (namespaces, mounts); nothing is inherited by the program */
++      if (setresgid (0, 0, 0) != 0 || setresuid (0, 0, 0) != 0)
++        die_with_error ("becoming root");
++      requested_caps[0] = 0;
++      requested_caps[1] = 0;
+     }
+   else if (real_uid != 0 && has_caps ())
+     {
+@@ -2946,6 +2992,21 @@ main (int    argc,
+ 
+   parse_args (&argc, (const char ***) &argv);
+ 
++  /* enzimOS Mobile: setuid mode has no user namespaces (the kernel has none): options
++   * asking for them, or for them to be disabled, change nothing here */
++  if (suid_mode)
++    {
++      opt_unshare_user = false;
++      opt_unshare_user_try = false;
++      opt_disable_userns = false;
++      opt_assert_userns_disabled = false;
++      if ((opt_sandbox_uid != (uid_t) -1 && opt_sandbox_uid != suid_uid) ||
++          (opt_sandbox_gid != (gid_t) -1 && opt_sandbox_gid != suid_gid))
++        die ("--uid / --gid other than the caller's need user namespaces");
++      opt_sandbox_uid = suid_uid;
++      opt_sandbox_gid = suid_gid;
++    }
++
+   /* suck the args into a cleanup_free variable to control their lifecycle */
+   args_data = opt_args_data;
+   opt_args_data = NULL;
+@@ -3044,6 +3105,20 @@ main (int    argc,
+ 
+   debug ("creating new namespace");
+ 
++  /* enzimOS Mobile: Android kernels may be built without PID and IPC namespaces
++   * (CONFIG_PID_NS, CONFIG_IPC_NS); the sandbox then shares them with the host
++   * rather than not starting at all. */
++  if (opt_unshare_pid && opt_pidns_fd == -1 && access ("/proc/self/ns/pid", F_OK) != 0)
++    {
++      debug ("no PID namespaces in this kernel: sharing the host's");
++      opt_unshare_pid = false;
++    }
++  if (opt_unshare_ipc && access ("/proc/self/ns/ipc", F_OK) != 0)
++    {
++      debug ("no IPC namespaces in this kernel: sharing the host's");
++      opt_unshare_ipc = false;
++    }
++
+   if (opt_unshare_pid && !opt_as_pid_1)
+     {
+       event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
+@@ -3152,6 +3227,7 @@ main (int    argc,
+         die_with_error ("Setting userns2 failed");
+ 
+       /* We don't need any privileges in the launcher, drop them immediately. */
++      suid_become_caller ();
+       drop_privs (false);
+ 
+       /* Optionally bind our lifecycle to that of the parent */
+@@ -3244,6 +3320,16 @@ main (int    argc,
+    */
+   switch_to_user_with_privs ();
+ 
++  /* enzimOS Mobile: from here on files are created, opened and changed as the caller
++   * (setuid mode), so the options can't reach what the caller couldn't */
++  if (suid_mode)
++    {
++      setfsgid (suid_gid);
++      setfsuid (suid_uid);
++      if ((uid_t) setfsuid ((uid_t) -1) != suid_uid || (gid_t) setfsgid ((gid_t) -1) != suid_gid)
++        die ("setting the caller's filesystem identity failed");
++    }
++
+   if (opt_unshare_net)
+     loopback_setup (); /* Will exit if unsuccessful */
+ 
+@@ -3281,7 +3367,9 @@ main (int    argc,
+     die_with_mount_error ("Failed to make / slave");
+ 
+   /* Create a tmpfs which we will use as / in the namespace */
+-  if (mount ("tmpfs", base_path, "tmpfs", MS_NODEV | MS_NOSUID, NULL) != 0)
++  /* (setuid mode: the caller's, to set up as the caller) */
++  cleanup_free char *base_opts = suid_mode ? xasprintf ("uid=%u,gid=%u,mode=0755", suid_uid, suid_gid) : NULL;
++  if (mount ("tmpfs", base_path, "tmpfs", MS_NODEV | MS_NOSUID, base_opts) != 0)
+     die_with_mount_error ("Failed to mount tmpfs");
+ 
+   old_cwd = get_current_dir_name ();
+@@ -3319,8 +3407,20 @@ main (int    argc,
+       free (dirname);
+     }
+ 
++  /* enzimOS Mobile: in a chroot (the phone's Linux system is one) pivot_root fails
++   * with EINVAL; the old root is bind-mounted at oldroot and base_path becomes the
++   * root by chroot instead. The sandboxed program has no capabilities, so it can't
++   * chroot its way out. */
+   if (pivot_root (base_path, "oldroot"))
+-    die_with_error ("pivot_root");
++    {
++      if (errno != EINVAL)
++        die_with_error ("pivot_root");
++      if (mount ("/", "oldroot", NULL, MS_SILENT | MS_BIND | MS_REC, NULL) != 0)
++        die_with_mount_error ("binding the old root (no pivot_root)");
++      if (chroot (".") != 0)
++        die_with_error ("chroot base_path (no pivot_root)");
++      chrooted_root = true;
++    }
+ 
+   if (chdir ("/") != 0)
+     die_with_error ("chdir / (base path)");
+@@ -3363,12 +3463,21 @@ main (int    argc,
+      * https://github.com/opencontainers/runc/blob/HEAD/libcontainer/rootfs_linux.go#L671
+      * https://github.com/lxc/lxc/blob/HEAD/src/lxc/conf.c#L1121
+      */
+-    if (pivot_root (".", ".") != 0)
+-      die_with_error ("pivot_root(/newroot)");
+-    if (fchdir (oldrootfd) < 0)
+-      die_with_error ("fchdir to oldroot");
+-    if (umount2 (".", MNT_DETACH) < 0)
+-      die_with_error ("umount old root");
++    if (chrooted_root)
++      {
++        /* (see the first pivot: the same by chroot) */
++        if (chroot (".") != 0)
++          die_with_error ("chroot /newroot (no pivot_root)");
++      }
++    else
++      {
++        if (pivot_root (".", ".") != 0)
++          die_with_error ("pivot_root(/newroot)");
++        if (fchdir (oldrootfd) < 0)
++          die_with_error ("fchdir to oldroot");
++        if (umount2 (".", MNT_DETACH) < 0)
++          die_with_error ("umount old root");
++      }
+     if (chdir ("/") != 0)
+       die_with_error ("chdir /");
+   }
+@@ -3425,6 +3534,10 @@ main (int    argc,
+         die ("creation of new user namespaces was not disabled as requested");
+     }
+ 
++  /* enzimOS Mobile: setuid mode runs the program as the caller (all capabilities go
++   * with root; needs CAP_SETUID, so before they are dropped below) */
++  suid_become_caller ();
++
+   /* All privileged ops are done now, so drop caps we don't need */
+   drop_privs (true);
+ 

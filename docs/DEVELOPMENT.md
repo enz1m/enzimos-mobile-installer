@@ -106,8 +106,23 @@ home folders are the phone's real files); never print message, contact or locati
 
 Phones install and update enzUI from enzimOS Mobile's pacman repository (`enzimos-mobile`, aarch64,
 `https://mobile-packages.enzim.dev/enzimos-mobile/aarch64/`; release repo
-`enz1m/enzimos-mobile-arch-release`). Its Flatpak channel stays empty: Flatpak apps can't run on
-these phones (bubblewrap needs user namespaces, which Android kernels don't have).
+`enz1m/enzimos-mobile-arch-release`). Its Flatpak channel (`enzimos-mobile`, alpha) is for the
+enzim apps once they are Flatpaks; apps from elsewhere come from Flathub through Store.
+
+**Flatpak on Android kernels** (`enzui-mobile-flatpak`, which replaces Arch's `bubblewrap`): these
+kernels (4.19 here) have no user, PID or IPC namespaces, and the Linux system is a chroot.
+- `tools/bwrap/build.sh`: bubblewrap with `0001-android-kernels.patch`: shares the host's PID / IPC
+  namespaces when the kernel has none, enters the sandbox by chroot where pivot_root fails, and,
+  installed setuid root, sets the sandbox up as root with every filesystem operation as the caller
+  (setfsuid / setfsgid: no option reaches what the caller couldn't) and runs the program as the
+  caller with no capabilities and no_new_privs.
+- `tools/flatpak/statx-mntid.c`: Flatpak (libglnx) needs statx's mount ID (Linux 5.8); preloaded
+  (`/etc/ld.so.preload`), it fills it in from `/proc/self/fdinfo` (glibc's statx and
+  `syscall(__NR_statx)` alike).
+- The chroot's root is a mount of its own with setuid allowed (Magisk module `service.sh`, the
+  shell's launcher, the installer: `mount -o rbind` then `remount,bind,suid`); Arch's default
+  accounts (root, alarm) are locked first (`enzui-mobile-shell`). Store and `flatpak` run without
+  no_new_privs (`enzui-app-launch`); every other app keeps it.
 
 1. Build everything from committed sources (as for an install: app, shell, services, apps,
    `build/wpe`, `build/gpu`).

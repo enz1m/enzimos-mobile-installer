@@ -3,7 +3,8 @@
 # One update for everything: Arch Linux ARM's packages and enzimOS Mobile's (the `enzimos-mobile`
 # repository: the shell, the apps, the drivers and the Android app with its Magisk module).
 #
-#   enzui-update check          pending updates, one per line: <enzui|linux>\t<name>\t<installed>\t<new>
+#   enzui-update check          pending updates, one per line: <kind>\t<name>\t<installed>\t<new>,
+#                               kind: enzui (enzUI's system), app (an enzim app) or linux (Arch's)
 #   enzui-update start          the upgrade, in the background (survives Settings closing); see status
 #   enzui-update status         key=value lines: state (idle|running|done|failed), step, message,
 #                               android (pending|current), shell (restart|current), finished
@@ -54,11 +55,14 @@ cmd_check() {
     sed -n 's/^error: //p' "$db/err" | head -2 >&2
     exit 2
   fi
-  local ours
+  local ours apps
   ours=$(pacman -Slq --dbpath "$db" $REPO 2>/dev/null | sort -u)
+  apps=$(pacman -Sgq --dbpath "$db" enzimos-mobile-apps 2>/dev/null | sort -u)
   pacman -Qu --dbpath "$db" 2>/dev/null | while read -r name old _ new rest; do
     case "$rest" in *ignored*) continue;; esac
-    if printf '%s\n' "$ours" | grep -qx "$name"; then kind=enzui; else kind=linux; fi
+    if printf '%s\n' "$apps" | grep -qx "$name"; then kind=app
+    elif printf '%s\n' "$ours" | grep -qx "$name"; then kind=enzui
+    else kind=linux; fi
     printf '%s\t%s\t%s\t%s\n' "$kind" "$name" "$old" "$new"
   done
   # packages of ours not installed yet (a new app, a new part): the update installs them through
@@ -67,7 +71,8 @@ cmd_check() {
     for name in $(pacman -Si --dbpath "$db" enzui-mobile 2>/dev/null | sed -n 's/^Depends On *: //p'); do
       name=${name%%[<>=]*}
       printf '%s\n' "$ours" | grep -qx "$name" || continue
-      pacman -Q "$name" >/dev/null 2>&1 || printf 'enzui\t%s\t-\t%s\n' "$name" "$(pacman -Si --dbpath "$db" "$name" | sed -n 's/^Version *: //p')"
+      kind=enzui; printf '%s\n' "$apps" | grep -qx "$name" && kind=app
+      pacman -Q "$name" >/dev/null 2>&1 || printf '%s\t%s\t-\t%s\n' "$kind" "$name" "$(pacman -Si --dbpath "$db" "$name" | sed -n 's/^Version *: //p')"
     done
   fi
 }
@@ -79,11 +84,13 @@ cmd_run() {
   local shell_before
   shell_before=$(sha256sum /usr/local/bin/phone-shell 2>/dev/null | cut -c1-64)
   status_set state=running "step=Getting the package lists" message= finished= "started=$(date +%s)"
-  pac() {  # pacman, once more after fetching the lists again (a mirror can lag behind its list)
-    pacman "$@" --noconfirm --noprogressbar >> "$LOG" 2>&1 && return 0
+  # pacman, once more after fetching the lists again (a mirror can lag behind its list); --ask=4:
+  # yes to replacing a conflicting package (Arch's bubblewrap by enzui-mobile-flatpak's)
+  pac() {
+    pacman "$@" --noconfirm --ask=4 --noprogressbar >> "$LOG" 2>&1 && return 0
     echo "· A download failed: fetching the package lists again and retrying" >> "$LOG"
     sleep 15
-    pacman -Syy --noconfirm --noprogressbar >> "$LOG" 2>&1 && pacman "$@" --noconfirm --noprogressbar >> "$LOG" 2>&1
+    pacman -Syy --noconfirm --noprogressbar >> "$LOG" 2>&1 && pacman "$@" --noconfirm --ask=4 --noprogressbar >> "$LOG" 2>&1
   }
   fail() {
     local why
