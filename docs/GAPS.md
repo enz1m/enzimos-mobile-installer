@@ -115,7 +115,7 @@ phone; **P3** later or depends on hardware.
   for video.
 - **Lock screen widgets, always-on display, StandBy** (P3).
 - **Full-screen Home widgets** (P3): iOS 27.
-- **First start** (P2): the desktop has a welcome app; ours starts at Home after the installer.
+- **First start** (done): the desktop has a welcome app; ours starts at Home after the installer.
 - **Crash reports and "send logs"** (done: Collect logs): the desktop collects crash reports; ours has a host-side
   script only (ALPHA_REVIEW.md).
 - **Battery care** (done: health, adaptive charging, a limit): charge limit, battery health, adaptive charging; see what Android

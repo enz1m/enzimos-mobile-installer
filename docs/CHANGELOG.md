@@ -315,6 +315,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **First start**: a phone just installed shows a welcome before Home (Wi-Fi, light or dark, Phone
+  Link and AI, the gestures); every step can be skipped. Phones with settings already never see it.
 - **Progress from apps**: the shell serves the enzUI activity protocol (the desktop's activity
   service) on the apps' socket, so an app's copies, downloads and exports show as cards with their
   progress in Control Center and on the lock screen (done, failed or cancelled for a moment after).
