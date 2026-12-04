@@ -315,6 +315,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Focus modes** (Settings → Sound → Focus): Do Not Disturb, Sleep, Work and Personal, each with
+  who calls and texts through (anyone, contacts, favourites, nobody; repeated calls), the apps
+  whose notifications still show, and a schedule (Sleep takes the earlier bedtime schedule). Do Not
+  Disturb is now Android's priority mode, so a mode's people get through; Control Center's Focus
+  tile turns the last mode on or off.
 - **AI** (Settings → AI, off by default): a language model on the phone (Qwen2.5 1.5B, downloaded
   and checked on request, run by the inference service; removable) or any OpenAI-compatible
   provider (its key in a root-only file). The keyboard's tools row gets writing tools (proofread,
