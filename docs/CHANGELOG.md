@@ -315,6 +315,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Recorder**: voice memos into Documents → Recordings (Opus), each with its transcript (Whisper on
+  the phone, the keyboard's language), to play or delete.
+- **Reminders**: things to do, with a time (in an hour, this evening, tomorrow morning) or none; a
+  timed one is an exact alarm that wakes the phone and posts its notification, also after a reboot.
+- **Contacts** in the App Library (the Phone app's contacts).
 - **First start**: a phone just installed shows a welcome before Home (Wi-Fi, light or dark, Phone
   Link and AI, the gestures); every step can be skipped. Phones with settings already never see it.
 - **Progress from apps**: the shell serves the enzUI activity protocol (the desktop's activity

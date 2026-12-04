@@ -129,9 +129,9 @@ What a phone ships with that has no enzim app (the Android app that covers it me
 | App | Priority | Meanwhile |
 |---|---|---|
 | Camera | P2 | the phone's Android camera |
-| Contacts (an app of its own, beyond the Phone app's list) | P2 | the Phone app |
-| Reminders / tasks | P2 | — |
-| Voice recorder with transcripts | P2 | Transcribe in the share sheet |
+| Contacts (an app of its own, beyond the Phone app's list) | done (opens the Phone app's contacts) | |
+| Reminders / tasks | done | |
+| Voice recorder with transcripts | done | |
 | Weather (beyond the Home widget) | P3 | — |
 | Maps and navigation | P3 | Organic Maps, OsmAnd (Android) |
 | Translate | P3 | — |
