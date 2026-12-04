@@ -20,6 +20,9 @@ for l in ei xkbcommon; do
   [ -e "$X/lib$l.so" ] || ln -sf "$SCRATCH/aarch64-sysroot/usr/lib/lib$l.so" "$X/lib$l.so"
 done
 cd "$SRC"
+# the phone-link client (a submodule of enzimos-shell): fetched on its own, not
+# with the desktop's other (several GB) submodules
+[ -f vendor/phone-link/crates/host-client/Cargo.toml ] || git submodule update --init vendor/phone-link
 cp Cargo.lock "$SCRATCH/enzimos-shell-Cargo.lock.orig"
 trap 'cp "$SCRATCH/enzimos-shell-Cargo.lock.orig" Cargo.lock' EXIT
 # cargo for the phone (aarch64, zig cc against the chroot's sysroot)
