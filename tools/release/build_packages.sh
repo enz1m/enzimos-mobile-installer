@@ -161,8 +161,9 @@ install -Dm755 installer/media/enzui-screenrecord "$R/usr/local/bin/enzui-screen
 install -Dm644 installer/sysusers-fallback.sh "$R/usr/local/lib/enzui/sysusers-fallback.sh"
 install -Dm755 installer/update/repo-first.sh "$R/usr/local/lib/enzui/repo-first.sh"
 cp installer/release/shell.install "$WORK/enzui-mobile-shell/install"
+# (tesseract: text in pictures; ffmpeg: call recordings kept as Opus)
 package enzui-mobile-shell "$(crate_version "$SHELL_DIR/Cargo.toml")" aarch64 "enzUI Mobile: the phone shell" \
-  bash util-linux shadow
+  bash util-linux shadow tesseract tesseract-data-eng ffmpeg
 
 # ── the phone service, the ordinary user's sudo, links for Android apps
 R=$(stage enzim-phone)
