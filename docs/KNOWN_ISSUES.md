@@ -95,9 +95,9 @@ Android) is in [GAPS.md](GAPS.md).
 - The audible alarm ringtone hasn't been heard in a test (silent test alarms only).
 
 ## Settings gaps against Android 15
-- Network: Hotspot & tethering, VPN and Cast open Android's own screens in the shell's frame (no enzUI
-  pages: turning a hotspot on from the shell needs a privileged Android call the app doesn't make). No
-  Linux-side VPN (WireGuard in the chroot).
+- Network: the Wi-Fi hotspot has an enzUI card (its switch is untested: switching it on can turn
+  Wi-Fi off on this phone, which the dev setup's adb runs over); USB / Bluetooth tethering, VPN and
+  Cast open Android's own screens. No Linux-side VPN (WireGuard in the chroot).
 - System: setting the date and time by hand, Android's languages, factory reset and mobile-network reset
   open Android's screens. The shell is English only. Backup is Android's (Seedvault); the Linux
   side's data is backed up weekly while charging with the screen on (and by hand: Settings → Backup

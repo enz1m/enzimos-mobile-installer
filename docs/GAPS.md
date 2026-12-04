@@ -92,7 +92,7 @@ phone; **P3** later or depends on hardware.
   Google do it; ours keeps a local Linux backup only.
 - **Moving to a new phone** (P2): Quick Start (iOS), Android's transfer. Ours: the backup archive
   restored by hand.
-- **Hotspot, VPN, Cast pages of our own** (P2): KNOWN_ISSUES.md; WireGuard on the Linux side.
+- **Hotspot** (done: Wi-Fi hotspot card); **VPN, Cast pages of our own** (P2): KNOWN_ISSUES.md; WireGuard on the Linux side.
 - **Tap to pay** (P3): Apple Pay and Google Wallet. Google Wallet fails Play Integrity on a rooted
   phone; banks' own NFC apps may work. Not something enzUI can fix.
 - **Desktop mode over USB-C** (P3): Android 16/17 drive a monitor over DisplayPort; ours needs

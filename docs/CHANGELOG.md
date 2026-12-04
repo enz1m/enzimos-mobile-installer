@@ -315,6 +315,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Wi-Fi hotspot** (Settings → Network & Internet → Hotspot): on and off, its name and password
+  (shown on request, changeable). Android's tethering (`TETHER_PRIVILEGED`, `OVERRIDE_WIFI_CONFIG`);
+  USB and Bluetooth tethering stay in Android's screen.
 - **Notification summary**: with AI on, Control Center offers *Summarize* above three or more
   notifications: what needs attention, in a few lines. The model's Markdown is shown as plain text.
 - **Call forwarding, call waiting and the rest**: a SIM's page opens Android's call settings.
