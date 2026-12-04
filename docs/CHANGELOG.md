@@ -631,8 +631,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   phone's voice is Kokoro (bundled clips).
 - **An answering machine**: after 15 or 25 s of ringing (off by default) the phone takes the
   message itself; it's in Recents as text under the call. No audio is kept.
-- **Call recording**: *Record* on a call announces it, records both sides (one file, Opus, in
-  Documents → Call recordings) and writes a transcript of both; Recents shows it with *Play*.
+- **Call recording**: *Record* on a call records both sides into one file (Opus, in Documents →
+  Call recordings) and writes a transcript of both; Recents shows it with *Play*. Saying "this call
+  is being recorded" into the call is a setting, off by default.
 - **Calls from Android apps (WhatsApp, Signal, Telegram…) on the call screen**: an app's call rings on
   the shell's call screen like a phone call (the screen wakes; "WhatsApp call" under the caller), and
   Answer / Decline / Hang up reach the app. Calls apps place through Android's Telecom (self-managed)
