@@ -689,6 +689,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Media playback through GStreamer (good + libav plugins).
 
 ## Framework (enzUI / enzim-iced forks)
+- **On current mainline**: the iced, enzUI and WebKit adapter forks and every app's phone branch are
+  rebased onto their mainline, which took over much of the phone's touch work (taps against scrolls,
+  pinch in the image viewer, table touches, long press in web views). New from mainline: text editors
+  scroll by touch and select on a long press, terminals scroll by touch, windowed lists keep their
+  touch scroll, the schedule grid scrolls by touch, file drags wait for a touch hold.
 - enzUI rebased onto main 05e1b1f, its iced onto 72167eb, the WebKit adapter onto e7b7645 and the
   desktop shell onto e43f5fb. A tap on a select-all-on-focus field (the browser's address
   bar) keeps the selection: typing replaces the address instead of appending to it.
