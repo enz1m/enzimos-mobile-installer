@@ -35,6 +35,9 @@ Open problems, roughly by importance.
 - Package name is still `com.example.compositorapp`; the APK is debug-signed.
 
 ## Apps and features
+- **The "System update available" notification can go missing**: the shell's background check finds
+  the updates and posts it (seen in its log), but posted while the phone was asleep it didn't show
+  in the notification center in testing; one posted while awake (a screenshot's) did.
 - Keyboard: suggestions and autocorrect only in apps that report their field's text (text-input
   with surrounding text; Android apps in the frame use Android's own keyboard). The shell's own
   search field (App Library) shows them from the first letter on (no prediction before it).
