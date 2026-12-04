@@ -315,6 +315,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Locked apps** (Settings → Security → Locked apps, with a PIN set): a chosen app opens only after
+  the PIN or fingerprint, on the lock screen's own pad; it stays open until the phone locks again.
 - **Translate**: with AI on, shared text (from any app) can be put into one of the keyboard's
   languages from the share sheet.
 - **Passwords**: an app for logins (site, username, password; a strong one generated on request),

@@ -72,7 +72,7 @@ phone; **P3** later or depends on hardware.
   (Android): the PIN alone can't turn off security in unfamiliar places.
 - **Passwords** (done: the Passwords app and the keyboard's key button; filling a web page's form by itself not yet): iOS Passwords, Google Password Manager, both filling in apps and the browser.
   Ours: apps store their secrets (oo7), but there's no passwords app and no autofill in the browser.
-- **Hidden and locked apps** (P3): iOS 18+, Android's Private Space.
+- **Locked apps** (done); **hidden apps** (P3): iOS 18+, Android's Private Space.
 - **Users and guest** (P3; parental controls not planned): the desktop has accounts and parental controls; Android has
   users and Family Link; iOS has Screen Time for children. Ours: one user.
 - **Lockdown / Advanced Protection** (P3).
