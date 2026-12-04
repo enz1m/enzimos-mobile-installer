@@ -1,0 +1,12 @@
+#!/bin/sh
+# /usr/local/lib/enzui/flatpak-as-apps-user <program>: Flatpak's per-user D-Bus services (its session
+# helper and portal) on the shell's session bus run as the apps' user, enzui, as the Flatpak apps
+# do (enzui-app-launch), not as root, who owns that bus: they make files and sockets for the apps
+# and start sandboxes for them. (/usr/local/share/dbus-1/services, enzui-mobile-flatpak)
+U=enzui
+UID_=$(id -u $U) || exit 1
+R=/run/user/$UID_
+mkdir -p "$R" && chown $U:$U "$R" && chmod 700 "$R"
+exec setpriv --reuid=$U --regid=$U --init-groups --inh-caps=-all \
+  env -i HOME=/home/$U USER=$U LOGNAME=$U XDG_RUNTIME_DIR="$R" PATH=/usr/bin \
+  DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$DBUS_STARTER_ADDRESS}" "$@"

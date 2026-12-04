@@ -1,5 +1,5 @@
 diff --git a/bubblewrap.c b/bubblewrap.c
-index a36adcc..f624aa6 100644
+index a36adcc..2161177 100644
 --- a/bubblewrap.c
 +++ b/bubblewrap.c
 @@ -57,6 +57,36 @@ static gid_t real_gid;
@@ -66,7 +66,49 @@ index a36adcc..f624aa6 100644
      }
    else if (real_uid != 0 && has_caps ())
      {
-@@ -2946,6 +2992,21 @@ main (int    argc,
+@@ -1638,6 +1684,41 @@ close_ops_fd (void)
+     }
+ }
+ 
++/* enzimOS Mobile: bind sources given as a file descriptor's magic link (flatpak passes
++ * the runtime and app this way) resolved to their path while still in the caller's mount
++ * namespace. In the new one the descriptor's mount belongs to another namespace, which
++ * a bind can't take (EINVAL), and in a chroot the link's text is relative to the real
++ * root, not the sandbox's. A source that can't be resolved (a deleted file) stays. */
++static void
++resolve_fd_sources_before_unshare (void)
++{
++  SetupOp *op;
++
++  for (op = ops; op != NULL; op = op->next)
++    {
++      char *path;
++
++      if (op->source == NULL ||
++          strncmp (op->source, "/proc/self/fd/", strlen ("/proc/self/fd/")) != 0)
++        continue;
++      switch (op->type)
++        {
++        case SETUP_RO_BIND_MOUNT:
++        case SETUP_DEV_BIND_MOUNT:
++        case SETUP_BIND_MOUNT:
++        case SETUP_OVERLAY_SRC:
++        case SETUP_OVERLAY_MOUNT:
++          path = realpath (op->source, NULL);
++          if (path != NULL)
++            op->source = path;
++          break;
++
++        default:
++          break;
++        }
++    }
++}
++
+ /* We need to resolve relative symlinks in the sandbox before we
+    chroot so that absolute symlinks are handled correctly. We also
+    need to do this after we've switched to the real uid so that
+@@ -2946,6 +3027,21 @@ main (int    argc,
  
    parse_args (&argc, (const char ***) &argv);
  
@@ -88,7 +130,7 @@ index a36adcc..f624aa6 100644
    /* suck the args into a cleanup_free variable to control their lifecycle */
    args_data = opt_args_data;
    opt_args_data = NULL;
-@@ -3044,6 +3105,20 @@ main (int    argc,
+@@ -3044,6 +3140,20 @@ main (int    argc,
  
    debug ("creating new namespace");
  
@@ -109,7 +151,16 @@ index a36adcc..f624aa6 100644
    if (opt_unshare_pid && !opt_as_pid_1)
      {
        event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
-@@ -3152,6 +3227,7 @@ main (int    argc,
+@@ -3112,6 +3222,8 @@ main (int    argc,
+       create_pid_socketpair (intermediate_pids_sockets);
+     }
+ 
++  resolve_fd_sources_before_unshare ();
++
+   pid = raw_clone (clone_flags, NULL);
+   if (pid == -1)
+     {
+@@ -3152,6 +3264,7 @@ main (int    argc,
          die_with_error ("Setting userns2 failed");
  
        /* We don't need any privileges in the launcher, drop them immediately. */
@@ -117,7 +168,7 @@ index a36adcc..f624aa6 100644
        drop_privs (false);
  
        /* Optionally bind our lifecycle to that of the parent */
-@@ -3244,6 +3320,16 @@ main (int    argc,
+@@ -3244,6 +3357,16 @@ main (int    argc,
     */
    switch_to_user_with_privs ();
  
@@ -134,7 +185,7 @@ index a36adcc..f624aa6 100644
    if (opt_unshare_net)
      loopback_setup (); /* Will exit if unsuccessful */
  
-@@ -3281,7 +3367,9 @@ main (int    argc,
+@@ -3281,7 +3404,9 @@ main (int    argc,
      die_with_mount_error ("Failed to make / slave");
  
    /* Create a tmpfs which we will use as / in the namespace */
@@ -145,7 +196,7 @@ index a36adcc..f624aa6 100644
      die_with_mount_error ("Failed to mount tmpfs");
  
    old_cwd = get_current_dir_name ();
-@@ -3319,8 +3407,20 @@ main (int    argc,
+@@ -3319,8 +3444,20 @@ main (int    argc,
        free (dirname);
      }
  
@@ -167,7 +218,7 @@ index a36adcc..f624aa6 100644
  
    if (chdir ("/") != 0)
      die_with_error ("chdir / (base path)");
-@@ -3363,12 +3463,21 @@ main (int    argc,
+@@ -3363,12 +3500,21 @@ main (int    argc,
       * https://github.com/opencontainers/runc/blob/HEAD/libcontainer/rootfs_linux.go#L671
       * https://github.com/lxc/lxc/blob/HEAD/src/lxc/conf.c#L1121
       */
@@ -195,7 +246,7 @@ index a36adcc..f624aa6 100644
      if (chdir ("/") != 0)
        die_with_error ("chdir /");
    }
-@@ -3425,6 +3534,10 @@ main (int    argc,
+@@ -3425,6 +3571,10 @@ main (int    argc,
          die ("creation of new user namespaces was not disabled as requested");
      }
  

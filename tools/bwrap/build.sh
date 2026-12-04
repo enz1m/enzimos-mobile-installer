@@ -8,7 +8,9 @@
 # namespaces; in a chroot it is entered by chroot instead of pivot_root; installed setuid root, it
 # sets the sandbox up as root while every filesystem operation runs with the caller's identity
 # (setfsuid / setfsgid), and runs the program as the caller, without capabilities and with
-# no_new_privs. Flatpak apps need it (Settings → Store).
+# no_new_privs; bind sources given as /proc/self/fd/N (as flatpak passes the runtime) are resolved
+# before the new mount namespace, where the descriptor's mount couldn't be bound. Flatpak apps
+# need it (Store).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 ROOT=$PWD

@@ -115,7 +115,8 @@ kernels (4.19 here) have no user, PID or IPC namespaces, and the Linux system is
   namespaces when the kernel has none, enters the sandbox by chroot where pivot_root fails, and,
   installed setuid root, sets the sandbox up as root with every filesystem operation as the caller
   (setfsuid / setfsgid: no option reaches what the caller couldn't) and runs the program as the
-  caller with no capabilities and no_new_privs.
+  caller with no capabilities and no_new_privs; sources given as `/proc/self/fd/N` (the runtime,
+  as flatpak passes it) are resolved before the new mount namespace.
 - `tools/flatpak/statx-mntid.c`: Flatpak (libglnx) needs statx's mount ID (Linux 5.8); preloaded
   (`/etc/ld.so.preload`), it fills it in from `/proc/self/fdinfo` (glibc's statx and
   `syscall(__NR_statx)` alike).
@@ -123,6 +124,9 @@ kernels (4.19 here) have no user, PID or IPC namespaces, and the Linux system is
   shell's launcher, the installer: `mount -o rbind` then `remount,bind,suid`); Arch's default
   accounts (root, alarm) are locked first (`enzui-mobile-shell`). Store and `flatpak` run without
   no_new_privs (`enzui-app-launch`); every other app keeps it.
+- Flatpak's per-user D-Bus services (session helper, portal, document portal) run as the apps'
+  user on the shell's (root's) session bus: overrides in `/usr/local/share/dbus-1/services`
+  (`tools/flatpak/as-apps-user`).
 
 1. Build everything from committed sources (as for an install: app, shell, services, apps,
    `build/wpe`, `build/gpu`).

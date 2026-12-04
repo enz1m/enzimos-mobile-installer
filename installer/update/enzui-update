@@ -98,6 +98,8 @@ cmd_run() {
     status_set state=failed "step=" "message=${why:-$1}" "finished=$(date +%s)"
     exit 1
   }
+  # enzimOS Mobile's repository first in pacman.conf: replacements (Arch's bubblewrap) come from it
+  [ -x /usr/local/lib/enzui/repo-first.sh ] && /usr/local/lib/enzui/repo-first.sh /etc/pacman.conf >> "$LOG" 2>&1
   # the signing keys first: a newer key would otherwise fail the packages signed with it
   pac -Sy --needed archlinuxarm-keyring || fail "Couldn't get the package lists"
   status_set "step=Downloading and installing"
@@ -147,7 +149,8 @@ cmd_finish() {
   fi
   status_set state=idle "step=Restarting"
   sync
-  android "svc power reboot enzui-update || reboot"
+  # (init's own restart: `svc` needs an environment Android's tools here don't get)
+  android "setprop sys.powerctl reboot,enzui-update"
 }
 
 case "${1:-}" in
@@ -170,7 +173,13 @@ case "${1:-}" in
     [ -f $STATE/status ] && grep -v '^android=' $STATE/status || echo state=idle
     echo "android=$(android_state)"
     ;;
-  finish) cmd_finish ;;
+  # (in a session of its own: installing the app stops the app and everything it started, Settings
+  # and this with it, before the restart)
+  finish)
+    flock -n "$LOCK" true || { echo "An update is running" >&2; exit 1; }
+    setsid -f "$0" finish-run </dev/null >/dev/null 2>&1
+    ;;
+  finish-run) cmd_finish ;;
   restart-shell) pkill -x phone-shell ;;
   *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

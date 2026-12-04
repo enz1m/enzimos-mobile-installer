@@ -528,6 +528,7 @@ EOF
 # fingerprint pinned above) trusted by pacman, the repository in pacman.conf. Re-runnable.
 add_mobile_repo() {
   [ $DRY = 1 ] && { echo "--- would add the $MOBILE_REPO repository (key $MOBILE_KEY_FPR)"; return 0; }
+  "${ADB[@]}" push "$ROOT/installer/update/repo-first.sh" /data/local/tmp/enzui-repo-first.sh >/dev/null 2>&1
   run_root <<EOF || failed "Adding enzimOS Mobile's package repository failed"
 $CHROOT_PRE
 in_chroot curl -fsSL --retry 3 -o /tmp/enzimos-mobile.asc $MOBILE_KEY_URL || { say "✗ Couldn't download the repository's signing key"; exit 1; }
@@ -539,9 +540,10 @@ fi
 in_chroot pacman-key --add /tmp/enzimos-mobile.asc >/dev/null 2>&1 && in_chroot pacman-key --lsign-key $MOBILE_KEY_FPR >/dev/null 2>&1 \
   || { say "✗ pacman didn't take the repository's key"; exit 1; }
 rm -f \$R/tmp/enzimos-mobile.asc
-if ! grep -q '^\[$MOBILE_REPO\]' \$R/etc/pacman.conf; then
-  printf '\n# enzimOS Mobile: enzUI, its apps and drivers (Settings → System update)\n[$MOBILE_REPO]\nSigLevel = Required DatabaseRequired\nServer = $MOBILE_SERVER\n' >> \$R/etc/pacman.conf
-fi
+# first of the repositories (installer/update/repo-first.sh: pacman takes a replacement only from a
+# repository listed before the replaced package's)
+cp /data/local/tmp/enzui-repo-first.sh \$R/tmp/repo-first.sh && rm -f /data/local/tmp/enzui-repo-first.sh
+in_chroot sh /tmp/repo-first.sh /etc/pacman.conf && rm -f \$R/tmp/repo-first.sh
 in_chroot pacman -Sy --noconfirm --noprogressbar >/dev/null 2>&1 || { say "✗ Couldn't read the repository"; exit 1; }
 say "✓ enzimOS Mobile's package repository (\$(in_chroot pacman -Slq $MOBILE_REPO | wc -l) packages)"
 EOF

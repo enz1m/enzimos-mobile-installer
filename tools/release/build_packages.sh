@@ -158,6 +158,7 @@ install -Dm755 tools/dev/enzui-app-launch.sh "$R/usr/local/bin/enzui-app-launch"
 install -Dm755 tools/dev/enzui-keyring.sh "$R/usr/local/bin/enzui-keyring"
 install -Dm755 installer/update/enzui-update "$R/usr/local/bin/enzui-update"
 install -Dm644 installer/sysusers-fallback.sh "$R/usr/local/lib/enzui/sysusers-fallback.sh"
+install -Dm755 installer/update/repo-first.sh "$R/usr/local/lib/enzui/repo-first.sh"
 cp installer/release/shell.install "$WORK/enzui-mobile-shell/install"
 package enzui-mobile-shell "$(crate_version "$SHELL_DIR/Cargo.toml")" aarch64 "enzUI Mobile: the phone shell" \
   bash util-linux shadow
@@ -226,6 +227,10 @@ S=$SCRATCH; $S/aarch64-cc.sh -shared -fPIC -O2 -o "$WORK/libenzui-statx-mntid.so
 llvm-strip --strip-all "$WORK/libenzui-statx-mntid.so"
 install -Dm644 "$WORK/libenzui-statx-mntid.so" "$R/usr/local/lib/enzui/libenzui-statx-mntid.so"
 install -Dm644 /dev/stdin "$R/etc/ld.so.preload" <<< /usr/local/lib/enzui/libenzui-statx-mntid.so
+# Flatpak's per-user services (session helper, portal, document portal) on the shell's session bus run
+# as the apps' user, not as root who owns that bus (tools/flatpak/as-apps-user)
+install -Dm755 tools/flatpak/as-apps-user "$R/usr/local/lib/enzui/flatpak-as-apps-user"
+for f in tools/flatpak/*.service; do install -Dm644 "$f" "$R/usr/local/share/dbus-1/services/${f##*/}"; done
 printf 'provides = bubblewrap=%s\nconflict = bubblewrap\nreplaces = bubblewrap\n' "$(cat build/bwrap/VERSION)" > "$WORK/enzui-mobile-flatpak/meta"
 package enzui-mobile-flatpak "$(cat build/bwrap/VERSION)" aarch64 "enzimOS Mobile: Flatpak apps on Android kernels (patched bubblewrap, statx mount IDs)" \
   flatpak libcap
