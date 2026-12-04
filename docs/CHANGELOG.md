@@ -624,7 +624,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 
 ## Phone integration
 - **Call screening**: an incoming call shows *Screen*: the phone answers with the microphone off,
-  says who you are not, asks the caller's name and reason, and shows their words as they speak;
+  greets the caller, asks their name and reason, and shows their words as they speak;
   *Pick up* makes it a call, quick answers are spoken for you, *Spam* blocks the number. Callers
   not in Contacts can be screened or silenced by themselves (Settings → SIMs & mobile network →
   Calls). Android's call audio interception (`CALL_AUDIO_INTERCEPTION`, the app is privileged); the
