@@ -315,6 +315,10 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Nearby sharing (LocalSend)**: phones and computers running LocalSend on the network show in the
+  share sheet (*To <device>*); files they offer arrive as a notification with Accept / Decline and
+  are saved in Downloads. Settings → Phone Link → Nearby sharing turns offers off. Part of
+  `enzui-link` (UDP multicast and HTTPS on port 53317, its own self-signed certificate).
 - **Recorder**: voice memos into Documents → Recordings (Opus), each with its transcript (Whisper on
   the phone, the keyboard's language), to play or delete.
 - **Reminders**: things to do, with a time (in an hour, this evening, tomorrow morning) or none; a

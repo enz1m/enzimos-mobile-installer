@@ -85,7 +85,7 @@ phone; **P3** later or depends on hardware.
   (clipboard, files, notifications, media, desktop apps on the phone). An enzimOS phone doesn't
   pair with it natively yet; App Link streams only Android apps. Doing it natively gives Handoff /
   Continue On, iPhone Mirroring's equivalent, texts and calls from the PC, and a home for Find my phone.
-- **Sharing to nearby devices** (P2): AirDrop, Quick Share (needs Play services). Ours: none.
+- **Sharing to nearby devices** (done: LocalSend, and the PC through Phone Link): AirDrop, Quick Share (needs Play services). Ours: none.
   To the user's PC through Phone Link, and to anyone with LocalSend (an open protocol with apps for
   every platform).
 - **Sync** (P2): contacts and calendars (CardDAV, CalDAV), photos to the PC or a server. iCloud and
