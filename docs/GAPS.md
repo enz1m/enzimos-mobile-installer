@@ -92,8 +92,9 @@ phone; **P3** later or depends on hardware.
   implementations (OpenDrop, owly) need Apple's Wi-Fi link (AWDL), which takes a Wi-Fi card in
   monitor mode with frame injection; the phones' Wi-Fi can't. An enzimOS computer with such a card
   could.
-- **Sync** (P2): contacts and calendars (CardDAV, CalDAV), photos to the PC or a server. iCloud and
-  Google do it; ours keeps a local Linux backup only.
+- **Sync** (P2; contacts and calendars done): photos to the PC or a server. Contacts and calendars
+  sync both ways with CalDAV / CardDAV servers (Settings → Contacts & calendars) into Android's
+  stores; the Calendar app doesn't show the synced calendars yet (see KNOWN_ISSUES).
 - **Moving to a new phone** (P2): Quick Start (iOS), Android's transfer. Ours: the backup archive
   restored by hand.
 - **Hotspot** (done: Wi-Fi hotspot card); **VPN, Cast pages of our own** (P2): KNOWN_ISSUES.md; WireGuard on the Linux side.

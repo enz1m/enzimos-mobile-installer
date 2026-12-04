@@ -328,6 +328,15 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - **Notification summary**: with AI on, Control Center offers *Summarize* above three or more
   notifications: what needs attention, in a few lines. The model's Markdown is shown as plain text.
 - **Call forwarding, call waiting and the rest**: a SIM's page opens Android's call settings.
+- **Contacts and calendars sync** (Settings → Contacts & calendars): an account on a CalDAV /
+  CardDAV server (Nextcloud, Fastmail, mailbox.org, Radicale, Baïkal…) found from its address and
+  synced both ways every 15 minutes or on *Sync now*: the server's address books into the phone's
+  contacts (Phone, Messages, the share sheet, Android apps) and its calendars into Android's
+  calendar, with their reminders. Changes on the phone go up first; when both sides changed, the
+  server's copy wins. Fields the phone has no place for (groups, attendees, a full-size photo) are
+  kept as the server had them. Contacts or calendars can be turned off per account; removing an
+  account removes what it synced from the phone. The password stays in the keyring. A separate
+  service, `enzui-dav`.
 - **Quick Share with Android phones**: Android phones on the network (Pixel and others with Quick
   Share) see this phone in their share sheet; a file they send arrives as a notification with its
   PIN and Accept / Decline, and is saved in Downloads. The share sheet sends to the Android phones it

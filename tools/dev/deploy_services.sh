@@ -1,14 +1,16 @@
 #!/bin/bash
 # Install enzim-phoned + its D-Bus activation file into the chroot, enzui-sudo (as `sudo` in
 # /usr/local/bin: the ordinary user's administrator commands, asked on screen; phoned/admin.rs) and
-# enzui-android-open with its desktop entry (links for Android apps), enzui-link (Phone Link) and
-# enzui-quickshare (Quick Share with Android phones): the shell starts both again.
+# enzui-android-open with its desktop entry (links for Android apps), enzui-link (Phone Link),
+# enzui-quickshare (Quick Share with Android phones) and enzui-dav (contacts and calendars sync): the
+# shell starts them again.
 # A running phoned is replaced (it is restarted by D-Bus on the next call).
 . "$(dirname "$0")/env.sh"
 A push "$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzim-phoned" /data/local/tmp/enzim-phoned.new >/dev/null || exit 1
 A push "$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzui-sudo" /data/local/tmp/enzui-sudo.new >/dev/null || exit 1
 A push "$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzui-link" /data/local/tmp/enzui-link.new >/dev/null || exit 1
 A push "$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzui-quickshare" /data/local/tmp/enzui-quickshare.new >/dev/null || exit 1
+A push "$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzui-dav" /data/local/tmp/enzui-dav.new >/dev/null || exit 1
 A push "$SHELL_DIR/services/enzim-phone/dbus/org.enzim.Phone.service" /data/local/tmp/org.enzim.Phone.service >/dev/null || exit 1
 A push "$SHELL_DIR/services/enzim-phone/data/enzui-android-open" /data/local/tmp/enzui-android-open >/dev/null || exit 1
 A push "$SHELL_DIR/services/enzim-phone/data/org.enzim.AndroidApps.desktop" /data/local/tmp/org.enzim.AndroidApps.desktop >/dev/null || exit 1
@@ -23,6 +25,8 @@ A shell '/debug_ramdisk/su -c "
   killall enzui-link 2>/dev/null
   mv -f /data/local/tmp/enzui-quickshare.new \$R/usr/local/bin/enzui-quickshare && chmod 755 \$R/usr/local/bin/enzui-quickshare && chown 0:0 \$R/usr/local/bin/enzui-quickshare
   killall enzui-quickshare 2>/dev/null
+  mv -f /data/local/tmp/enzui-dav.new \$R/usr/local/bin/enzui-dav && chmod 755 \$R/usr/local/bin/enzui-dav && chown 0:0 \$R/usr/local/bin/enzui-dav
+  killall enzui-dav 2>/dev/null
   chroot \$R /usr/bin/update-desktop-database -q /usr/share/applications 2>/dev/null
   killall enzim-phoned 2>/dev/null; true
 "'
