@@ -43,7 +43,7 @@ phone; **P3** later or depends on hardware.
   (or a carrier's): Google Messages as an Android app is the way where it works without Play services.
 - **Smart replies and summaries** (P2): iOS and Android. A small model on the phone is too slow on an
   865 (AI.md); on newer phones, or through the desktop's AI gateway (below).
-- **Scheduled send and reactions** (P3).
+- **Scheduled send** (done); **reactions** (P3).
 
 ## AI (the desktop has, the phone doesn't)
 

@@ -660,6 +660,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- **Send a text later** (Messages: the clock beside Send): in an hour, tonight or tomorrow morning;
+  an exact alarm sends it even with the phone asleep (and after a reboot). Scheduled texts show at
+  the end of the conversation with Cancel.
 - **A contact's own ringtone**: Phone → Contacts → a person → Ringtone; Android's ringer plays it
   when they call.
 - **Call screening**: an incoming call shows *Screen*: the phone answers with the microphone off,
