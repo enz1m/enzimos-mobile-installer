@@ -127,7 +127,7 @@ Android) is in [GAPS.md](GAPS.md).
   dialled in a test. A Medical ID (health details, two
   emergency contacts) can be shown from there. Emergency SOS (the power button five times) is
   Android's own, switched in Settings → Security → Medical ID; not tried, as it calls. Also missing: Users, Passwords & accounts.
-- Sound: no per-contact ringtones. Android apps' own notification sounds (an app's channel with its
+- Sound: Android apps' own notification sounds (an app's channel with its
   own sound) still play as the app chose, as on Android.
 
 ## App Link (Android apps on a PC)

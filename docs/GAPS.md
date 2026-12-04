@@ -33,7 +33,7 @@ phone; **P3** later or depends on hardware.
   languages, translation and speech synthesis on the phone.
 - **Call settings** (done: VoLTE and Wi-Fi calling in enzUI, the rest in Android's screen from a SIM's page): Wi-Fi calling, VoLTE, call forwarding and waiting, RTT; check that
   Android's own screens open from Settings → Mobile and work, then decide which need enzUI pages.
-- **Per-contact ringtones and contact photos on the call screen** (P3).
+- **Per-contact ringtones** (done); **contact photos on the call screen** (P3).
 
 ## Messages
 

@@ -650,6 +650,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- **A contact's own ringtone**: Phone → Contacts → a person → Ringtone; Android's ringer plays it
+  when they call.
 - **Call screening**: an incoming call shows *Screen*: the phone answers with the microphone off,
   greets the caller, asks their name and reason, and shows their words as they speak;
   *Pick up* makes it a call, quick answers are spoken for you, *Spam* blocks the number. Callers
