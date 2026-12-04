@@ -94,9 +94,10 @@ cmd_run() {
   status_set state=running "step=Getting the package lists" message= finished= "started=$(date +%s)"
   # pacman, once more after fetching the lists again (a mirror can lag behind its list); --ask=4:
   # yes to replacing a conflicting package (Arch's bubblewrap by enzui-mobile-flatpak's)
-  # enzUI's own places: a file there no package owns yet (an older install's, a new file a package
-  # now brings) is enzUI's, and the package takes it over instead of stopping the update
-  local own=(--overwrite '/usr/local/bin/enzui-*' --overwrite '/usr/local/lib/enzui/*' --overwrite '/usr/local/share/enzui/*')
+  # /usr/local is enzUI's (the installer adopts it the same way): a file there that no package owns
+  # yet (an older install's, a new file a package now brings) is taken over by the package instead
+  # of stopping the update. (Only paths a package installs: nothing else there is touched.)
+  local own=(--overwrite '/usr/local/*')
   pac() {
     pacman "$@" "${own[@]}" --noconfirm --ask=4 --noprogressbar >> "$LOG" 2>&1 && return 0
     echo "· A download failed: fetching the package lists again and retrying" >> "$LOG"
