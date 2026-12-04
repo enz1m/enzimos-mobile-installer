@@ -3,6 +3,8 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **GTK apps' icons in Flatpak**: the settings portal gives GNOME's interface keys (Adwaita icons
+  and cursor); GTK had asked for a "gnome" icon theme no runtime has and showed placeholders.
 - **Child processes are reaped again on Android kernels with half of pidfd**: kernels that carry
   `pidfd_open` but not `waitid(P_PIDFD)` made GLib lose every child's exit (status -1: Flatpak's
   Spawn portal always failed). The kernel shim (`enzui-mobile-flatpak`) reports `pidfd_open` as
