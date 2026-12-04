@@ -6,7 +6,7 @@ What enzimOS Mobile is missing that the desktop (enzimOS), iOS 27 (September 202
 
 Android apps run beside the Linux apps, so some gaps are covered by an Android app today; where so,
 the entry says which. Phones run LineageOS without Google Play services and are rooted, so anything
-that needs Google's services or Play Integrity (Google Wallet, Quick Share, Find Hub, RCS through
+that needs Google's services or Play Integrity (Google Wallet, Find Hub, RCS through
 Google Messages on some carriers) may not work at all.
 
 Priority: **P1** a daily-use phone needs it, or it sets enzimOS apart; **P2** expected on a modern
@@ -85,9 +85,13 @@ phone; **P3** later or depends on hardware.
   (clipboard, files, notifications, media, desktop apps on the phone). An enzimOS phone doesn't
   pair with it natively yet; App Link streams only Android apps. Doing it natively gives Handoff /
   Continue On, iPhone Mirroring's equivalent, texts and calls from the PC, and a home for Find my phone.
-- **Sharing to nearby devices** (done: LocalSend, and the PC through Phone Link): AirDrop, Quick Share (needs Play services). Ours: none.
-  To the user's PC through Phone Link, and to anyone with LocalSend (an open protocol with apps for
-  every platform).
+- **Sharing to nearby devices** (done: Quick Share, LocalSend, and the PC through Phone Link): AirDrop,
+  Quick Share. To the user's PC through Phone Link, to anyone with LocalSend (an open protocol with
+  apps for every platform), and to Android phones with Quick Share (on the same network; their
+  Quick Share woken over Bluetooth LE). AirDrop is not planned on the phones: the open
+  implementations (OpenDrop, owly) need Apple's Wi-Fi link (AWDL), which takes a Wi-Fi card in
+  monitor mode with frame injection; the phones' Wi-Fi can't. An enzimOS computer with such a card
+  could.
 - **Sync** (P2): contacts and calendars (CardDAV, CalDAV), photos to the PC or a server. iCloud and
   Google do it; ours keeps a local Linux backup only.
 - **Moving to a new phone** (P2): Quick Start (iOS), Android's transfer. Ours: the backup archive

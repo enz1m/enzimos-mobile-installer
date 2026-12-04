@@ -328,6 +328,12 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - **Notification summary**: with AI on, Control Center offers *Summarize* above three or more
   notifications: what needs attention, in a few lines. The model's Markdown is shown as plain text.
 - **Call forwarding, call waiting and the rest**: a SIM's page opens Android's call settings.
+- **Quick Share with Android phones**: Android phones on the network (Pixel and others with Quick
+  Share) see this phone in their share sheet; a file they send arrives as a notification with its
+  PIN and Accept / Decline, and is saved in Downloads. The share sheet sends to the Android phones it
+  sees (*To <phone>*), waking their Quick Share over Bluetooth LE while it is open. Settings → Phone
+  Link → Nearby sharing turns it off (the service then stops: nothing is visible). A separate
+  service, `enzui-quickshare`, built on rquickshare's protocol library (GPL-3.0, like the service).
 - **Nearby sharing (LocalSend)**: phones and computers running LocalSend on the network show in the
   share sheet (*To <device>*); files they offer arrive as a notification with Accept / Decline and
   are saved in Downloads. Settings → Phone Link → Nearby sharing turns offers off. Part of

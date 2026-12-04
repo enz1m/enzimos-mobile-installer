@@ -171,6 +171,9 @@ install -Dm755 "$PHONED" "$R/usr/local/bin/enzim-phoned"
 install -Dm755 "$(dirname "$PHONED")/enzui-sudo" "$R/usr/local/bin/enzui-sudo" && ln -sfn enzui-sudo "$R/usr/local/bin/sudo"
 # Phone Link with enzimOS computers (the shell starts it)
 install -Dm755 "$(dirname "$PHONED")/enzui-link" "$R/usr/local/bin/enzui-link"
+# Quick Share with Android phones (the shell starts it; GPL-3.0, its licence beside it)
+install -Dm755 "$(dirname "$PHONED")/enzui-quickshare" "$R/usr/local/bin/enzui-quickshare"
+install -Dm644 "$SHELL_DIR/services/enzui-quickshare/LICENSE" "$R/usr/share/licenses/enzui-quickshare/LICENSE"
 install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/org.enzim.Phone.service" "$R/usr/share/dbus-1/services/org.enzim.Phone.service"
 install -Dm755 "$SHELL_DIR/services/enzim-phone/data/enzui-android-open" "$R/usr/local/bin/enzui-android-open"
 install -Dm644 "$SHELL_DIR/services/enzim-phone/data/org.enzim.AndroidApps.desktop" "$R/usr/share/applications/org.enzim.AndroidApps.desktop"

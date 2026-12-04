@@ -36,6 +36,11 @@ Android) is in [GAPS.md](GAPS.md).
 - Package name is still `com.example.compositorapp`; the APK is debug-signed.
 
 ## Apps and features
+- **Quick Share works on the same Wi-Fi network only**: Android phones reach this one over the
+  network (mDNS), not over Bluetooth or Wi-Fi Direct. Sending to an Android phone needs its Quick
+  Share set to "Everyone" (this phone has no Google account, so "Contacts" can't match it) and
+  Bluetooth on here, for the signal that wakes it. Tested between two copies of the service; not
+  yet with an Android phone.
 - **The "System update available" notification can go missing**: the shell's background check finds
   the updates and posts it (seen in its log), but posted while the phone was asleep it didn't show
   in the notification center in testing; one posted while awake (a screenshot's) did.
