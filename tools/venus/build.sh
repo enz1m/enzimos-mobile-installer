@@ -46,7 +46,7 @@ install -m755 "$B/vtest/virgl_test_server" "$B/server/virgl_render_server" "$B/s
 install -m755 "$ROOT/installer/gpu/venus-server.sh" "$S/"
 echo "virglrenderer $(git -C "$SRC" rev-parse --short HEAD) (enzim-virglrenderer)" > "$S/VERSION"
 mkdir -p "$ROOT/build/gpu"
-tar -C "$OUT/stage" -I 'zstd -19' -cf "$ROOT/build/gpu/venus-server.tar.zst" opt
+tar --owner=0 --group=0 -C "$OUT/stage" -I 'zstd -19' -cf "$ROOT/build/gpu/venus-server.tar.zst" opt
 echo "built build/gpu/venus-server.tar.zst ($(du -h "$ROOT/build/gpu/venus-server.tar.zst" | cut -f1); $(cat "$S/VERSION"))"
 
 # the client: the Mesa release the patches are made against

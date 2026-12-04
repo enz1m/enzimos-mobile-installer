@@ -28,13 +28,17 @@ drivers, Android apps); enzUI becomes the home screen, dialer, SMS app and syste
 > Trying it without touching your main system: LineageOS's **DSU** (Dynamic System Updates) can boot a
 > second, temporary system image. That's how the dev phone runs it.
 
-## 2. Install (the preview bundle)
+## 2. Install
 
 ```bash
-tar -xf enzui-<version>.tar
-cd enzui-<version>
+git clone https://github.com/enz1m/enzimos-mobile-installer
+cd enzimos-mobile-installer
 ./installer/install.sh all
 ```
+
+enzUI itself comes from **enzimOS Mobile's package repository** (`enzimos-mobile`, alpha channel,
+aarch64, signed): the phone downloads it like its Linux packages. The installer checks the
+repository's signing key against the fingerprint it carries (`E3F3 0813 AD75 A570 5602 23CF D704 3C9C AA48 2C68`).
 
 `all` goes through every step and can be run again: it continues where it stopped. It takes about
 30 minutes, most of it the Linux packages. The screen shows one line per action; everything in detail
@@ -58,16 +62,26 @@ the phone and stops, with what to fix, before changing anything if something is 
    drivers first (`installer/gpu/prefer.tsv`). The install ends with a warning when only software
    rendering, or nothing, worked; what each driver said is in `/opt/enzui/gpu-probe.log`.
 6. **enzUI app** and 7. **enzUI shell and apps**: the Android app, its Magisk module, the shell, the
-   phone service and the apps. A new install starts with the reference look (`installer/defaults`).
+   phone service, the GPU drivers and the apps, as packages from the repository (`enzui-mobile` and
+   what it depends on). A new install starts with the reference look (`installer/defaults`).
 8. A **restart**, then 9. a **final check**. When everything checks out, adb's root is taken back
    (Magisk's grant for "Shell" removed, adb no longer running as root): left in place, any computer
    allowed to debug the phone would have root on it without a prompt. Running the installer again
    asks for it again. Turn off Developer options → *Rooted debugging* and *USB debugging* when you
    don't need them.
 
-Single steps: `./installer/install.sh check` (changes nothing), `root`, `rootfs`, `packages`, `gpu`,
-`module`, `enzui`, `verify`; options `-s SERIAL`, `--with-optional` (Firefox, Chromium, GNOME / KDE
-apps, debug tools), `--dry-run`, `--yes`, `--keep-adb-root` (development phones: adb keeps root). Updating to a newer bundle: run `enzui` (and `module`) from it.
+Single steps: `./installer/install.sh check` (changes nothing), `root`, `rootfs`, `packages`, `repo`
+(only the package repository), `gpu`, `module`, `enzui`, `verify`; options `-s SERIAL`,
+`--with-optional` (Firefox, Chromium, GNOME / KDE apps, debug tools), `--local` (this computer's
+builds instead of the repository: development), `--dry-run`, `--yes`, `--keep-adb-root` (development
+phones: adb keeps root).
+
+**Updates** come over the air: Settings → System update checks enzUI's packages and the Linux system's
+together, and **Update now** installs them all (`pacman -Syu` underneath, in the background). When the
+shell changed it offers *Restart enzUI*; when the Android app or its Magisk module changed, *Restart to
+finish* installs them on Android's side and restarts the phone. From a terminal: `sudo enzui-update
+check`, `start`, `status`, `finish`. A phone set up from a computer's builds moves to the repository
+with `./installer/install.sh repo` and then `enzui`, `module` and `gpu`.
 
 If your LineageOS has no *Rooted debugging*: root it with the Magisk app (patch the boot image there and
 flash it as Magisk's guide says), allow root for "Shell", then run `all`: the root step is skipped.
@@ -104,9 +118,10 @@ tools/venus/build.sh   # the Venus server and client: the phone's own GPU driver
 tools/dev/install_wpe.sh build/wpe/wpe-aarch64.tar.zst   # the browser's engine (see below)
 for a in $(awk -F'\t' '!/^#/ && NF {print $1}' installer/apps.tsv); do tools/dev/build_enzui_app.sh $a; done
 
-# 5. a bundle, then install from it (finished steps are skipped)
-tools/release/make_bundle.sh
-tar -C build/release -xf build/release/enzui-*.tar && build/release/enzui-*/installer/install.sh all
+# 5. install what you built (finished steps are skipped), or package it for the repository
+installer/install.sh --local all
+tools/release/build_packages.sh      # → build/packages (the release operator signs and publishes them:
+                                     #   tools/release/publish_packages.sh, docs/DEVELOPMENT.md)
 ```
 
 On an Adreno 6xx phone Arch's own Turnip fails its test, so the GPU drivers of step 4 matter: the `gpu`
@@ -115,7 +130,7 @@ software rendering last. Run `install.sh gpu` again after adding drivers.
 `installer/install.sh all` from the checkout also works (it installs this computer's builds).
 The browser needs its WPE WebKit engine, cross-built from the enzim-webkit fork (`tools/wpe-cross/`,
 hours) into `build/wpe/`, installed into the chroot and the sysroot before the browser builds; without
-it, leave the browser out (the bundle skips it). `tools/turnip/build.sh` builds the Turnip drivers inside
+it, leave the browser out. `tools/turnip/build.sh` builds the Turnip drivers inside
 an Arch Linux ARM system instead; `fetch-banners.sh` fetches the experimental glibc builds from
 Banners-Turnip (GPL-3.0). Development builds and deploys:
 `docs/DEVELOPMENT.md`.

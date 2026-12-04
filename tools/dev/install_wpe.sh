@@ -25,7 +25,7 @@ A shell "/debug_ramdisk/su -c '
   C=/data/local/tmp/chrootarch
   pkill -x enzim-browser; pkill -x WPEWebProcess; pkill -x WPENetworkProcess; pkill -x WPEGPUProcess; sleep 1
   mkdir -p \$C/root/.cache && mv -f /data/local/tmp/wpe-rt.tar \$C/root/.cache/wpe-rt.tar
-  chroot \$C /usr/bin/tar -xf /root/.cache/wpe-rt.tar -C / && rm \$C/root/.cache/wpe-rt.tar
+  chroot \$C /usr/bin/tar --no-same-owner -xf /root/.cache/wpe-rt.tar -C / && rm \$C/root/.cache/wpe-rt.tar
   [ -f \$C/etc/ld.so.conf.d/usr-local.conf ] || echo /usr/local/lib > \$C/etc/ld.so.conf.d/usr-local.conf
   chroot \$C /usr/bin/ldconfig
   chroot \$C /usr/bin/ldd /usr/local/lib/libWPEWebKit-2.0.so.1 | grep \"not found\" || echo phone: engine libraries resolve'"

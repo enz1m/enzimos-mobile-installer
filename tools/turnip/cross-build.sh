@@ -149,5 +149,5 @@ sed -i "s#\"library_path\": \"[^\"]*\"#\"library_path\": \"$PREFIX/usr/lib/libvu
     "$J/${DRIVER}_icd.aarch64.json"
 echo "$DESC" > "$OUT$PREFIX/VERSION"
 mkdir -p "$ROOT/build/gpu"
-tar -C "$OUT" -I 'zstd -19' -cf "$ROOT/build/gpu/$NAME-aarch64.tar.zst" "${PREFIX#/}"
+tar --owner=0 --group=0 -C "$OUT" -I 'zstd -19' -cf "$ROOT/build/gpu/$NAME-aarch64.tar.zst" "${PREFIX#/}"
 echo "built $NAME (Mesa $DESC) → build/gpu/$NAME-aarch64.tar.zst ($(du -h "$ROOT/build/gpu/$NAME-aarch64.tar.zst" | cut -f1))"

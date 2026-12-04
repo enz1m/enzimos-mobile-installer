@@ -102,6 +102,33 @@ relink once with `cargo rustc --release --target aarch64-unknown-linux-gnu --bin
 Flight tiles (ADB runs over Wi-Fi); gesture tests in Files / Photos / Mail only in scratch folders (the
 home folders are the phone's real files); never print message, contact or location contents.
 
+## Releases (the enzimos-mobile package repository)
+
+Phones install and update enzUI from enzimOS Mobile's pacman repository (`enzimos-mobile`, aarch64,
+`https://mobile-packages.enzim.dev/enzimos-mobile/aarch64/`; release repo
+`enz1m/enzimos-mobile-arch-release`). Its Flatpak channel stays empty: Flatpak apps can't run on
+these phones (bubblewrap needs user namespaces, which Android kernels don't have).
+
+1. Build everything from committed sources (as for an install: app, shell, services, apps,
+   `build/wpe`, `build/gpu`).
+2. `tools/release/build_packages.sh` → `build/packages`: one package per part
+   (`enzui-mobile-shell`, `enzim-phone`, `enzui-mobile-android`, `enzui-mobile-gpu`,
+   `enzui-mobile-media`, `enzim-wpewebkit`, `enzim-<app>`) and `enzui-mobile`, which depends on them
+   all and on `installer/packages.txt`. A package whose files are unchanged since the last release
+   (`release/mobile-packages.tsv`) keeps its version and published file; others get
+   `<upstream version>.<UTC yyyymmddHHMM>`. Packed here, not by makepkg: no build-machine details in
+   them, and the same files make the same package.
+3. `ENZ_MOBILE_PACMAN_KEY=<key dir> tools/release/publish_packages.sh` (the release operator's key:
+   `gnupg/`, `passphrase`, `fingerprint`, never in a repository): signs the packages and databases,
+   bundles a snapshot against the receiver's current release (unchanged packages aren't sent again),
+   publishes it as a GitHub Release (the repo's workflow delivers it) and waits until the live
+   database lists it. Commit the updated `release/mobile-packages.tsv`.
+
+On the phone: Settings → System update, or `enzui-update check | start | status | finish` as root
+(`installer/update/enzui-update`, in `enzui-mobile-shell`). The Android app and Magisk module
+(`enzui-mobile-android`, in `/opt/enzui/android`) are installed by `finish` through Android's own
+`pm` and `magisk` (out of the chroot through `/proc/1/root`), then the phone restarts.
+
 ## Logs
 
 - phone-shell: `/data/local/tmp/phone-shell.log` (`.prev.log` = the previous compositor session)

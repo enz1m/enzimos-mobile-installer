@@ -1,0 +1,155 @@
+#!/bin/bash
+# enzui-update: the phone's system update (Settings → System update), in the Linux chroot as root.
+# One update for everything: Arch Linux ARM's packages and enzimOS Mobile's (the `enzimos-mobile`
+# repository: the shell, the apps, the drivers and the Android app with its Magisk module).
+#
+#   enzui-update check          pending updates, one per line: <enzui|linux>\t<name>\t<installed>\t<new>
+#   enzui-update start          the upgrade, in the background (survives Settings closing); see status
+#   enzui-update status         key=value lines: state (idle|running|done|failed), step, message,
+#                               android (pending|current), shell (restart|current), finished
+#   enzui-update finish         installs the Android app and Magisk module if they changed, then
+#                               restarts the phone
+#   enzui-update restart-shell  restarts phone-shell (its supervisor starts it again)
+#
+# The log of the last upgrade: /var/log/enzui-update.log
+set -u
+STATE=/var/lib/enzui-update
+LOG=/var/log/enzui-update.log
+LOCK=$STATE/lock
+REPO=enzimos-mobile
+ROOTFS=/data/local/tmp/chrootarch       # the chroot, as Android sees it
+ANDROID=/opt/enzui/android
+mkdir -p "$STATE"
+
+status_set() {  # key=value pairs: merged into the status file, written atomically
+  local f=$STATE/status tmp
+  tmp=$(mktemp "$STATE/.status.XXXXXX")
+  { [ -f "$f" ] && cat "$f"; printf '%s\n' "$@"; } | awk -F= '{v[$1]=$0; if (!($1 in o)) {o[$1]=n++; k[n-1]=$1}} END {for (i=0;i<n;i++) print v[k[i]]}' > "$tmp"
+  chmod 644 "$tmp" && mv -f "$tmp" "$f"
+}
+android_state() {
+  [ -f $ANDROID/VERSION ] || { echo current; return; }
+  [ "$(cat $STATE/android-applied 2>/dev/null)" = "$(cat $ANDROID/VERSION)" ] && echo current || echo pending
+}
+# a command on Android's side, as root (out of the chroot through init's root)
+android() {
+  chroot /proc/1/root /system/bin/env -i ANDROID_DATA=/data ANDROID_ROOT=/system \
+    PATH=/product/bin:/apex/com.android.runtime/bin:/apex/com.android.art/bin:/system_ext/bin:/system/bin:/system/xbin:/odm/bin:/vendor/bin:/vendor/xbin:/debug_ramdisk \
+    /system/bin/sh -c "$1"
+}
+
+cmd_check() {
+  # (checkupdates' way: a private copy of the package lists, the installed set linked in)
+  local db
+  db=$(mktemp -d /tmp/enzui-update-check.XXXXXX) || exit 1
+  trap 'rm -rf "$db"' EXIT
+  ln -s /var/lib/pacman/local "$db/local"
+  if ! pacman -Sy --dbpath "$db" --logfile /dev/null >/dev/null 2>"$db/err"; then
+    echo "Couldn't reach the package servers" >&2
+    sed -n 's/^error: //p' "$db/err" | head -2 >&2
+    exit 2
+  fi
+  local ours
+  ours=$(pacman -Slq --dbpath "$db" $REPO 2>/dev/null | sort -u)
+  pacman -Qu --dbpath "$db" 2>/dev/null | while read -r name old _ new rest; do
+    case "$rest" in *ignored*) continue;; esac
+    if printf '%s\n' "$ours" | grep -qx "$name"; then kind=enzui; else kind=linux; fi
+    printf '%s\t%s\t%s\t%s\n' "$kind" "$name" "$old" "$new"
+  done
+  # packages of ours not installed yet (a new app, a new part): the update installs them through
+  # enzui-mobile's dependencies; listed so the update is offered
+  if pacman -Q enzui-mobile >/dev/null 2>&1; then
+    for name in $(pacman -Si --dbpath "$db" enzui-mobile 2>/dev/null | sed -n 's/^Depends On *: //p'); do
+      name=${name%%[<>=]*}
+      printf '%s\n' "$ours" | grep -qx "$name" || continue
+      pacman -Q "$name" >/dev/null 2>&1 || printf 'enzui\t%s\t-\t%s\n' "$name" "$(pacman -Si --dbpath "$db" "$name" | sed -n 's/^Version *: //p')"
+    done
+  fi
+}
+
+cmd_run() {
+  exec 9>"$LOCK"
+  flock -n 9 || { echo "An update is already running" >&2; exit 1; }
+  : > "$LOG"
+  local shell_before
+  shell_before=$(sha256sum /usr/local/bin/phone-shell 2>/dev/null | cut -c1-64)
+  status_set state=running "step=Getting the package lists" message= finished= "started=$(date +%s)"
+  pac() {  # pacman, once more after fetching the lists again (a mirror can lag behind its list)
+    pacman "$@" --noconfirm --noprogressbar >> "$LOG" 2>&1 && return 0
+    echo "· A download failed: fetching the package lists again and retrying" >> "$LOG"
+    sleep 15
+    pacman -Syy --noconfirm --noprogressbar >> "$LOG" 2>&1 && pacman "$@" --noconfirm --noprogressbar >> "$LOG" 2>&1
+  }
+  fail() {
+    local why
+    why=$(grep -E '^error:' "$LOG" | tail -1 | sed 's/^error: //')
+    status_set state=failed "step=" "message=${why:-$1}" "finished=$(date +%s)"
+    exit 1
+  }
+  # the signing keys first: a newer key would otherwise fail the packages signed with it
+  pac -Sy --needed archlinuxarm-keyring || fail "Couldn't get the package lists"
+  status_set "step=Downloading and installing"
+  # (progress for Settings: pacman's "(n/m) upgrading <name>" lines)
+  ( while sleep 1; do
+      l=$(grep -E '^\(( *[0-9]+)/[0-9]+\) (upgrading|installing|reinstalling|downgrading)' "$LOG" 2>/dev/null | tail -1)
+      [ -n "$l" ] && status_set "step=${l}"
+    done ) &
+  local watcher=$!
+  pac -Su
+  local ok=$?
+  kill $watcher 2>/dev/null; wait $watcher 2>/dev/null
+  [ $ok = 0 ] || fail "The update failed"
+  # enzUI's new parts (a new app): installed when enzui-mobile asks for them
+  if pacman -Q enzui-mobile >/dev/null 2>&1; then
+    pac -S --needed enzui-mobile || fail "Installing enzUI's new parts failed"
+  fi
+  # the downloaded packages: /data is small on phones
+  rm -f /var/cache/pacman/pkg/*
+  local shell=current
+  [ "$(sha256sum /usr/local/bin/phone-shell 2>/dev/null | cut -c1-64)" = "$shell_before" ] || shell=restart
+  status_set state=done step= "message=" "android=$(android_state)" "shell=$shell" "finished=$(date +%s)"
+}
+
+cmd_finish() {
+  exec 9>"$LOCK"
+  flock -n 9 || { echo "An update is running" >&2; exit 1; }
+  if [ "$(android_state)" = pending ]; then
+    status_set state=running "step=Installing the Android app"
+    local apk=$ROOTFS$ANDROID/CompositorApp.apk zip=$ROOTFS$ANDROID/enzui-mobile-os.zip
+    # (copies outside the chroot: Android's installer reads them from its own temp folder)
+    android "cp -f $apk /data/local/tmp/enzui-update.apk && cp -f $zip /data/local/tmp/enzui-update.zip && chmod 644 /data/local/tmp/enzui-update.*" >> "$LOG" 2>&1 \
+      || { status_set state=failed step= "message=Couldn't reach Android's side"; exit 1; }
+    android "magisk --install-module /data/local/tmp/enzui-update.zip" >> "$LOG" 2>&1 \
+      || { status_set state=failed step= "message=Installing the Magisk module failed"; exit 1; }
+    # (the app's update stops the running app, the display with it: the restart follows at once)
+    android "pm install -r /data/local/tmp/enzui-update.apk" >> "$LOG" 2>&1 \
+      || { status_set state=failed step= "message=Installing the Android app failed"; android "rm -f /data/local/tmp/enzui-update.*"; exit 1; }
+    android "rm -f /data/local/tmp/enzui-update.*"
+    cp $ANDROID/VERSION $STATE/android-applied
+    status_set android=current
+  fi
+  status_set state=idle "step=Restarting"
+  sync
+  android "svc power reboot enzui-update || reboot"
+}
+
+case "${1:-}" in
+  check) cmd_check ;;
+  run) cmd_run ;;
+  start)
+    [ "$(id -u)" = 0 ] || { echo "enzui-update must run as root" >&2; exit 1; }
+    # (a session of its own: Settings may close while it runs)
+    setsid -f "$0" run </dev/null >/dev/null 2>&1
+    ;;
+  status)
+    # (a "running" nobody holds the lock for: the update was stopped, e.g. by a restart)
+    if grep -qx state=running $STATE/status 2>/dev/null && flock -n "$LOCK" true; then
+      status_set state=failed step= "message=The update was interrupted: try again" "finished=$(date +%s)"
+    fi
+    [ -f $STATE/status ] && grep -v '^android=' $STATE/status || echo state=idle
+    echo "android=$(android_state)"
+    ;;
+  finish) cmd_finish ;;
+  restart-shell) pkill -x phone-shell ;;
+  *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

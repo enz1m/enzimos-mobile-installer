@@ -1,0 +1,17 @@
+# enzui-mobile-shell: the ordinary user the enzim apps run as (enzui-app-launch; docs/SECURITY.md):
+# uid 5900 (below Android's app range, so netd lets it use the network), in Android's readproc
+# (all of /proc), inet and media_rw (the folder behind shared storage) groups. Its shared folders are
+# linked at boot (the Magisk module's link-storage.sh)
+_enzui_user() {
+  for g in readproc:3009 inet:3003 media_rw:1023; do
+    getent group "${g#*:}" >/dev/null || groupadd -g "${g#*:}" "${g%:*}"
+  done
+  getent passwd enzui >/dev/null || useradd -u 5900 -U -m -s /usr/bin/bash -G readproc,inet,media_rw enzui
+}
+# System folders root's again: archives unpacked as root before enzUI came as packages (the GPU
+# drivers, the browser's engine) kept their builder's uid, which is the chroot's first user (alarm)
+_root_owned() {
+  find /usr /opt -xdev -uid 1000 -exec chown -h 0:0 {} + 2>/dev/null || true
+}
+post_install() { _enzui_user; _root_owned; }
+post_upgrade() { _enzui_user; _root_owned; }

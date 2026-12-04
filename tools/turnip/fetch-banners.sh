@@ -40,6 +40,6 @@ EOF
   cp "$TMP/z/x/meta.json" "$P/../meta.json"
   echo "Banners-Turnip $tag ($name)" > "$P/../VERSION"
   printf 'Built by Banners-Turnip (https://github.com/%s, GPL-3.0) from Mesa (MIT) and its\npatches: https://github.com/%s/releases/tag/%s\n' "$REPO" "$REPO" "$tag" > "$P/../SOURCE"
-  tar -C "$TMP/stage" -I 'zstd -19' -cf "$OUT/turnip-b-$v-aarch64.tar.zst" "opt/turnip-b-$v"
+  tar --owner=0 --group=0 -C "$TMP/stage" -I 'zstd -19' -cf "$OUT/turnip-b-$v-aarch64.tar.zst" "opt/turnip-b-$v"
   echo "  turnip-b-$v: $tag → build/gpu/turnip-b-$v-aarch64.tar.zst ($(du -h "$OUT/turnip-b-$v-aarch64.tar.zst" | cut -f1))"
 done

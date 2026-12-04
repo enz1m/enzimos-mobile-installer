@@ -1,0 +1,9 @@
+# enzim-browser: WebKit runs unsandboxed here (Android kernels have no user / PID namespaces); the
+# container marker says so, and the engine runs as the unprivileged user enzweb (uid 5901, outside
+# Android's ranges; enzim-browser-launch)
+_enzweb() {
+  [ -f /run/.containerenv ] || { mkdir -p /run; echo 'engine="enzui-phone-chroot"' > /run/.containerenv; chmod 644 /run/.containerenv; }
+  getent passwd enzweb >/dev/null || useradd -u 5901 -U -m -s /usr/bin/nologin enzweb
+}
+post_install() { _enzweb; }
+post_upgrade() { _enzweb; }

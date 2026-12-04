@@ -39,5 +39,5 @@ rm -rf "$WORK/out" && DESTDIR="$WORK/out" ninja -C build install
 sed -i "s#\"library_path\": \"[^\"]*\"#\"library_path\": \"$PREFIX/usr/lib/libvulkan_freedreno.so\"#" \
     "$WORK/out$PREFIX/usr/share/vulkan/icd.d/"freedreno_icd.*.json
 echo "$DESC" > "$WORK/out$PREFIX/VERSION"
-tar -C "$WORK/out" -I 'zstd -19' -cf "$WORK/turnip-git-aarch64.tar.zst" "${PREFIX#/}"
+tar --owner=0 --group=0 -C "$WORK/out" -I 'zstd -19' -cf "$WORK/turnip-git-aarch64.tar.zst" "${PREFIX#/}"
 echo "built Turnip $DESC → $WORK/turnip-git-aarch64.tar.zst"

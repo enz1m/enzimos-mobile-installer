@@ -3,6 +3,12 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **Updates over the air**: enzUI, its apps, drivers and Android app are packages in enzimOS
+  Mobile's signed repository (`enzimos-mobile`, alpha). The installer installs them from there, and
+  Settings → System update updates enzUI and the Linux system together (*Update now*, in the
+  background), then offers *Restart enzUI* or, when the Android app changed, *Restart to finish*
+  (installs it on Android's side and restarts the phone). Folders the installer had unpacked with
+  its builder's uid (owned by the chroot's `alarm` user) are root's again.
 - **Faster Venus** (the phone's own GPU driver, the fallback where Turnip doesn't work): GPU results
   the CPU reads back (every frame of every app) now come from cached memory instead of uncached, through
   our build of Mesa's Venus client (two small patches, `tools/venus/mesa-patches`) and the Venus server;
