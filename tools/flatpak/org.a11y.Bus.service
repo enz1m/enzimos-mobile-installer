@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.a11y.Bus
+Exec=/usr/local/lib/enzui/flatpak-as-apps-user /usr/lib/at-spi-bus-launcher

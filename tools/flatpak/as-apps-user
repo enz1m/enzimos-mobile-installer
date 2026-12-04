@@ -2,7 +2,9 @@
 # /usr/local/lib/enzui/flatpak-as-apps-user <program>: Flatpak's per-user D-Bus services (its session
 # helper and portal) on the shell's session bus run as the apps' user, enzui, as the Flatpak apps
 # do (enzui-app-launch), not as root, who owns that bus: they make files and sockets for the apps
-# and start sandboxes for them. (/usr/local/share/dbus-1/services, enzui-mobile-flatpak)
+# and start sandboxes for them. The accessibility bus too (org.a11y.Bus): its configuration lets
+# only its owner and root in, so as root the apps (and Flatpak's proxy for them) were turned away.
+# (/usr/local/share/dbus-1/services, enzui-mobile-flatpak)
 U=enzui
 UID_=$(id -u $U) || exit 1
 R=/run/user/$UID_

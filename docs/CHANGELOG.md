@@ -3,6 +3,8 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **The accessibility bus admits the apps**: it runs as the apps' user (its configuration lets only
+  its owner and root in), so the apps and Flatpak's sandboxes reach it, and the shell still does.
 - **GTK apps' icons in Flatpak**: the settings portal gives GNOME's interface keys (Adwaita icons
   and cursor); GTK had asked for a "gnome" icon theme no runtime has and showed placeholders.
 - **Child processes are reaped again on Android kernels with half of pidfd**: kernels that carry
