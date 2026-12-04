@@ -168,6 +168,8 @@ package enzui-mobile-shell "$(crate_version "$SHELL_DIR/Cargo.toml")" aarch64 "e
 R=$(stage enzim-phone)
 install -Dm755 "$PHONED" "$R/usr/local/bin/enzim-phoned"
 install -Dm755 "$(dirname "$PHONED")/enzui-sudo" "$R/usr/local/bin/enzui-sudo" && ln -sfn enzui-sudo "$R/usr/local/bin/sudo"
+# Phone Link with enzimOS computers (the shell starts it)
+install -Dm755 "$(dirname "$PHONED")/enzui-link" "$R/usr/local/bin/enzui-link"
 install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/org.enzim.Phone.service" "$R/usr/share/dbus-1/services/org.enzim.Phone.service"
 install -Dm755 "$SHELL_DIR/services/enzim-phone/data/enzui-android-open" "$R/usr/local/bin/enzui-android-open"
 install -Dm644 "$SHELL_DIR/services/enzim-phone/data/org.enzim.AndroidApps.desktop" "$R/usr/share/applications/org.enzim.AndroidApps.desktop"

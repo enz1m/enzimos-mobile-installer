@@ -63,7 +63,7 @@ phone; **P3** later or depends on hardware.
 
 ## Safety and security
 
-- **Find my phone** (P1): iOS Find My, Android's Find Hub (both work offline through other phones).
+- **Find my phone** (not planned for now): iOS Find My, Android's Find Hub (both work offline through other phones).
   Ours: none, and Find Hub needs Play services. Minimum: ring, locate and lock from the user's
   enzimOS PC (Phone Link) or a web page, then a lost-mode lock screen with a message.
 - **Emergency alerts** (P1, check): Android's cell broadcast receiver is stock; check that a test
@@ -73,7 +73,7 @@ phone; **P3** later or depends on hardware.
 - **Passwords** (P2): iOS Passwords, Google Password Manager, both filling in apps and the browser.
   Ours: apps store their secrets (oo7), but there's no passwords app and no autofill in the browser.
 - **Hidden and locked apps** (P3): iOS 18+, Android's Private Space.
-- **Users, guest, parental controls** (P3): the desktop has accounts and parental controls; Android has
+- **Users and guest** (P3; parental controls not planned): the desktop has accounts and parental controls; Android has
   users and Family Link; iOS has Screen Time for children. Ours: one user.
 - **Lockdown / Advanced Protection** (P3).
 - **Crash detection, satellite SOS, Check In / Safety Check** (P3): hardware and service dependent.
@@ -101,10 +101,10 @@ phone; **P3** later or depends on hardware.
 
 ## System and interface
 
-- **Accessibility** (P1 before a public release): screen reader, magnification, bold text, voice
+- **Accessibility** (not planned for now): screen reader, magnification, bold text, voice
   control, captions. The desktop works toward it (enzim-accesskit); Live Captions can reuse the
   streaming recogniser. Ours: KNOWN_ISSUES.md (Settings gaps).
-- **Languages** (P1 before a public release): the shell is English only; the desktop has Spanish
+- **Languages** (not planned for now): the shell is English only; the desktop has Spanish
   catalogs and its localization tools.
 - **Progress from apps** (P2): Live Activities (iOS), Live Updates (Android 16/17), the desktop's
   activity service. Ours: the call and recording pills only; apps can't publish progress.
