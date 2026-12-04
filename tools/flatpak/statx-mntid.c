@@ -6,6 +6,13 @@
  * and the kernel didn't give it, it's filled in from there. Nothing else changes.
  * Both ways in are covered: glibc's statx(), and syscall(__NR_statx, …), which libglnx
  * uses (every other syscall() goes straight through, with all six arguments).
+ *
+ * And pidfds where the kernel has only half of them: Android kernels before 5.4 may carry
+ * pidfd_open (5.3) but not waitid(P_PIDFD) (5.4). GLib then watches a child with a pidfd
+ * it can't wait on, and every child's exit is lost (GLib reports status -1: Flatpak's
+ * Spawn portal, and with it glycin's image loaders, fail). Where waitid can't take a pidfd,
+ * pidfd_open() says ENOSYS, as on any kernel before 5.3, and programs reap children the
+ * classic way.
  * Preloaded in the phone's Linux system (/etc/ld.so.preload, enzui-mobile-flatpak). */
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -18,6 +25,49 @@
 #include <stdarg.h>
 #include <sys/syscall.h>
 #include <unistd.h>
+#include <sys/wait.h>
+
+#ifndef SYS_pidfd_open
+#define SYS_pidfd_open 434
+#endif
+#define P_PIDFD_ 3
+
+/* 1: waitid takes pidfds (or nothing can be said: leave them be), 0: it doesn't */
+static int
+pidfd_wait_works (void)
+{
+  static int known = -1;
+  if (known < 0)
+    {
+      int saved = errno;
+      siginfo_t info;
+      /* (a bad pidfd: EBADF where P_PIDFD exists, EINVAL where it doesn't) */
+      long r = syscall (SYS_waitid, P_PIDFD_, -1, &info, WEXITED | WNOHANG, NULL);
+      known = !(r < 0 && errno == EINVAL);
+      errno = saved;
+    }
+  return known;
+}
+
+int
+pidfd_open (pid_t pid, unsigned int flags)
+{
+  typedef int (*fn) (pid_t, unsigned int);
+  static fn real;
+  if (!pidfd_wait_works ())
+    {
+      errno = ENOSYS;
+      return -1;
+    }
+  if (!real)
+    real = (fn) dlsym (RTLD_NEXT, "pidfd_open");
+  if (!real)
+    {
+      errno = ENOSYS;
+      return -1;
+    }
+  return real (pid, flags);
+}
 
 #ifndef STATX_MNT_ID
 #define STATX_MNT_ID 0x00001000U
@@ -116,6 +166,11 @@ syscall (long number, ...)
   if (!real)
     real = (syscall_fn) dlsym (RTLD_NEXT, "syscall");
   if (!real)
+    {
+      errno = ENOSYS;
+      return -1;
+    }
+  if (number == SYS_pidfd_open && !pidfd_wait_works ())
     {
       errno = ENOSYS;
       return -1;

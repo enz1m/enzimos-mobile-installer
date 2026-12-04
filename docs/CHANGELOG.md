@@ -3,6 +3,10 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **Child processes are reaped again on Android kernels with half of pidfd**: kernels that carry
+  `pidfd_open` but not `waitid(P_PIDFD)` made GLib lose every child's exit (status -1: Flatpak's
+  Spawn portal always failed). The kernel shim (`enzui-mobile-flatpak`) reports `pidfd_open` as
+  missing there, as on kernels before 5.3; newer kernels are left alone.
 - **Flatpak apps on the GPU, with the desktop's portals**: on Adreno phones Store's apps draw with
   Turnip through `org.freedesktop.Platform.GL.enzui-turnip`, a GL extension from enzimOS Mobile's
   Flatpak channel that the launcher installs for every runtime branch in use (Flathub's Mesa can't

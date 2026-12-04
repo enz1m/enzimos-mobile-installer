@@ -36,8 +36,9 @@ Open problems, roughly by importance.
 
 ## Apps and features
 - **Flatpak apps: some symbolic icons are missing** (GNOME Calculator's undo / redo show a
-  placeholder). Likely the sandboxed image loaders (glycin's nested sandbox, which needs user
-  namespaces or the Flatpak portal's sub-sandbox): not looked into yet.
+  placeholder). Not the theme (Adwaita is there, with them) and not the Flatpak portal's
+  sub-sandboxes (they work since the pidfd fix in the kernel shim); GTK logs nothing. Next: glycin's
+  own loader sandbox.
 - **Flatpak apps: no accessibility bus** in the sandbox (the AT-SPI bus is root's and refuses the
   apps' user): GTK warns, screen readers can't follow Flatpak apps.
 - Keyboard: suggestions and autocorrect only in apps that report their field's text (text-input
