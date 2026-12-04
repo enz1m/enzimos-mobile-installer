@@ -315,6 +315,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Translate**: with AI on, shared text (from any app) can be put into one of the keyboard's
+  languages from the share sheet.
 - **Passwords**: an app for logins (site, username, password; a strong one generated on request),
   kept encrypted in the phone's keyring (oo7, the Secret Service); the keyboard's key button lists
   them and types a username or password into the field in front.

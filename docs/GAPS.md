@@ -53,7 +53,7 @@ phone; **P3** later or depends on hardware.
   the gateway (a provider, or the user's enzimOS PC) is the way, with the MCP center's consent model.
 - **Writing tools** (done: the keyboard): the desktop rewrites and proofreads selected text; iOS and Android too.
   In the keyboard's tools row, through the same gateway.
-- **Translate** (partly: the keyboard's writing tools; a Translate app not yet): the desktop translates locally; iOS and Android have Translate apps and
+- **Translate** (done with AI: the keyboard's writing tools, shared text in the share sheet): the desktop translates locally; iOS and Android have Translate apps and
   translate in Messages.
 - **Text in pictures** (done: the share sheet): Live Text, Visual Intelligence (iOS), Circle to Search (Android).
   Ours: none. Text recognition on the phone (screenshots, Photos, the share sheet) is cheap enough.
@@ -97,7 +97,7 @@ phone; **P3** later or depends on hardware.
   phone; banks' own NFC apps may work. Not something enzUI can fix.
 - **Desktop mode over USB-C** (P3): Android 16/17 drive a monitor over DisplayPort; ours needs
   DisplayLink.
-- **Printing** (P3): the desktop has CUPS; AirPrint (iOS) and Mopria (Android).
+- **Printing** (P3; meanwhile Android's print service from the share sheet's Android apps): the desktop has CUPS; AirPrint (iOS) and Mopria (Android).
 
 ## System and interface
 
