@@ -31,7 +31,7 @@ phone; **P3** later or depends on hardware.
   Needs a "person or music" detector on the call's audio.
 - **Live Translation in calls** (P3): iOS 26+, Samsung and Pixel. Needs word-by-word speech in more
   languages, translation and speech synthesis on the phone.
-- **Call settings** (P2): Wi-Fi calling, VoLTE, call forwarding and waiting, RTT; check that
+- **Call settings** (done: VoLTE and Wi-Fi calling in enzUI, the rest in Android's screen from a SIM's page): Wi-Fi calling, VoLTE, call forwarding and waiting, RTT; check that
   Android's own screens open from Settings → Mobile and work, then decide which need enzUI pages.
 - **Per-contact ringtones and contact photos on the call screen** (P3).
 
@@ -57,7 +57,7 @@ phone; **P3** later or depends on hardware.
   translate in Messages.
 - **Text in pictures** (done: the share sheet): Live Text, Visual Intelligence (iOS), Circle to Search (Android).
   Ours: none. Text recognition on the phone (screenshots, Photos, the share sheet) is cheap enough.
-- **Notification summaries and priority** (P3): iOS and Android.
+- **Notification summaries and priority** (summaries done, with AI on; priority not yet): iOS and Android.
 - **Search inside things** (done: texts, files, call transcripts): iOS 27 rebuilt search around one index. Ours finds apps, settings and
   people; not messages, mail, notes or files.
 

@@ -315,6 +315,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Notification summary**: with AI on, Control Center offers *Summarize* above three or more
+  notifications: what needs attention, in a few lines. The model's Markdown is shown as plain text.
+- **Call forwarding, call waiting and the rest**: a SIM's page opens Android's call settings.
 - **Nearby sharing (LocalSend)**: phones and computers running LocalSend on the network show in the
   share sheet (*To <device>*); files they offer arrive as a notification with Accept / Decline and
   are saved in Downloads. Settings → Phone Link → Nearby sharing turns offers off. Part of
