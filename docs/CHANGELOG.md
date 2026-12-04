@@ -315,6 +315,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Progress from apps**: the shell serves the enzUI activity protocol (the desktop's activity
+  service) on the apps' socket, so an app's copies, downloads and exports show as cards with their
+  progress in Control Center and on the lock screen (done, failed or cancelled for a moment after).
 - **Focus modes** (Settings → Sound → Focus): Do Not Disturb, Sleep, Work and Personal, each with
   who calls and texts through (anyone, contacts, favourites, nobody; repeated calls), the apps
   whose notifications still show, and a schedule (Sleep takes the earlier bedtime schedule). Do Not

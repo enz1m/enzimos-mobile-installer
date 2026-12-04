@@ -106,7 +106,7 @@ phone; **P3** later or depends on hardware.
   streaming recogniser. Ours: KNOWN_ISSUES.md (Settings gaps).
 - **Languages** (not planned for now): the shell is English only; the desktop has Spanish
   catalogs and its localization tools.
-- **Progress from apps** (P2): Live Activities (iOS), Live Updates (Android 16/17), the desktop's
+- **Progress from apps** (done: enzUI apps; Android apps' ongoing notifications as before): Live Activities (iOS), Live Updates (Android 16/17), the desktop's
   activity service. Ours: the call and recording pills only; apps can't publish progress.
 - **Focus modes** (done; a different Home screen per mode not yet): ours is Do Not Disturb with a schedule; iOS Focus and Android's Modes allow
   people and apps per mode, change the Home screen and switch by time or place.
