@@ -1,6 +1,6 @@
 # The enzimOS mobile workspace: <path in the workspace>, repository, branch, pinned commit.
 # tools/workspace.sh checks each one out at its commit (--latest: the branch tip).
-os/enzimos-mobile-shell	https://github.com/enz1m/enzimos-mobile-shell.git	main	ee21d1e2c9652afbaae92141b73e7e26035ed84a
+os/enzimos-mobile-shell	https://github.com/enz1m/enzimos-mobile-shell.git	main	20243d1fe17214b924b40229075fb08197b1a038
 os/enzimos-mobile-host	https://github.com/enz1m/enzimos-mobile-host.git	main	2b1072632f66cf3d3df9fa81cb5b91adc1805c45
 os/enzim-smithay	https://github.com/enz1m/enzim-smithay.git	enzimos-mobile	0a1a5de20cd14ab2f5ab1b600c84c5926d3fecb1
 os/enzim-virglrenderer	https://github.com/enz1m/enzim-virglrenderer.git	enzimos-mobile	bfc29b6434537f046e8e5dbc2fac7f9624439761
@@ -8,7 +8,7 @@ os/enzimos-shell	https://github.com/enz1m/enzimos-shell.git	enzimos-mobile	8b62c
 enzui/enzui	https://github.com/enz1m/enzui.git	enzimos-mobile	3f1e9d9905181112f5dd45deb9fa1313b49643c9
 enzui/enzim-iced	https://github.com/enz1m/enzim-iced.git	enzimos-mobile	350b97c1c5a89ffc6b3d28a6ea8f10cc89f1d2fd
 enzui/enzim-webkit-rs	https://github.com/enz1m/enzim-webkit-rs.git	enzimos-mobile	214f2b16a1b3b0e488f34b71e2abcbd3f1c4ec82
-apps/browser	https://github.com/enz1m/enzim-browser.git	enzimos-mobile	116665819be0f682d33c5ed69ed1211aeb0e0ea9
+apps/browser	https://github.com/enz1m/enzim-browser.git	enzimos-mobile	b6244be2657043b4abccc5b9b3af3b49a81d2896
 apps/calculator	https://github.com/enz1m/calculator.git	enzimos-mobile	c465eff877c01ffc979621feb0ace2f9e5535e20
 apps/calendar	https://github.com/enz1m/calendar.git	enzimos-mobile	6c5debc650a760f91ca79d2bf7903e82221a9e3c
 apps/files	https://github.com/enz1m/files.git	enzimos-mobile	cac56b8e8867dad6cb51bf0e47291a72be22f3c7
