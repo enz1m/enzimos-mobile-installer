@@ -9,9 +9,9 @@ requests. Nothing leaves the phone; nothing is stored.
 - **Voice typing**: the microphone in the keyboard's suggestion strip (Settings → Keyboard →
   Voice typing). Tap it and speak. In English the words appear in the strip as you say them (the
   desktop's word-by-word Dictation: Kroko's streaming Zipformer); the take ends with a tap on ✓, or
-  by itself when the words stop for about two seconds, and the text is typed where the keyboard
-  types. In other languages Whisper base (multilingual) recognises the take after it ends, in the
-  keyboard's language. Not offered in password fields; ✗ or closing the keyboard drops the take.
+  by itself when you stop speaking for about a second (in a noisy room: when the words stop for
+  2.5 s), and the text is typed where the keyboard types. In other languages Whisper base
+  (multilingual) recognises the take after it ends, in the keyboard's language. Not offered in password fields; ✗ or closing the keyboard drops the take.
 
 - **Transcribe**: in the share sheet, for a recording or a voice message (an Android app's share
   menu → enzUI → Transcribe): its first minute as text, to copy or share on.
@@ -20,7 +20,7 @@ requests. Nothing leaves the phone; nothing is stored.
 
 | What | Result |
 |---|---|
-| Kroko streaming (English), 11 s of speech | words on screen as they are spoken; the text typed about 2 s after the speaking stops (the pause that ends a take); 4 threads, greedy search: 5× faster than real time, 260 MB resident, no CPU while idle |
+| Kroko streaming (English), 11 s of speech | words on screen as they are spoken; the text typed about 2.3 s after the speaking stops (1.2 s of quiet ends the take, the recogniser finishes the last words); 4 threads, greedy search: 5× faster than real time, 260 MB resident, no CPU while idle |
 | Whisper base, 11 s of speech, language given | 3.8 s (7.0 s when it has to detect the language) |
 | Qwen2.5 0.5B Q4_K_M, a short reply | 1.1–1.8 s, 35 tokens/s, 670 MB; replies often off |
 | Qwen2.5 1.5B Q4_K_M, a short reply | 7–11 s, 1.3 GB; still mediocre |

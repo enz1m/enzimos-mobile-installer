@@ -316,7 +316,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 
 ## Shell
 - **Voice typing word by word (English)**: as on the desktop, the words show in the keyboard's
-  strip while you speak, and the text is typed when you tap ✓ or pause for about two seconds. The
+  strip while you speak, and the text is typed when you tap ✓ or stop speaking for about a second. The
   desktop's resident streaming recogniser (Kroko Community 64-L, Silero VAD) runs on the phone,
   loaded when the keyboard first opens, and gets the microphone from the shell; Whisper stays for
   other languages and until it has loaded (`enzui-mobile-ai`, models in `enzui-mobile-ai-kroko`).
