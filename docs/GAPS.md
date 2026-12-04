@@ -14,18 +14,18 @@ phone; **P3** later or depends on hardware.
 
 ## Calls
 
-- **Call screening** (P1): iOS 26+ asks unknown callers for their name and reason before ringing;
+- **Call screening** (done; to be tried on a real call): iOS 26+ asks unknown callers for their name and reason before ringing;
   Pixel's Call Screen does it on a tap or by itself, with a live transcript. Ours: none. Planned
   below ([Call screening](#call-screening)).
-- **An answering machine on the phone** (P1): iOS's Live Voicemail shows the message as it is being
+- **An answering machine on the phone** (done; to be tried on a real call): iOS's Live Voicemail shows the message as it is being
   left; Android has visual voicemail where the carrier offers it. Ours: voicemail is only a call type
   in Recents. Comes with call screening: after the rings, the phone takes the message itself and keeps
   its transcript under the call.
-- **Unknown and spam callers** (P1): Silence Unknown Callers (iOS), caller ID & spam and scam
+- **Unknown and spam callers** (done: screen or silence unknown callers, Spam blocks): Silence Unknown Callers (iOS), caller ID & spam and scam
   detection (Android). Ours: Android's blocked numbers only. Next: silence or screen callers who
   aren't in Contacts, block or report from Recents, and flag a screened call's transcript as a likely
   scam (on the phone: keywords first, a model where the phone is fast enough).
-- **Call recording with a transcript and summary** (P2): iOS 18+, Pixel's Call Notes. Ours: none.
+- **Call recording with a transcript** (done; a summary needs a language model): iOS 18+, Pixel's Call Notes. Ours: none.
   The same audio path as screening; both sides are told it's being recorded.
 - **Hold Assist / Hold for Me** (P3): the phone waits on hold and rings when a person comes back.
   Needs a "person or music" detector on the call's audio.
@@ -37,7 +37,7 @@ phone; **P3** later or depends on hardware.
 
 ## Messages
 
-- **Unknown senders and spam** (P2): iOS 26 filters unknown senders; Android flags spam and scams.
+- **Unknown senders and spam** (done): iOS 26 filters unknown senders; Android flags spam and scams.
   Ours: none.
 - **RCS** (P3): iOS 18+ and Google Messages. Ours: SMS and MMS. RCS needs Google's Jibe servers
   (or a carrier's): Google Messages as an Android app is the way where it works without Play services.
@@ -55,10 +55,10 @@ phone; **P3** later or depends on hardware.
   In the keyboard's tools row, through the same gateway.
 - **Translate** (P2): the desktop translates locally; iOS and Android have Translate apps and
   translate in Messages.
-- **Text in pictures** (P2): Live Text, Visual Intelligence (iOS), Circle to Search (Android).
+- **Text in pictures** (done: the share sheet): Live Text, Visual Intelligence (iOS), Circle to Search (Android).
   Ours: none. Text recognition on the phone (screenshots, Photos, the share sheet) is cheap enough.
 - **Notification summaries and priority** (P3): iOS and Android.
-- **Search inside things** (P2): iOS 27 rebuilt search around one index. Ours finds apps, settings and
+- **Search inside things** (done: texts, files, call transcripts): iOS 27 rebuilt search around one index. Ours finds apps, settings and
   people; not messages, mail, notes or files.
 
 ## Safety and security
@@ -66,7 +66,7 @@ phone; **P3** later or depends on hardware.
 - **Find my phone** (not planned for now): iOS Find My, Android's Find Hub (both work offline through other phones).
   Ours: none, and Find Hub needs Play services. Minimum: ring, locate and lock from the user's
   enzimOS PC (Phone Link) or a web page, then a lost-mode lock screen with a message.
-- **Emergency alerts** (P1, check): Android's cell broadcast receiver is stock; check that a test
+- **Emergency alerts** (P1, check: Android shows its own alert over enzUI; a test alert still to be sent): Android's cell broadcast receiver is stock; check that a test
   alert shows over enzUI (and on the lock screen) and makes its sound.
 - **Theft protection** (P3): Stolen Device Protection (iOS), theft detection lock and identity check
   (Android): the PIN alone can't turn off security in unfamiliar places.
@@ -81,7 +81,7 @@ phone; **P3** later or depends on hardware.
 
 ## Devices and connections
 
-- **Phone Link with the enzimOS desktop** (P1): the desktop already pairs with Android phones
+- **Phone Link with the enzimOS desktop** (done: notifications, clipboard, files, texts; streaming desktop apps not yet): the desktop already pairs with Android phones
   (clipboard, files, notifications, media, desktop apps on the phone). An enzimOS phone doesn't
   pair with it natively yet; App Link streams only Android apps. Doing it natively gives Handoff /
   Continue On, iPhone Mirroring's equivalent, texts and calls from the PC, and a home for Find my phone.
@@ -116,9 +116,9 @@ phone; **P3** later or depends on hardware.
 - **Lock screen widgets, always-on display, StandBy** (P3).
 - **Full-screen Home widgets** (P3): iOS 27.
 - **First start** (P2): the desktop has a welcome app; ours starts at Home after the installer.
-- **Crash reports and "send logs"** (P2): the desktop collects crash reports; ours has a host-side
+- **Crash reports and "send logs"** (done: Collect logs): the desktop collects crash reports; ours has a host-side
   script only (ALPHA_REVIEW.md).
-- **Battery care** (P2, check): charge limit, battery health, adaptive charging; see what Android
+- **Battery care** (done: health, adaptive charging, a limit): charge limit, battery health, adaptive charging; see what Android
   exposes on each phone and show it in Settings → Battery.
 - **Game controllers and game mode** (P3): the desktop has both.
 

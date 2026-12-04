@@ -315,6 +315,25 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Search looks inside things**: the App Library's search finds texts, files (by name, and by the
+  words in notes and other small text files in Documents, Downloads…) and call transcripts, below
+  apps, Settings and people. The index is built in the background when the App Library opens.
+- **Text in pictures**: the share sheet's *Text in picture* reads a picture's text on the phone
+  (Tesseract, English) to copy or share on.
+- **Messages: unknown senders and scams**: All / Known / Unknown above the conversations; a text
+  from someone unknown with a link and a scam's wording (a parcel fee, a locked account, a prize)
+  is marked *Possible scam*, and its conversation warns and offers *Block this sender*.
+- **Battery care** (Settings → Battery): the battery's health (its full charge against its design)
+  and, where LineageOS's charging control exists, Adaptive charging (80% overnight, full by the
+  morning) or a limit of 80% or 90%.
+- **Collect logs** (Settings → About): Android's and the Linux side's logs and versions in one
+  archive in Documents → enzimOS logs, for a bug report; nothing is sent by itself.
+- **Phone Link with enzimOS computers** (Settings → Phone Link; `enzui-link`, a service of its own):
+  pair with the desktop's Phone Link (found on the network, by address, or its pairing code; the
+  six-digit code compared on both sides, the computer's certificate pinned), then per computer: the
+  phone's notifications on the computer with their buttons and replies, the battery, the clipboard
+  both ways, files both ways (the share sheet's *To <computer>*; received ones in Downloads) and
+  text messages read and sent from the computer's Messages.
 - **Voice typing word by word (English)**: as on the desktop, the words show in the keyboard's
   strip while you speak, and the text is typed when you tap ✓ or stop speaking for about a second. The
   desktop's resident streaming recogniser (Kroko Community 64-L, Silero VAD) runs on the phone,
@@ -604,6 +623,16 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- **Call screening**: an incoming call shows *Screen*: the phone answers with the microphone off,
+  says who you are not, asks the caller's name and reason, and shows their words as they speak;
+  *Pick up* makes it a call, quick answers are spoken for you, *Spam* blocks the number. Callers
+  not in Contacts can be screened or silenced by themselves (Settings → SIMs & mobile network →
+  Calls). Android's call audio interception (`CALL_AUDIO_INTERCEPTION`, the app is privileged); the
+  phone's voice is Kokoro (bundled clips).
+- **An answering machine**: after 15 or 25 s of ringing (off by default) the phone takes the
+  message itself; it's in Recents as text under the call. No audio is kept.
+- **Call recording**: *Record* on a call announces it, records both sides (one file, Opus, in
+  Documents → Call recordings) and writes a transcript of both; Recents shows it with *Play*.
 - **Calls from Android apps (WhatsApp, Signal, Telegram…) on the call screen**: an app's call rings on
   the shell's call screen like a phone call (the screen wakes; "WhatsApp call" under the caller), and
   Answer / Decline / Hang up reach the app. Calls apps place through Android's Telecom (self-managed)
