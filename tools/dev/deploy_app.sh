@@ -19,4 +19,13 @@ fi
 echo Success
 A push "$APK" /data/local/tmp/CompositorApp.apk >/dev/null
 A shell '/debug_ramdisk/su -c "cp /data/local/tmp/CompositorApp.apk /data/adb/modules/enzui-mobile-os/system/priv-app/CompositorApp/CompositorApp.apk && chmod 644 /data/adb/modules/enzui-mobile-os/system/priv-app/CompositorApp/CompositorApp.apk; am force-stop com.example.compositorapp; killall -9 phone-shell 2>/dev/null; sleep 0.5; am start -n com.example.compositorapp/.CompositorActivity >/dev/null"'
+# the module's privileged-permission list: a change takes a reboot, with Android's package cache
+# cleared (else the installed update keeps the grants it got from the old system copy)
+PERMS=$HOST_DIR/magisk_module/system/etc/permissions/privapp-permissions-compositorapp.xml
+MOD_PERMS=/data/adb/modules/enzui-mobile-os/system/etc/permissions/privapp-permissions-compositorapp.xml
+if [ "$(A shell "/debug_ramdisk/su -c 'sha1sum $MOD_PERMS'" | cut -d' ' -f1)" != "$(sha1sum "$PERMS" | cut -d' ' -f1)" ]; then
+    A push "$PERMS" /data/local/tmp/privapp.xml >/dev/null
+    A shell "/debug_ramdisk/su -c 'cp /data/local/tmp/privapp.xml $MOD_PERMS && chmod 644 $MOD_PERMS && rm /data/local/tmp/privapp.xml && rm -rf /data/system/package_cache/*'"
+    echo "deploy_app: privileged permissions changed - reboot the phone for them (adb reboot)"
+fi
 echo deployed app

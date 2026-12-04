@@ -156,6 +156,9 @@ cmd_finish() {
     android "pm install -r /data/local/tmp/enzui-update.apk" >> "$LOG" 2>&1 \
       || { status_set state=failed step= "message=Installing the Android app failed"; android "rm -f /data/local/tmp/enzui-update.*"; exit 1; }
     android "rm -f /data/local/tmp/enzui-update.*"
+    # (Android keeps its reading of system apps in a cache: without it read again at the restart, a
+    # privileged permission the new app asks for stays ungranted)
+    android "rm -rf /data/system/package_cache/*" >> "$LOG" 2>&1 || true
     cp $ANDROID/VERSION $STATE/android-applied
     status_set android=current
   fi
