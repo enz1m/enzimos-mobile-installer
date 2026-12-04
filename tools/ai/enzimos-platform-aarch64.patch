@@ -1,0 +1,26 @@
+diff --git a/crates/platform/src/backup_mount_child.rs b/crates/platform/src/backup_mount_child.rs
+index 10d9fa9..cbdaba4 100644
+--- a/crates/platform/src/backup_mount_child.rs
++++ b/crates/platform/src/backup_mount_child.rs
+@@ -389,7 +389,7 @@ pub(crate) unsafe fn exact(fd: i32, epoch: files::FileIdentity, mount: Option<u6
+         m.st_mode,
+         m.st_uid,
+         m.st_gid,
+-        m.st_nlink,
++        u64::from(m.st_nlink),
+     ) != epoch
+     {
+         return false;
+diff --git a/crates/platform/src/files.rs b/crates/platform/src/files.rs
+index 2db16a6..0f54c7a 100644
+--- a/crates/platform/src/files.rs
++++ b/crates/platform/src/files.rs
+@@ -765,7 +765,7 @@ pub fn symlink_member(parent: &File, name: &Path, target: &str, owner: u32) -> R
+             s.st_ino,
+             s.st_mode,
+             s.st_uid,
+-            s.st_nlink,
++            u64::from(s.st_nlink),
+             s.st_ctime,
+             s.st_ctime_nsec,
+         )))

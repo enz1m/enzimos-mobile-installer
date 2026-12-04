@@ -304,6 +304,10 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Voice typing, on the phone**: a microphone in the keyboard's suggestion strip types what you
+  say, recognised by Whisper on the phone with enzimOS's local inference service (the desktop's
+  own, `enzui-mobile-ai`; docs/AI.md). A take ends with ✓ or by itself in the pause after you
+  speak; the language is detected. Never in password fields; Settings → Keyboard → Voice typing.
 - **Screen recording**: Control Center's Record tile (add it in Settings → Control Center) asks
   what sound goes with the picture (none, the microphone, the phone's audio), counts down in the
   status bar and records the whole screen through the phone's hardware H.264 encoder (the screen

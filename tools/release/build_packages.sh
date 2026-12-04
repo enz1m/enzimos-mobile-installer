@@ -240,6 +240,26 @@ printf 'provides = bubblewrap=%s\nconflict = bubblewrap\nreplaces = bubblewrap\n
 package enzui-mobile-flatpak "$(cat build/bwrap/VERSION)" aarch64 "enzimOS Mobile: Flatpak apps on Android kernels (patched bubblewrap, statx mount IDs)" \
   flatpak libcap
 
+# ── on-device AI: enzimOS's local inference service (the desktop's: tools/ai/build_service.sh) and its
+# runtimes (tools/ai/build_runtimes.sh: whisper.cpp, llama.cpp for the CPU and for Vulkan), with
+# Whisper base for voice typing, registered the way the desktop ships its models
+# (/usr/share/enzimos/models/models.tsv: the service's first start adopts them)
+[ -x build/ai/service/enzimos-inference ] || die "missing build/ai/service (tools/ai/build_service.sh)"
+[ -x build/ai/runtimes/speech/whisper-cli ] || die "missing build/ai/runtimes (tools/ai/build_runtimes.sh)"
+WHISPER=$(tools/ai/fetch_models.sh | tail -1)
+R=$(stage enzui-mobile-ai)
+mkdir -p "$R/usr/lib/enzimos-inference"
+cp -a build/ai/runtimes/speech build/ai/runtimes/cpu build/ai/runtimes/vulkan "$R/usr/lib/enzimos-inference/"
+install -Dm755 build/ai/service/enzimos-inference "$R/usr/bin/enzimos-inference"
+install -Dm755 build/ai/service/enzimos-inference-models "$R/usr/bin/enzimos-inference-models"
+install -Dm644 build/ai/service/LICENSE "$R/usr/share/licenses/enzui-mobile-ai/enzimos-inference-service-LICENSE"
+for l in build/ai/runtimes/licenses/*; do install -Dm644 "$l" "$R/usr/share/licenses/enzui-mobile-ai/${l##*/}"; done
+install -Dm644 "$WHISPER" "$R/usr/share/enzimos/models/whisper-base.bin"
+printf 'whisper-base\twhisper-base.bin\t%s\tyes\n' "$(sha256sum "$WHISPER" | cut -c1-64)" \
+  | install -Dm644 /dev/stdin "$R/usr/share/enzimos/models/models.tsv"
+package enzui-mobile-ai 0.1 aarch64 "enzimOS Mobile: on-device AI (the local inference service, whisper.cpp and llama.cpp, Whisper base)" \
+  vulkan-icd-loader
+
 # ── the enzim apps (installer/apps.tsv)
 APP_PKGS=()
 while IFS=$'\t' read -r APP BIN ID NAME ICON CAT C EXEC; do
@@ -278,6 +298,6 @@ REQ=$(sed '/^# optional:/q' installer/packages.txt | grep -v '^\s*#' | grep -v '
 mkdir -p "$WORK/enzui-mobile/root"
 # shellcheck disable=SC2086
 package enzui-mobile 0.1 any "enzimOS Mobile: the shell, the phone's Android side, its drivers and the enzim apps" \
-  enzui-mobile-shell enzim-phone enzui-mobile-android enzui-mobile-gpu enzui-mobile-media enzui-mobile-flatpak enzim-wpewebkit "${APP_PKGS[@]}" $REQ
+  enzui-mobile-shell enzim-phone enzui-mobile-android enzui-mobile-gpu enzui-mobile-media enzui-mobile-flatpak enzim-wpewebkit enzui-mobile-ai "${APP_PKGS[@]}" $REQ
 
 echo "$(grep -c new "$OUT/plan.tsv") new, $(grep -c same "$OUT/plan.tsv") unchanged → $OUT"
