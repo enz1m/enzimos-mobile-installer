@@ -231,6 +231,10 @@ install -Dm644 /dev/stdin "$R/etc/ld.so.preload" <<< /usr/local/lib/enzui/libenz
 # as the apps' user, not as root who owns that bus (tools/flatpak/as-apps-user)
 install -Dm755 tools/flatpak/as-apps-user "$R/usr/local/lib/enzui/flatpak-as-apps-user"
 for f in tools/flatpak/*.service; do install -Dm644 "$f" "$R/usr/local/share/dbus-1/services/${f##*/}"; done
+# enzimOS Mobile's Flatpak remote (its key checked against the mobile Flatpak release key's fingerprint)
+FPR=$(sed -n 's/^GPGKey=//p' installer/flatpak/enzimos-mobile.flatpakrepo | base64 -d | gpg --show-keys --with-colons 2>/dev/null | awk -F: '$1=="fpr"{print $10; exit}')
+[ "$FPR" = FA18271DB0151C49404B975FCFC560D5A2825A22 ] || die "installer/flatpak/enzimos-mobile.flatpakrepo has another key ($FPR)"
+install -Dm644 installer/flatpak/enzimos-mobile.flatpakrepo "$R/usr/local/share/enzui/enzimos-mobile.flatpakrepo"
 printf 'provides = bubblewrap=%s\nconflict = bubblewrap\nreplaces = bubblewrap\n' "$(cat build/bwrap/VERSION)" > "$WORK/enzui-mobile-flatpak/meta"
 package enzui-mobile-flatpak "$(cat build/bwrap/VERSION)" aarch64 "enzimOS Mobile: Flatpak apps on Android kernels (patched bubblewrap, statx mount IDs)" \
   flatpak libcap

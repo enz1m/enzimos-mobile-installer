@@ -116,6 +116,22 @@ if [ "${1##*/}" = store-app ] && ! grep -qxF flatpak-remotes "$H/.local/state/en
   done
   echo flatpak-remotes >> "$H/.local/state/enzui-migrated"
 fi
+# Flatpak (Store and its apps): enzimOS Mobile's Flatpak remote in the user's installation (once; its
+# key is the pinned one: enzui-mobile-flatpak's copy), and on Adreno phones the Turnip GL extension
+# from it (org.freedesktop.Platform.GL.enzui-turnip: Flathub's Mesa can't reach this GPU), which
+# Flatpak installs with an app's runtime and mounts in its sandbox
+G=""
+case ${1##*/} in
+  flatpak|store-app)
+    if ! grep -qxF enzimos-mobile-remote "$H/.local/state/enzui-migrated" 2>/dev/null \
+        && [ -f /usr/local/share/enzui/enzimos-mobile.flatpakrepo ]; then
+      setpriv --reuid=$U --regid=$U --init-groups env -i HOME=$H PATH=/usr/bin \
+        flatpak remote-add --user --if-not-exists enzimos-mobile /usr/local/share/enzui/enzimos-mobile.flatpakrepo >/dev/null 2>&1 \
+        && { mkdir -p "$H/.local/state"; echo enzimos-mobile-remote >> "$H/.local/state/enzui-migrated"; chown -R $U:$U "$H/.local/state"; }
+    fi
+    [ -e /dev/kgsl-3d0 ] && G="FLATPAK_GL_DRIVERS=enzui-turnip:default"
+    ;;
+esac
 P=""
 [ -S "$R/pulse/native" ] && P="PULSE_SERVER=unix:$R/pulse/native"
 # files the user makes are group-writable: in shared storage (group media_rw) Android's apps can
@@ -129,4 +145,4 @@ case ${1##*/} in flatpak|store-app) STRICT="";; esac
 # shellcheck disable=SC2086
 exec setpriv --reuid=$U --regid=$U --init-groups $STRICT --inh-caps=-all \
   env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u ENZUI_APP_NS \
-  HOME=$H USER=$U LOGNAME=$U XDG_RUNTIME_DIR="$R" $P "$@"
+  HOME=$H USER=$U LOGNAME=$U XDG_RUNTIME_DIR="$R" $P $G "$@"

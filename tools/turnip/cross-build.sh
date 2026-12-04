@@ -89,8 +89,8 @@ pkg-config = '$WORK/pkg-config-aarch64'
 [built-in options]
 c_args = ['-idirafter', '$SYS/usr/include']
 cpp_args = ['-idirafter', '$SYS/usr/include']
-c_link_args = ['-L$SYS/usr/lib', '-Wl,-z,nodelete']
-cpp_link_args = ['-L$SYS/usr/lib', '-Wl,-z,nodelete']
+c_link_args = ['-L$SYS/usr/lib', '-Wl,-z,nodelete', '-Wl,--build-id=sha1']
+cpp_link_args = ['-L$SYS/usr/lib', '-Wl,-z,nodelete', '-Wl,--build-id=sha1']
 [host_machine]
 system = 'linux'
 cpu_family = 'aarch64'

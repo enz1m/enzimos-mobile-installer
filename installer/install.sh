@@ -737,7 +737,8 @@ enzui_from_repo() {
 rm -f $R/var/cache/pacman/pkg/*
 chmod 755 $R
 EOF
-  local n; n=$("${ADB[@]}" shell "$SU -c 'chroot $R /usr/bin/pacman -Qq | grep -c ^enzim-'" | tr -d '\r')
+  # (Android's environment would reach pacman: its TMPDIR makes gpg fail)
+  local n; n=$("${ADB[@]}" shell "$SU -c 'chroot $R /usr/bin/env -i PATH=/usr/bin /usr/bin/pacman -Qqg enzimos-mobile-apps 2>/dev/null | wc -l'" | tr -d '\r')
   ok "Shell, phone service and $n enzim apps ($MOBILE_REPO)"
 }
 
