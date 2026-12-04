@@ -47,13 +47,13 @@ phone; **P3** later or depends on hardware.
 
 ## AI (the desktop has, the phone doesn't)
 
-- **The assistant** (P2): the desktop has the agent harness, the MCP center (apps' capabilities,
+- **The assistant** (partly: Ask in search; tools and the MCP center not yet): the desktop has the agent harness, the MCP center (apps' capabilities,
   with consent) and the AI gateway (local or an OpenAI-compatible provider the user picks). iOS 27's
   new Siri and Android's Gemini do the same. Ours: none. The phone can't run a useful model itself;
   the gateway (a provider, or the user's enzimOS PC) is the way, with the MCP center's consent model.
-- **Writing tools** (P2): the desktop rewrites and proofreads selected text; iOS and Android too.
+- **Writing tools** (done: the keyboard): the desktop rewrites and proofreads selected text; iOS and Android too.
   In the keyboard's tools row, through the same gateway.
-- **Translate** (P2): the desktop translates locally; iOS and Android have Translate apps and
+- **Translate** (partly: the keyboard's writing tools; a Translate app not yet): the desktop translates locally; iOS and Android have Translate apps and
   translate in Messages.
 - **Text in pictures** (done: the share sheet): Live Text, Visual Intelligence (iOS), Circle to Search (Android).
   Ours: none. Text recognition on the phone (screenshots, Photos, the share sheet) is cheap enough.

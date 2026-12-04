@@ -13,6 +13,11 @@ requests. Nothing leaves the phone; nothing is stored.
   2.5 s), and the text is typed where the keyboard types. In other languages Whisper base
   (multilingual) recognises the take after it ends, in the keyboard's language. Not offered in password fields; ✗ or closing the keyboard drops the take.
 
+- **Writing tools and Ask** (Settings → AI, off until chosen): on the phone with a downloaded
+  Qwen2.5 1.5B (the service's `llama-server`; several seconds per answer on an 865), or through any
+  OpenAI-compatible provider. The keyboard's writing tools rewrite or translate the text before the
+  cursor; search's *Ask* answers a question.
+
 - **Transcribe**: in the share sheet, for a recording or a voice message (an Android app's share
   menu → enzUI → Transcribe): its first minute as text, to copy or share on.
 

@@ -315,6 +315,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **AI** (Settings → AI, off by default): a language model on the phone (Qwen2.5 1.5B, downloaded
+  and checked on request, run by the inference service; removable) or any OpenAI-compatible
+  provider (its key in a root-only file). The keyboard's tools row gets writing tools (proofread,
+  friendlier, professional, shorter, translate into the keyboard's languages) for the text before
+  the cursor, with Replace / Cancel; the App Library's search offers *Ask* for a question.
 - **Search looks inside things**: the App Library's search finds texts, files (by name, and by the
   words in notes and other small text files in Documents, Downloads…) and call transcripts, below
   apps, Settings and people. The index is built in the background when the App Library opens.
