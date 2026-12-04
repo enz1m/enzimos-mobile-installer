@@ -1,5 +1,5 @@
 diff --git a/bubblewrap.c b/bubblewrap.c
-index a36adcc..c95019d 100644
+index a36adcc..6b77516 100644
 --- a/bubblewrap.c
 +++ b/bubblewrap.c
 @@ -57,6 +57,36 @@ static gid_t real_gid;
@@ -39,7 +39,7 @@ index a36adcc..c95019d 100644
  static const char *host_tty_dev;
  static const char *opt_exec_label = NULL;
  static const char *opt_file_label = NULL;
-@@ -799,8 +829,24 @@ acquire_privs (void)
+@@ -799,8 +829,44 @@ acquire_privs (void)
    /* Are we setuid ? */
    if (real_uid != euid)
      {
@@ -58,15 +58,35 @@ index a36adcc..c95019d 100644
 +      suid_ngroups = getgroups (n, suid_groups);
 +      if (suid_ngroups < 0)
 +        die_with_error ("getgroups");
-+      /* root for the setup (namespaces, mounts); nothing is inherited by the program */
-+      if (setresgid (0, 0, 0) != 0 || setresuid (0, 0, 0) != 0)
-+        die_with_error ("becoming root");
++      /* The setup runs as the caller (every uid and gid: the caller's own FUSE mounts, the
++       * document portal's, only let their owner in) with just the capabilities it needs:
++       * mounts and namespaces, chroot, the loopback, changing ids. None that overrides file
++       * permissions: every file the options name is reached as the caller could. Nothing is
++       * inherited by the program (see suid_become_caller). */
++      {
++        struct __user_cap_header_struct hdr = { _LINUX_CAPABILITY_VERSION_3, 0 };
++        struct __user_cap_data_struct data[2] = { { 0 } };
++        uint32_t keep = CAP_TO_MASK_0 (CAP_SYS_ADMIN) | CAP_TO_MASK_0 (CAP_SYS_CHROOT) |
++                        CAP_TO_MASK_0 (CAP_NET_ADMIN) | CAP_TO_MASK_0 (CAP_SETUID) |
++                        CAP_TO_MASK_0 (CAP_SETGID) | CAP_TO_MASK_0 (CAP_SETPCAP) |
++                        CAP_TO_MASK_0 (CAP_SYS_PTRACE);
++        if (prctl (PR_SET_KEEPCAPS, 1, 0, 0, 0) != 0)
++          die_with_error ("prctl (PR_SET_KEEPCAPS)");
++        if (setresgid (suid_gid, suid_gid, suid_gid) != 0 || setresuid (suid_uid, suid_uid, suid_uid) != 0)
++          die_with_error ("becoming the caller");
++        if (prctl (PR_SET_KEEPCAPS, 0, 0, 0, 0) != 0)
++          die_with_error ("prctl (PR_SET_KEEPCAPS)");
++        data[0].effective = keep;
++        data[0].permitted = keep;
++        if (capset (&hdr, data) != 0)
++          die_with_error ("capset (setup capabilities)");
++      }
 +      requested_caps[0] = 0;
 +      requested_caps[1] = 0;
      }
    else if (real_uid != 0 && has_caps ())
      {
-@@ -1638,6 +1684,41 @@ close_ops_fd (void)
+@@ -1638,6 +1704,41 @@ close_ops_fd (void)
      }
  }
  
@@ -108,7 +128,7 @@ index a36adcc..c95019d 100644
  /* We need to resolve relative symlinks in the sandbox before we
     chroot so that absolute symlinks are handled correctly. We also
     need to do this after we've switched to the real uid so that
-@@ -1987,6 +2068,22 @@ parse_args_recurse (int          *argcp,
+@@ -1987,6 +2088,22 @@ parse_args_recurse (int          *argcp,
            if (strcmp(arg, "--dev-bind-try") == 0)
              op->flags = ALLOW_NOTEXIST;
  
@@ -131,7 +151,7 @@ index a36adcc..c95019d 100644
            argv += 2;
            argc -= 2;
          }
-@@ -2946,6 +3043,21 @@ main (int    argc,
+@@ -2946,6 +3063,21 @@ main (int    argc,
  
    parse_args (&argc, (const char ***) &argv);
  
@@ -153,7 +173,17 @@ index a36adcc..c95019d 100644
    /* suck the args into a cleanup_free variable to control their lifecycle */
    args_data = opt_args_data;
    opt_args_data = NULL;
-@@ -3044,6 +3156,20 @@ main (int    argc,
+@@ -2969,7 +3101,8 @@ main (int    argc,
+     die ("--disable-userns is not compatible with --userns-block-fd");
+ 
+   /* We have to do this if we we're not root, so let's just DWIM */
+-  if (getuid () != 0 && opt_userns_fd == -1)
++  /* (enzimOS Mobile: setuid mode is the caller's uid without user namespaces) */
++  if (getuid () != 0 && opt_userns_fd == -1 && !suid_mode)
+     opt_unshare_user = true;
+ 
+   if (opt_unshare_user_try &&
+@@ -3044,6 +3177,20 @@ main (int    argc,
  
    debug ("creating new namespace");
  
@@ -174,7 +204,7 @@ index a36adcc..c95019d 100644
    if (opt_unshare_pid && !opt_as_pid_1)
      {
        event_fd = eventfd (0, EFD_CLOEXEC | EFD_NONBLOCK);
-@@ -3112,6 +3238,8 @@ main (int    argc,
+@@ -3112,6 +3259,8 @@ main (int    argc,
        create_pid_socketpair (intermediate_pids_sockets);
      }
  
@@ -183,7 +213,7 @@ index a36adcc..c95019d 100644
    pid = raw_clone (clone_flags, NULL);
    if (pid == -1)
      {
-@@ -3152,6 +3280,7 @@ main (int    argc,
+@@ -3152,6 +3301,7 @@ main (int    argc,
          die_with_error ("Setting userns2 failed");
  
        /* We don't need any privileges in the launcher, drop them immediately. */
@@ -191,7 +221,7 @@ index a36adcc..c95019d 100644
        drop_privs (false);
  
        /* Optionally bind our lifecycle to that of the parent */
-@@ -3244,6 +3373,16 @@ main (int    argc,
+@@ -3244,6 +3394,16 @@ main (int    argc,
     */
    switch_to_user_with_privs ();
  
@@ -208,7 +238,7 @@ index a36adcc..c95019d 100644
    if (opt_unshare_net)
      loopback_setup (); /* Will exit if unsuccessful */
  
-@@ -3281,7 +3420,9 @@ main (int    argc,
+@@ -3281,7 +3441,9 @@ main (int    argc,
      die_with_mount_error ("Failed to make / slave");
  
    /* Create a tmpfs which we will use as / in the namespace */
@@ -219,7 +249,7 @@ index a36adcc..c95019d 100644
      die_with_mount_error ("Failed to mount tmpfs");
  
    old_cwd = get_current_dir_name ();
-@@ -3319,8 +3460,20 @@ main (int    argc,
+@@ -3319,8 +3481,45 @@ main (int    argc,
        free (dirname);
      }
  
@@ -238,10 +268,35 @@ index a36adcc..c95019d 100644
 +        die_with_error ("chroot base_path (no pivot_root)");
 +      chrooted_root = true;
 +    }
++
++  /* oldroot brings along any mount stacked on the caller's root (a chroot made a
++   * mount point again after the caller entered it): the caller doesn't see those, as
++   * nothing crosses the root, but paths through oldroot would, and the mounts made
++   * since (a FUSE mount like the document portal's) would be hidden. Off with them.
++   * (/proc isn't mounted here yet: the old root's tells this process's mounts.) */
++  {
++    cleanup_free char *at = realpath ("oldroot", NULL);
++    cleanup_free char *info = at ? load_file_at (AT_FDCWD, "oldroot/proc/self/mountinfo") : NULL;
++    int layers = 0;
++    char *line = info;
++    while (line && *line)
++      {
++        char *end = strchr (line, '\n');
++        char mnt_point[PATH_MAX];
++        if (end)
++          *end = 0;
++        if (sscanf (line, "%*d %*d %*s %*s %4095s", mnt_point) == 1 && strcmp (mnt_point, at) == 0)
++          layers++;
++        line = end ? end + 1 : NULL;
++      }
++    for (; layers > 1; layers--)
++      if (umount2 ("oldroot", MNT_DETACH) != 0)
++        die_with_error ("unmounting what is stacked on the old root");
++  }
  
    if (chdir ("/") != 0)
      die_with_error ("chdir / (base path)");
-@@ -3363,12 +3516,21 @@ main (int    argc,
+@@ -3363,12 +3562,21 @@ main (int    argc,
       * https://github.com/opencontainers/runc/blob/HEAD/libcontainer/rootfs_linux.go#L671
       * https://github.com/lxc/lxc/blob/HEAD/src/lxc/conf.c#L1121
       */
@@ -269,7 +324,7 @@ index a36adcc..c95019d 100644
      if (chdir ("/") != 0)
        die_with_error ("chdir /");
    }
-@@ -3425,6 +3587,10 @@ main (int    argc,
+@@ -3425,6 +3633,10 @@ main (int    argc,
          die ("creation of new user namespaces was not disabled as requested");
      }
  

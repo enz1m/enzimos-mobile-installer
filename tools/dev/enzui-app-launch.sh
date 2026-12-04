@@ -30,6 +30,21 @@ fi
 # The chroot's / isn't a mount point, so unshare can't change the propagation of everything:
 # /androidcache is made a slave first (it is shared with Android's own mount), so the bind
 # can never leave this namespace; if that fails, nothing is mounted.
+# Flatpak's sandboxes take the user's files from the document portal, a FUSE mount the portal
+# makes in the mount namespace of the session bus that starts it, which isn't the shell's (the two
+# start from separate root sessions, and a mount in the chroot doesn't travel between them): Flatpak
+# runs in the bus's namespace (its own copy of it, below)
+case ${1##*/} in
+  flatpak|store-app)
+    if [ -z "$ENZUI_BUS_NS" ]; then
+      b=$(pgrep -o -f '^dbus-daemon --session --address=unix:path=/tmp/phone-shell-dbus.sock')
+      if [ -n "$b" ] && [ "$(readlink /proc/$b/ns/mnt)" != "$(readlink /proc/self/ns/mnt)" ] \
+          && [ "$(stat -Lc %d:%i /proc/$b/root/)" = "$(stat -c %d:%i /)" ]; then
+        ENZUI_BUS_NS=1 exec nsenter --target "$b" --mount --root --wd="$PWD" -- "$0" "$@"
+      fi
+    fi
+    ;;
+esac
 if [ -z "$ENZUI_APP_NS" ] && unshare --mount --propagation unchanged true 2>/dev/null; then
   ENZUI_APP_NS=1 exec unshare --mount --propagation unchanged -- "$0" "$@"
 fi
@@ -129,7 +144,23 @@ case ${1##*/} in
         flatpak remote-add --user --if-not-exists enzimos-mobile /usr/local/share/enzui/enzimos-mobile.flatpakrepo >/dev/null 2>&1 \
         && { mkdir -p "$H/.local/state"; echo enzimos-mobile-remote >> "$H/.local/state/enzui-migrated"; chown -R $U:$U "$H/.local/state"; }
     fi
-    [ -e /dev/kgsl-3d0 ] && G="FLATPAK_GL_DRIVERS=enzui-turnip:default"
+    # the desktop portal (root's: its runtime folder is /tmp) finds a sandbox's instance data
+    # (which app a process is) in its runtime folder; Flatpak keeps it in the user's
+    if [ "$(readlink /tmp/.flatpak)" != "$R/.flatpak" ]; then
+      { [ -L /tmp/.flatpak ] || rmdir /tmp/.flatpak 2>/dev/null || [ ! -e /tmp/.flatpak ]; } \
+        && rm -f /tmp/.flatpak && ln -s "$R/.flatpak" /tmp/.flatpak
+    fi
+    if [ -e /dev/kgsl-3d0 ]; then
+      G="FLATPAK_GL_DRIVERS=enzui-turnip:default"
+      # (Flatpak takes an app's GL extensions only from the runtime's remote, Flathub: the Turnip
+      # extension for every GL branch an installed runtime uses comes from enzimOS Mobile's)
+      FP="setpriv --reuid=$U --regid=$U --init-groups env -i HOME=$H PATH=/usr/bin flatpak"
+      have=$($FP list --user --runtime --columns=ref 2>/dev/null)
+      for b in $(printf '%s\n' "$have" | sed -n 's#^org\.freedesktop\.Platform\.GL\.default/aarch64/\([0-9.]*\)$#\1#p' | sort -u); do
+        printf '%s\n' "$have" | grep -qx "org.freedesktop.Platform.GL.enzui-turnip/aarch64/$b" \
+          || $FP install --user -y --noninteractive enzimos-mobile "org.freedesktop.Platform.GL.enzui-turnip//$b" >/dev/null 2>&1 || true
+      done
+    fi
     ;;
 esac
 P=""

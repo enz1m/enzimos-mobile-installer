@@ -38,7 +38,15 @@ android_state() {
 }
 # a command on Android's side, as root (out of the chroot through init's root)
 android() {
+  # (with zygote's environment: Android's Java tools (pm, svc) need its class paths, and some
+  # fail silently without them)
+  local z
+  z=$(pidof zygote64 2>/dev/null || pidof zygote 2>/dev/null)
+  z=${z%% *}
+  # shellcheck disable=SC2046
   chroot /proc/1/root /system/bin/env -i ANDROID_DATA=/data ANDROID_ROOT=/system \
+    $( [ -n "$z" ] && tr '\0' '\n' < "/proc/$z/environ" \
+      | grep -E '^(BOOTCLASSPATH|DEX2OATBOOTCLASSPATH|SYSTEMSERVERCLASSPATH|STANDALONE_SYSTEMSERVER_JARS|ANDROID_[A-Z_]+)=' ) \
     PATH=/product/bin:/apex/com.android.runtime/bin:/apex/com.android.art/bin:/system_ext/bin:/system/bin:/system/xbin:/odm/bin:/vendor/bin:/vendor/xbin:/debug_ramdisk \
     /system/bin/sh -c "$1"
 }
