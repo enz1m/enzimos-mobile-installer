@@ -1,5 +1,5 @@
 # The packages of the last enzimos-mobile release: name, version, files hash (tools/release/build_packages.sh)
-enzui-mobile-shell	0.1.0.202612040823	b01e1fec22045168567434e6d15d0e7d0553bf7e4890f1a908afd65693bb0024
+enzui-mobile-shell	0.1.0.202612040828	d72e3d3f5c92ff7695619445e120ad9b986ea9874171b4bd414768d5b02c0357
 enzim-phone	1.5.0.202612040625	7218eb8fd5b94b81306aa01bdd94cfdc0e1a89e3cf33479765c3cc4831c50837
 enzui-mobile-android	0.1.202612040625	16a03ddb7bb23a34c4c00fff20434782a610d57210d4ebc542c31925163673e1
 enzui-mobile-gpu	0.1.202612040534	df52990dc4eef6cf3af6d73d637a445ddbdb9c0693d9f6b1f58627ad39103dee
