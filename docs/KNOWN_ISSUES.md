@@ -1,6 +1,7 @@
 # Known issues
 
-Open problems, roughly by importance.
+Open problems, roughly by importance. What's missing altogether (against the desktop, iOS and
+Android) is in [GAPS.md](GAPS.md).
 
 ## Security
 - **The shell runs as root** (and chroot root is real root on the phone), with phoned, PulseAudio and the

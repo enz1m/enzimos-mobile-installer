@@ -73,5 +73,12 @@ phone's fast cores at low priority, unloads idle models and refuses work when me
 - Text features with a small language model (summaries, smart replies): `llama-server` is
   installed and works (`enzimos-inference-models add <file.gguf>`), but no model ships (see the
   measurements above); phones with 12 GB or a faster GPU path may do better.
+- The DSP (Qualcomm's Hexagon): the 865 has SNPE and the DSP's RPC library in Android's vendor
+  partition and `/dev/adsprpc-smd`, but they are Android libraries (a helper on Android's side would
+  run them and talk to the service), models would need converting and quantising to 8 bits, and
+  only Qualcomm phones (one build per DSP generation) gain; QNN's HTP backend and Genie need a
+  Snapdragon 888 or newer. Speech is already faster than real time on the CPU, so the gain is
+  battery and a free CPU. Worth it for an always-listening feature (a wake word) or a bigger Whisper;
+  first a test: Whisper's encoder through SNPE on the DSP, against the CPU.
 - Word by word in other languages (Kroko's community models are English; others would need their
   own streaming models).
