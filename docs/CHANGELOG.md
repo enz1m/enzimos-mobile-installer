@@ -3,6 +3,12 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **Flatpak apps on the GPU, with the desktop's portals**: on Adreno phones Store's apps draw with
+  Turnip through `org.freedesktop.Platform.GL.enzui-turnip`, a GL extension from enzimOS Mobile's
+  Flatpak channel that the launcher installs for every runtime branch in use (Flathub's Mesa can't
+  reach a KGSL GPU). The document portal (files shared with a sandbox) and the settings portal
+  (dark style, accent, fonts) work in the sandboxes too: FUSE opens for the user, and bubblewrap
+  sets a sandbox up as the user with only the capabilities it needs.
 - **Flatpak apps run**: apps from Flathub (Store) work on the phone's kernel, which has none of the
   namespaces Flatpak needs from it: bubblewrap patched for Android kernels (`enzui-mobile-flatpak`,
   setuid, the sandbox set up with the user's own file permissions) and statx's mount ID filled in

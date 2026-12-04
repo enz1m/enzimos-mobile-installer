@@ -35,6 +35,11 @@ Open problems, roughly by importance.
 - Package name is still `com.example.compositorapp`; the APK is debug-signed.
 
 ## Apps and features
+- **Flatpak apps: some symbolic icons are missing** (GNOME Calculator's undo / redo show a
+  placeholder). Likely the sandboxed image loaders (glycin's nested sandbox, which needs user
+  namespaces or the Flatpak portal's sub-sandbox): not looked into yet.
+- **Flatpak apps: no accessibility bus** in the sandbox (the AT-SPI bus is root's and refuses the
+  apps' user): GTK warns, screen readers can't follow Flatpak apps.
 - Keyboard: suggestions and autocorrect only in apps that report their field's text (text-input
   with surrounding text; Android apps in the frame use Android's own keyboard). The shell's own
   search field (App Library) shows them from the first letter on (no prediction before it).
