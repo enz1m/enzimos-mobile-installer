@@ -9,7 +9,7 @@ requests. Nothing leaves the phone; nothing is stored.
 - **Voice typing**: the microphone in the keyboard's suggestion strip (Settings → Keyboard →
   Voice typing). Tap it and speak; the take ends with a tap on ✓, or by itself a second and a half
   after you stop speaking (the desktop's hands-free Dictation), and the words are typed where the
-  keyboard types. Whisper base (multilingual, the language is detected) recognises it. Not offered
+  keyboard types. Whisper base (multilingual) recognises it in the keyboard's language. Not offered
   in password fields; closing the keyboard drops the take.
 
 - **Transcribe**: in the share sheet, for a recording or a voice message (an Android app's share
