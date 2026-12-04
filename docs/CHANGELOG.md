@@ -304,6 +304,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Transcribe**: the share sheet turns a recording or a voice message (shared from an Android app
+  too) into text, on the phone, to copy or share on.
 - **Voice typing, on the phone**: a microphone in the keyboard's suggestion strip types what you
   say, recognised by Whisper on the phone with enzimOS's local inference service (the desktop's
   own, `enzui-mobile-ai`; docs/AI.md). A take ends with ✓ or by itself in the pause after you

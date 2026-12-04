@@ -12,6 +12,22 @@ requests. Nothing leaves the phone; nothing is stored.
   keyboard types. Whisper base (multilingual, the language is detected) recognises it. Not offered
   in password fields; closing the keyboard drops the take.
 
+- **Transcribe**: in the share sheet, for a recording or a voice message (an Android app's share
+  menu → enzUI → Transcribe): its first minute as text, to copy or share on.
+
+## Measured (Snapdragon 865, the service's two fast cores)
+
+| What | Result |
+|---|---|
+| Whisper base, 11 s of speech, language given | 3.8 s (7.0 s when it has to detect the language) |
+| Qwen2.5 0.5B Q4_K_M, a short reply | 1.1–1.8 s, 35 tokens/s, 670 MB; replies often off |
+| Qwen2.5 1.5B Q4_K_M, a short reply | 7–11 s, 1.3 GB; still mediocre |
+| llama.cpp on Turnip (Adreno 650), 1.5B | prompt 30 tokens/s, generation 1.3 tokens/s: the CPU is faster |
+
+The keyboard passes its language, so voice typing skips Whisper's language detection, and the
+phone's launcher decodes greedily (one beam). No text model ships: on this class of phone the
+small ones aren't good enough for replies and the bigger ones too slow.
+
 ## How it fits together
 
 | Piece | Where | What |
@@ -45,5 +61,6 @@ phone's fast cores at low priority, unloads idle models and refuses work when me
 - The `org.enzimos.AI1` D-Bus API for apps (the desktop's broker, consent and quotas): apps can't
   ask the service themselves yet; only the shell does.
 - Text features with a small language model (summaries, smart replies): `llama-server` is
-  installed, no text model is shipped (a 0.5–1.5 B model is 0.4–1 GB).
+  installed and works (`enzimos-inference-models add <file.gguf>`), but no model ships (see the
+  measurements above); phones with 12 GB or a faster GPU path may do better.
 - Choosing another speech model (Parakeet, Moonshine: sherpa-onnx isn't built for phones yet).
