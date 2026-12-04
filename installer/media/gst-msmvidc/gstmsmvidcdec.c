@@ -23,6 +23,7 @@
 #include <gst/gst.h>
 #include <gst/video/video.h>
 #include <gst/video/gstvideodecoder.h>
+#include <gst/allocators/allocators.h>
 #include <arm_neon.h>
 
 GST_DEBUG_CATEGORY_STATIC (msmvidc_debug);
@@ -64,6 +65,14 @@ typedef struct _GstMsmVidcDec {
   GstVideoCodecState *out_state;
   /* BGRx out (converted while copying, see out_format), and its matrix */
   gboolean rgb;
+  /* Zero copy: the pictures go out as the decoder's own DMA-BUFs (WebKit's GPU-process compositor
+   * imports them); a capture buffer goes back to the decoder when the last reference to its
+   * memory is gone (`released`), unless the buffers were made again since (`gen`) */
+  gboolean dmabuf;
+  GstAllocator *dmabuf_alloc;
+  guint gen;
+  GMutex rel_lock;
+  GArray *released;             /* (gen << 8 | index) */
   const struct Mat *yuv;
   gboolean eos_seen;
   /* pictures come out as soon as the firmware has them (not only when the next input goes in):
@@ -85,12 +94,23 @@ static GstStaticPadTemplate sink_tmpl = GST_STATIC_PAD_TEMPLATE ("sink", GST_PAD
         "video/x-vp9, width=(int)[16,4096], height=(int)[16,4096]; "
         "video/x-vp8, width=(int)[16,4096], height=(int)[16,4096]"));
 static GstStaticPadTemplate src_tmpl = GST_STATIC_PAD_TEMPLATE ("src", GST_PAD_SRC, GST_PAD_ALWAYS,
-    GST_STATIC_CAPS (GST_VIDEO_CAPS_MAKE ("{ NV12, BGRx }")));
+    GST_STATIC_CAPS ("video/x-raw(memory:DMABuf), format = (string) DMA_DRM, drm-format = (string) NV12; "
+        GST_VIDEO_CAPS_MAKE ("{ NV12, BGRx }")));
+
+/* The DMA-BUF caps the decoder offers: NV12, linear */
+static GstCaps *
+dmabuf_caps (void)
+{
+  return gst_caps_from_string ("video/x-raw(memory:DMABuf), format = (string) DMA_DRM, drm-format = (string) NV12");
+}
 
 /* What the pictures come out as. NV12 (what the hardware writes, a plain copy), except in WebKit's
- * web process: its video sink without GL takes only RGB, which GStreamer's generic videoconvert
- * makes at ~1 core for 1080p; converting here while copying out of the decoder (NEON) costs
- * a fraction of that, and videoconvert passes it through. GST_MSMVIDC_FORMAT=NV12|BGRx overrides. */
+ * web process. There, where WebKit's sink takes DMA-BUFs (its GPU process composites), the
+ * decoder's own capture buffers go out as they are (linear NV12, uncached), each back to the
+ * decoder when the last reference to it is gone. Otherwise its sink without GL takes only RGB,
+ * which GStreamer's generic videoconvert makes at ~1 core for 1080p; converting here while copying
+ * out of the decoder (NEON) costs a fraction of that, and videoconvert passes it through.
+ * GST_MSMVIDC_FORMAT=NV12|BGRx|DMABUF overrides (DMABUF: where downstream takes it). */
 static gboolean
 want_rgb (void)
 {
@@ -101,7 +121,7 @@ want_rgb (void)
     int f;
     want = 0;
     if (env) {
-      want = g_ascii_strcasecmp (env, "BGRx") == 0;
+      want = g_ascii_strcasecmp (env, "BGRx") == 0 || g_ascii_strcasecmp (env, "DMABUF") == 0;
     } else if ((f = open ("/proc/self/comm", O_RDONLY | O_CLOEXEC)) >= 0) {
       if (read (f, comm, sizeof comm - 1) > 0)
         want = g_str_has_prefix (comm, "WPEWebProcess") || g_str_has_prefix (comm, "WebKitWebProces");
@@ -242,6 +262,30 @@ session_close (GstMsmVidcDec * self)
     for (p = 0; p < 2; p++)
       ion_free (&self->out[i][p]);
   self->nout = 0;
+  g_mutex_lock (&self->rel_lock);
+  self->gen++;
+  g_mutex_unlock (&self->rel_lock);
+}
+
+/* A picture handed out as a DMA-BUF: its memory is gone, the capture buffer can be filled again */
+typedef struct
+{
+  GstMsmVidcDec *self;
+  guint index, gen;
+} Release;
+
+static void
+released (gpointer data, GstMiniObject * obj)
+{
+  Release *r = data;
+  guint v = (r->gen << 8) | r->index;
+  (void) obj;
+  g_mutex_lock (&r->self->rel_lock);
+  if (r->self->released)
+    g_array_append_val (r->self->released, v);
+  g_mutex_unlock (&r->self->rel_lock);
+  gst_object_unref (r->self);
+  g_free (r);
 }
 
 static gboolean
@@ -283,6 +327,11 @@ cap_realloc (GstMsmVidcDec * self, gint cw, gint ch, gint min_count)
         ion_free (&self->out[i][p]);
     self->nout = 0;
   }
+  g_mutex_lock (&self->rel_lock);
+  self->gen++;
+  if (self->released)
+    g_array_set_size (self->released, 0);
+  g_mutex_unlock (&self->rel_lock);
   fc.type = t;
   fc.fmt.pix_mp.width = cw;
   fc.fmt.pix_mp.height = ch;
@@ -295,7 +344,8 @@ cap_realloc (GstMsmVidcDec * self, gint cw, gint ch, gint min_count)
   self->scanlines = fc.fmt.pix_mp.plane_fmt[0].reserved[0];
   ioctl (self->fd, VIDIOC_G_CTRL, &mc);
   memset (&rb, 0, sizeof rb);
-  rb.count = MIN (MAX (MAX (mc.value, min_count), 8) + 4, MAX_OUT);
+  /* (a few more when downstream holds pictures: WebKit and its compositor keep two or three) */
+  rb.count = MIN (MAX (MAX (mc.value, min_count), 8) + (self->dmabuf ? 8 : 4), MAX_OUT);
   rb.type = t;
   rb.memory = V4L2_MEMORY_USERPTR;
   if (ioctl (self->fd, VIDIOC_REQBUFS, &rb) < 0)
@@ -303,7 +353,8 @@ cap_realloc (GstMsmVidcDec * self, gint cw, gint ch, gint min_count)
   self->nout = MIN (rb.count, MAX_OUT);
   for (i = 0; i < self->nout; i++)
     for (p = 0; p < self->ncp; p++)
-      if (!ion_alloc (self, fc.fmt.pix_mp.plane_fmt[p].sizeimage, ION_FLAG_CACHED, &self->out[i][p]))
+      /* (cached where the CPU copies out; uncached as DMA-BUFs, else every GPU import cleans the caches) */
+      if (!ion_alloc (self, fc.fmt.pix_mp.plane_fmt[p].sizeimage, self->dmabuf ? 0 : ION_FLAG_CACHED, &self->out[i][p]))
         return FALSE;
   if (ioctl (self->fd, VIDIOC_STREAMON, &t) < 0)
     return FALSE;
@@ -447,8 +498,57 @@ queue_input (GstMsmVidcDec * self, guint i, GstVideoCodecFrame * frame)
   return TRUE;
 }
 
+/* The capture buffers downstream let go of go back to the decoder */
+static void
+requeue_released (GstMsmVidcDec * self)
+{
+  guint k;
+  g_mutex_lock (&self->rel_lock);
+  if (self->released && self->fd >= 0)
+    for (k = 0; k < self->released->len; k++) {
+      guint v = g_array_index (self->released, guint, k);
+      if ((v >> 8) == (self->gen & 0xffffff) && (v & 0xff) < self->nout)
+        cap_queue (self, v & 0xff);
+    }
+  if (self->released)
+    g_array_set_size (self->released, 0);
+  g_mutex_unlock (&self->rel_lock);
+}
+
+/* A picture as the decoder's DMA-BUF (no copy); *held: the capture buffer is downstream's now */
 static GstFlowReturn
-push_picture (GstMsmVidcDec * self, guint i, guint32 sfn)
+push_dmabuf (GstMsmVidcDec * self, GstVideoCodecFrame * frame, guint i, gboolean * held)
+{
+  GstVideoDecoder *dec = GST_VIDEO_DECODER (self);
+  GstBuffer *buf = gst_buffer_new ();
+  int fd = dup (self->out[i][0].fd);
+  GstMemory *mem;
+  gsize offset[GST_VIDEO_MAX_PLANES] = { 0, (gsize) self->stride * self->scanlines };
+  gint stride[GST_VIDEO_MAX_PLANES] = { self->stride, self->stride };
+  Release *r;
+
+  if (fd < 0) {
+    gst_buffer_unref (buf);
+    gst_video_decoder_drop_frame (dec, frame);
+    return GST_FLOW_ERROR;
+  }
+  mem = gst_dmabuf_allocator_alloc (self->dmabuf_alloc, fd, self->out[i][0].len);
+  r = g_new (Release, 1);
+  r->self = gst_object_ref (self);
+  r->index = i;
+  r->gen = self->gen & 0xffffff;
+  /* (the memory, not the buffer: copies of the buffer share it) */
+  gst_mini_object_weak_ref (GST_MINI_OBJECT (mem), released, r);
+  gst_buffer_append_memory (buf, mem);
+  gst_buffer_add_video_meta_full (buf, GST_VIDEO_FRAME_FLAG_NONE, GST_VIDEO_FORMAT_NV12,
+      GST_VIDEO_INFO_WIDTH (&self->out_state->info), GST_VIDEO_INFO_HEIGHT (&self->out_state->info), 2, offset, stride);
+  frame->output_buffer = buf;
+  *held = TRUE;
+  return gst_video_decoder_finish_frame (dec, frame);
+}
+
+static GstFlowReturn
+push_picture (GstMsmVidcDec * self, guint i, guint32 sfn, gboolean * held)
 {
   GstVideoDecoder *dec = GST_VIDEO_DECODER (self);
   GstVideoCodecFrame *frame = gst_video_decoder_get_frame (dec, sfn);
@@ -460,6 +560,8 @@ push_picture (GstMsmVidcDec * self, guint i, guint32 sfn)
 
   if (!frame)                   /* already pushed before a session restart */
     return GST_FLOW_OK;
+  if (self->dmabuf)
+    return push_dmabuf (self, frame, i, held);
   ret = gst_video_decoder_allocate_output_frame (dec, frame);
   if (ret != GST_FLOW_OK) {
     gst_video_decoder_drop_frame (dec, frame);
@@ -500,6 +602,7 @@ service (GstMsmVidcDec * self, int timeout_ms, GstFlowReturn * flow)
   struct v4l2_plane pl[2];
   struct v4l2_buffer b;
 
+  requeue_released (self);
   if (poll (&pf, 1, timeout_ms) <= 0)
     return TRUE;
   if (pf.revents & POLLPRI) {
@@ -536,14 +639,16 @@ service (GstMsmVidcDec * self, int timeout_ms, GstFlowReturn * flow)
       b.memory = V4L2_MEMORY_USERPTR;
       b.length = self->ncp;
       b.m.planes = pl;
+      gboolean held = FALSE;
       if (ioctl (self->fd, VIDIOC_DQBUF, &b) < 0)
         break;
       if (pl[0].bytesused && *flow == GST_FLOW_OK)
         *flow = push_picture (self, b.index,
-            (guint32) (b.timestamp.tv_sec * 1000000 + b.timestamp.tv_usec));
+            (guint32) (b.timestamp.tv_sec * 1000000 + b.timestamp.tv_usec), &held);
       if (b.flags & MSM_BUF_FLAG_EOS)
         self->eos_seen = TRUE;
-      if (!cap_queue (self, b.index))
+      /* (one handed out comes back when downstream lets go of it) */
+      if (!held && !cap_queue (self, b.index))
         return FALSE;
     }
   }
@@ -607,6 +712,12 @@ out_loop (gpointer data)
     if (fd < 0) {
       g_usleep (10000);
       continue;
+    }
+    /* (pictures downstream let go of go back first: without them the decoder may have none to fill) */
+    if (self->dmabuf && g_rec_mutex_trylock (&dec->stream_lock)) {
+      if (self->fd == fd)
+        requeue_released (self);
+      g_rec_mutex_unlock (&dec->stream_lock);
     }
     pf.fd = fd;
     pf.events = POLLIN | POLLPRI;
@@ -700,7 +811,19 @@ gst_msm_vidc_dec_set_format (GstVideoDecoder * dec, GstVideoCodecState * state)
   self->width = w;
   self->height = h;
   self->rgb = FALSE;
+  self->dmabuf = FALSE;
   if (want_rgb ()) {
+    /* zero copy first, where what follows takes DMA-BUFs (WebKit's sink, when its GPU process
+     * composites) */
+    GstCaps *dc = dmabuf_caps ();
+    GstCaps *peer = gst_pad_peer_query_caps (GST_VIDEO_DECODER_SRC_PAD (dec), dc);
+    const gchar *env = g_getenv ("GST_MSMVIDC_FORMAT");
+    self->dmabuf = peer && !gst_caps_is_empty (peer) && !(env && g_ascii_strcasecmp (env, "BGRx") == 0);
+    gst_caps_unref (dc);
+    if (peer)
+      gst_caps_unref (peer);
+  }
+  if (want_rgb () && !self->dmabuf) {
     /* only when what follows takes it (a converter passes it through) */
     GstCaps *rgb = gst_caps_new_simple ("video/x-raw", "format", G_TYPE_STRING, "BGRx", NULL);
     GstCaps *peer = gst_pad_peer_query_caps (GST_VIDEO_DECODER_SRC_PAD (dec), rgb);
@@ -712,7 +835,17 @@ gst_msm_vidc_dec_set_format (GstVideoDecoder * dec, GstVideoCodecState * state)
   self->yuv = yuv_matrix (state, h);
   out = gst_video_decoder_set_output_state (dec, self->rgb ? GST_VIDEO_FORMAT_BGRx : GST_VIDEO_FORMAT_NV12,
       w, h, state);
-  GST_INFO_OBJECT (self, "output %s", self->rgb ? "BGRx (converted here)" : "NV12");
+  if (self->dmabuf) {
+    GstVideoInfoDmaDrm drm;
+    gst_video_info_dma_drm_init (&drm);
+    drm.vinfo = out->info;
+    drm.drm_fourcc = gst_video_dma_drm_fourcc_from_format (GST_VIDEO_FORMAT_NV12);
+    drm.drm_modifier = 0;       /* DRM_FORMAT_MOD_LINEAR */
+    if (out->caps)
+      gst_caps_unref (out->caps);
+    out->caps = gst_video_info_dma_drm_to_caps (&drm);
+  }
+  GST_INFO_OBJECT (self, "output %s", self->dmabuf ? "DMA-BUF NV12 (no copy)" : self->rgb ? "BGRx (converted here)" : "NV12");
   if (self->out_state)
     gst_video_codec_state_unref (self->out_state);
   self->out_state = out;        /* its info maps the output frames */
@@ -799,6 +932,42 @@ gst_msm_vidc_dec_stop (GstVideoDecoder * dec)
   return TRUE;
 }
 
+/* DMA-BUF output brings its own buffers; the base class still wants a pool, so an empty one */
+static gboolean
+gst_msm_vidc_dec_decide_allocation (GstVideoDecoder * dec, GstQuery * query)
+{
+  if (SELF (dec)->dmabuf) {
+    GstBufferPool *pool = gst_buffer_pool_new ();
+    GstStructure *config = gst_buffer_pool_get_config (pool);
+    GstCaps *caps = NULL;
+    gst_query_parse_allocation (query, &caps, NULL);
+    gst_buffer_pool_config_set_params (config, caps, 64, 0, 0);
+    gst_buffer_pool_set_config (pool, config);
+    if (gst_query_get_n_allocation_pools (query) > 0)
+      gst_query_set_nth_allocation_pool (query, 0, pool, 64, 0, 0);
+    else
+      gst_query_add_allocation_pool (query, pool, 64, 0, 0);
+    gst_object_unref (pool);
+    return TRUE;
+  }
+  return GST_VIDEO_DECODER_CLASS (gst_msm_vidc_dec_parent_class)->decide_allocation (dec, query);
+}
+
+static void
+gst_msm_vidc_dec_finalize (GObject * obj)
+{
+  GstMsmVidcDec *self = SELF (obj);
+  g_mutex_lock (&self->rel_lock);
+  if (self->released)
+    g_array_free (self->released, TRUE);
+  self->released = NULL;
+  g_mutex_unlock (&self->rel_lock);
+  g_mutex_clear (&self->rel_lock);
+  if (self->dmabuf_alloc)
+    gst_object_unref (self->dmabuf_alloc);
+  G_OBJECT_CLASS (gst_msm_vidc_dec_parent_class)->finalize (obj);
+}
+
 static void
 gst_msm_vidc_dec_init (GstMsmVidcDec * self)
 {
@@ -810,6 +979,9 @@ gst_msm_vidc_dec_init (GstMsmVidcDec * self)
   for (i = 0; i < MAX_OUT; i++)
     for (p = 0; p < 2; p++)
       self->out[i][p].fd = -1;
+  g_mutex_init (&self->rel_lock);
+  self->released = g_array_new (FALSE, FALSE, sizeof (guint));
+  self->dmabuf_alloc = gst_dmabuf_allocator_new ();
   gst_video_decoder_set_packetized (GST_VIDEO_DECODER (self), TRUE);
 }
 
@@ -830,6 +1002,8 @@ gst_msm_vidc_dec_class_init (GstMsmVidcDecClass * klass)
   vc->finish = gst_msm_vidc_dec_finish;
   vc->drain = gst_msm_vidc_dec_drain;
   vc->flush = gst_msm_vidc_dec_flush;
+  vc->decide_allocation = gst_msm_vidc_dec_decide_allocation;
+  G_OBJECT_CLASS (klass)->finalize = gst_msm_vidc_dec_finalize;
 }
 
 static gboolean

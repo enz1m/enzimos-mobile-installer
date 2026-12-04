@@ -70,17 +70,13 @@ Open problems, roughly by importance.
 - Browser, find in page: the current match is highlighted right, but some of the other matches' marks
   are drawn small and shifted up from their words (WebKit's text-match markers; seen at 3× device scale). Not
   reproduced on 2026-11-24 on a simple page (24 matches, all marks aligned, also after scrolling).
-- Browser video: decoding is on the video hardware (msmvidcdec), and in the browser the decoder
-  hands out RGB itself (NEON, while copying the picture out), so GStreamer's generic converter no
-  longer runs: a 1080p video takes ~166 % (web, GPU and UI processes and the compositor together;
-  ~201 % before, more with software decoding). What is left is WebKit's: the browser composites in
-  its GPU process (`UseGPUProcessForCompositing`; with the web processes compositing themselves the
-  page stays blank on this GPU stack), its web processes have no GL and report accelerated
-  compositing off to the media player, so each frame is copied into fresh shared memory and
-  uploaded. Next step (a WebKit change, built on a big machine): the media player's compositing path
-  with GPU-process compositing (`CoordinatedPlatformLayerBufferVideo`, a DMA-BUF frame without a
-  copy), with DMA-BUF output from the decoder. GStreamer apps with their own sink (Videos) get the
-  whole gain (1080p: ~14 % instead of 90–180 %).
+- Browser video: the hardware decoder's frames reach the browser's GPU process as DMA-BUFs, without
+  a copy (1080p at 30 fps: ~108 % across the browser's processes and the compositor). What is left is
+  the browser window's own present (`MESA_VK_WSI_DEBUG=sw` copies the whole window into `wl_shm` at
+  every frame; the UI process ~50 %, the compositor ~20 %), as for any client that animates. A page
+  that reads frames back (a `<canvas>` drawing the video) reads uncached memory, slowly. With the web
+  processes compositing (`ENZIM_BROWSER_GPU_COMPOSITING=0`) the decoder copies out RGB as before.
+  GStreamer apps with their own sink (Videos) get NV12 (1080p: ~14 %).
 - Hardware video decoding (installer/media/gst-msmvidc) covers H.264, HEVC (8-bit), VP9 (profile 0)
   and VP8 on Qualcomm's downstream msm_vidc driver only; AV1 and 10-bit play in software. The video
   firmware is shared with Android: the element follows the driver's rules (a session waiting for a

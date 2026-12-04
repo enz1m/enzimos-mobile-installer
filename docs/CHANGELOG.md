@@ -335,6 +335,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   the country's numbers, a short worldwide list when it can't tell) and places the call only then.
 - **Keyboard, Delete held**: after 1.5 s it takes whole words (with the spaces after them, a
   punctuation mark on its own) instead of letters, until it's let go.
+- **Browser video without copies**: the hardware decoder hands its own frames (DMA-BUFs) to the
+  browser, whose GPU process draws them directly: no copy or conversion in the web process, no cache
+  flushing when the GPU takes a frame. A 1080p video at 30 fps: ~108 % across the browser's processes
+  and the compositor instead of ~165 % (the web process ~24 % instead of ~95 %, the GPU process ~12 %
+  instead of ~36 %). Browsers compositing in their web processes, and other apps, keep the copy.
 - **Browser video, less CPU**: inside the browser the hardware decoder converts its pictures to RGB
   with NEON while copying them out, instead of GStreamer's generic converter afterwards: a 1080p
   video costs ~166 % instead of ~201 % across the browser's processes (the web process 94 % instead
