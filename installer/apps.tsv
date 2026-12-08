@@ -7,7 +7,7 @@ task-manager	task-manager-app	io.github.enzui.TaskManager	Task Manager	taskmanag
 text	text-app	io.github.enzui.Text	Text	text	Utility;TextEditor;	Text editor	/usr/local/bin/enzui-app-launch /usr/local/bin/text-app
 files	files-app	io.github.enzui.Files	Files	files	System;FileManager;	Browse your files	/usr/local/bin/enzui-app-launch /usr/local/bin/files-app
 mail	mail-app	io.github.enzui.Mail	Mail	mail	Network;Email;	Email	/usr/local/bin/enzui-app-launch /usr/local/bin/mail-app
-messages	enz-messages	io.github.enzui.Messages	Chats	messages	Network;Chat;	Signal, Matrix and WhatsApp	/usr/local/bin/enzui-app-launch /usr/local/bin/enz-messages
+messages	enz-messages	io.github.enzui.Messages	Chats	messages	Network;Chat;	Texts, Signal, Matrix and WhatsApp	/usr/local/bin/enzui-app-launch /usr/local/bin/enz-messages
 video	video-app	io.github.enzui.Video	Videos	video	AudioVideo;Video;Player;	Video player	/usr/local/bin/enzui-app-launch /usr/local/bin/video-app
 music	music-app	io.github.enzui.Music	Music	music	AudioVideo;Audio;Player;	Music, radio and podcasts	/usr/local/bin/enzui-app-launch /usr/local/bin/music-app
 photos	enz-photos	io.github.enzui.Photos	Photos	photos	Graphics;Viewer;	Your photos and videos	/usr/local/bin/enzui-app-launch /usr/local/bin/enz-photos

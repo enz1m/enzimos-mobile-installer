@@ -315,6 +315,23 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Lock screen: swipe up from the bottom band**: a flick up that starts anywhere up to the
+  flashlight and lock buttons unlocks (or brings up the keypad), not only one from the very edge.
+- **The volume panel**: its window leaves room for the panel's shadow on every side (the bottom was
+  cut off), the shadow is softer, and a touch anywhere outside it closes it (and still reaches
+  what's under it), as on Android.
+- **Big sliders reach empty**: volume, brightness and the other thick sliders show no fill at 0
+  (their icon then sits on the track, in the track's ink).
+- **The Control Center follows the finger**: pulled down from the top, its edge stays under the
+  finger in both styles (it used to run ahead, about three times as fast in the Frame style).
+- **Screenshots**: the picture in the corner (with Share and Delete) is the only sign; no
+  notification as well (one still comes if a screenshot fails).
+- **Settings**: shorter second lines for Phone Link and System (they were cut off).
+- **One texting app**: the built-in Messages is gone; Chats (texts, Signal, Matrix, WhatsApp) is
+  the phone's texting app. Phone's Message buttons, search results, `sms:` links, other apps'
+  "send a text" and Android's texting notifications open the conversation in Chats; an old
+  Messages icon on Home or the dock opens Chats.
+- **No separate Contacts icon**: contacts are the Phone app's Contacts tab.
 - **Locked apps** (Settings → Security → Locked apps, with a PIN set): a chosen app opens only after
   the PIN or fingerprint, on the lock screen's own pad; it stays open until the phone locks again.
 - **Translate**: with AI on, shared text (from any app) can be put into one of the keyboard's
@@ -682,6 +699,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- **Phone services 1.9**: `org.enzim.Phone1.TextsLater` (texts the phone sends at a time, from an
+  exact alarm, whether or not the app still runs) and `org.enzim.Phone1.Blocking` (Android's blocked
+  numbers), both behind the "messages" permission.
 - **Send a text later** (Messages: the clock beside Send): in an hour, tonight or tomorrow morning;
   an exact alarm sends it even with the phone asleep (and after a reboot). Scheduled texts show at
   the end of the conversation with Cancel.
@@ -753,6 +773,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- **Chats is the texting app**: what the built-in Messages did is in its SMS account: the SIM a
+  conversation sends from (a chip beside the field with two SIMs), sending later (the clock beside
+  Send; waiting texts show over the field with Cancel), a scam warning with Block for an unknown
+  number's suspicious texts, and an Unknown filter (numbers that aren't contacts and that you
+  haven't written to). `sms:` links open the conversation, in a running Chats too.
 - All 15 apps rebased onto their upstream main (commits upstream merged in its own form dropped). Chats starts with no sample workspace on a phone (and offers Add account with no account);
   Music's empty library is centred and its player bar waits for something to play; Reader's empty
   library has Open File; Files' Trash / Network / Download Manager don't repeat their title; Calendar's
