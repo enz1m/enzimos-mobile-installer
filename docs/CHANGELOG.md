@@ -922,6 +922,10 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone widgets: bottom navigation, page headers with Back, large titles, chip bars.
 
 ## Compositor
+- **Back swipe with a bubble and a tick**: swiping in from a side edge slides out a bubble with an
+  arrow at the finger, growing toward the point where Back counts; past it a short vibration arms
+  it, pulling back disarms it. Released armed, Back; released short, the bubble slides away and
+  nothing happens. (Android's own back arrow stays off: its gesture is disabled under the shell.)
 - Swipe up from an app (Home / app switcher) follows the finger: the card's bottom edge moves exactly with
   it (it ran ~1.1x ahead) and sideways 1:1; touches are resampled to each frame's time from their own
   touchscreen timestamps (frames showed whatever batch arrived: a still frame, then a double step). Frame
