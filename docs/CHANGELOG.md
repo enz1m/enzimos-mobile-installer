@@ -315,6 +315,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Settings headings**: every page uses the home's section heading. The App Library's search
+  keeps the list from showing between the bar and the keyboard; the schedule choice reads
+  "Sunset" on one line.
 - **UI review**: Recorder, Reminders, Passwords and Clock share Phone's bold title (Clock also its
   floating tab capsule); one rounded text-field style in Settings and the built-in apps; two SIMs of
   one carrier read "SIM 1" / "SIM 2"; placeholders and choices that were cut or wrapped are shorter
@@ -778,6 +781,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- **One header style**: every app's main screen shows the same large bold title (Files, Music,
+  Mail, Remote, Photos, Reader, Store, Chats, Calculator now as Text, Videos and Task Manager);
+  sub-pages keep the back-button app bar, and Calendar, Terminal and Browser keep their working
+  headers (date navigation, the terminal, the address bar). Photos' All / Months / Years moved
+  into its ⋮ menu on the phone.
 - **Chats is the texting app**: what the built-in Messages did is in its SMS account: the SIM a
   conversation sends from (a chip beside the field with two SIMs), sending later (the clock beside
   Send; waiting texts show over the field with Cancel), a scam warning with Block for an unknown
@@ -870,6 +878,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Media playback through GStreamer (good + libav plugins).
 
 ## Framework (enzUI / enzim-iced forks)
+- **Large titles and number avatars**: a title bar's `phone_large_title` (the large title, which
+  keeps the room its text needs; extra actions fold into the menu); avatars of a phone number
+  show a person glyph instead of "+".
 - **Scrolling over a form doesn't open the keyboard**: a touch that lands on a text field and then
   travels (or that a scroll container takes over) gives the focus back; a tap still focuses.
 - **On current mainline**: the iced, enzUI and WebKit adapter forks and every app's phone branch are
