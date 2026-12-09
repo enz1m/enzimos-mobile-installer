@@ -3,10 +3,12 @@
 # app, Flatpak id, data folders, program; made from installer/flatpak/apps.tsv by the packaging),
 # installed from enzimOS Mobile's Flatpak remote for the apps' user, each taking the place of the app
 # it was before: its data moved into ~/.var/app/<id> (Flatpak's folders for it), its pacman package
-# removed, or, installed from a computer or a bundle, its program and desktop entry. An app whose Flatpak can't be installed (no network) stays as it is; the next run
-# (the installer, every system update) tries again. As root, in the Linux system.
+# removed, or, installed from a computer or a bundle, its program and desktop entry. An app whose
+# Flatpak can't be installed (no network) stays as it is; the next run (the installer, every system
+# update) tries again. As root, in the Linux system.
 #
-#   enzui-flatpak-apps          install / move over what isn't yet; prints one line per app moved
+#   enzui-flatpak-apps          install / move over what isn't yet; prints one line per app installed
+#                               or moved
 #   enzui-flatpak-apps pending  the apps still to move, one per line (nothing: all done)
 set -u
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin LANG=C.UTF-8
@@ -39,10 +41,15 @@ fi
 as_user flatpak remote-add --user --if-not-exists $REMOTE $REPOFILE >/dev/null 2>&1
 as_user flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1
 entries | while IFS=$'\t' read -r app id folders bin; do
+  fresh=0
   if ! installed "$id"; then
     as_user flatpak install --user -y --noninteractive $REMOTE "$id" >/dev/null 2>&1 || { echo "$app: not installed (kept as it was)" >&2; continue; }
+    fresh=1
   fi
-  old_copy "$app" "$bin" "$id" || continue
+  if ! old_copy "$app" "$bin" "$id"; then
+    [ $fresh = 1 ] && echo "$app"
+    continue
+  fi
   # its data where Flatpak keeps the app's (XDG_CONFIG_HOME, XDG_DATA_HOME, XDG_STATE_HOME and
   # XDG_CACHE_HOME of the sandbox); moved, never over what the Flatpak already has
   V=$H/.var/app/$id

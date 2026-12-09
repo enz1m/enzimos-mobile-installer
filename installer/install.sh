@@ -765,7 +765,7 @@ $CHROOT_PRE
 [ -x \$R/usr/local/bin/enzui-flatpak-apps ] || { say "! No enzui-flatpak-apps: the apps stay as installed"; exit 0; }
 n=\$(in_chroot /usr/local/bin/enzui-flatpak-apps 2>/dev/null | wc -l)
 left=\$(in_chroot /usr/local/bin/enzui-flatpak-apps pending | tr '\n' ' ')
-if [ -z "\$left" ]; then say "✓ enzim apps as Flatpaks (\$n moved)"; else say "! Not moved to Flatpak yet: \$left(a system update tries again)"; fi
+if [ -z "\$left" ]; then say "✓ enzim apps as Flatpaks (\$n installed now)"; else say "! Not moved to Flatpak yet: \$left(a system update tries again)"; fi
 EOF
 }
 
