@@ -39,10 +39,17 @@ mkdir -p "$W"
 # (a fixed floor, not OSTree's 3 % of the disk: a full development disk refused 40 MB writes)
 ostree config --repo="$W/repo" set core.min-free-space-size 1GB
 
-# the hardware video decoder for the media apps, built as for the system (its libraries are the
-# runtime's GStreamer)
-sh installer/media/gst-msmvidc/build.sh >/dev/null
-DECODER=installer/media/gst-msmvidc/libgstmsmvidc.so
+# the hardware video decoder for the media apps, built against the runtime's GStreamer (the SDK's
+# headers and libraries): GStreamer refuses a plugin made for a newer version than its own, and the
+# Linux system's is newer than the runtime's
+SDK=$HOST/runtime/org.freedesktop.Sdk/aarch64/$BRANCH_RT/active/files
+[ -d "$SDK" ] || die "no aarch64 SDK in $HOST (tools/flatpak/build_apps.sh --setup)"
+SDKROOT=$W/sdk-sysroot && mkdir -p "$SDKROOT" && ln -sfn "$SDK" "$SDKROOT/usr"
+DECODER=$W/libgstmsmvidc.so
+"$SCRATCH/aarch64-cc.sh" -O2 -fPIC -shared -Wall -Wno-macro-redefined -o "$DECODER" installer/media/gst-msmvidc/gstmsmvidcdec.c \
+  $(PKG_CONFIG_SYSROOT_DIR=$SDKROOT PKG_CONFIG_LIBDIR=$SDK/lib/aarch64-linux-gnu/pkgconfig:$SDK/share/pkgconfig \
+    pkg-config --cflags --libs gstreamer-video-1.0 gstreamer-allocators-1.0) -Iinstaller/media/gst-msmvidc \
+  || die "building the decoder against the runtime's GStreamer"
 
 only=" $* "
 while IFS=$'\t' read -r APP ID FOLDERS PERMS; do
