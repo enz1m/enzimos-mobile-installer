@@ -331,6 +331,12 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **A new call screen**: the caller's initials in a large circle, their name large with the number
+  and the call's time under it; the controls are big round buttons in a grid of three (solid white
+  while on: muted, speaker), End call a wide red pill. The keypad no longer squeezes everything:
+  opening it shrinks the caller to one line and takes the controls' place, with full-size keys and
+  their letters, the tones sent above them, and Hide beside End call. Incoming calls and "Call
+  ended" have the same look.
 - **enzUI's theme for sandboxed apps**: the Settings portal serves the shell's theme
   (`org.enzimos.theme`), which enzUI apps in a Flatpak read only there.
 - **phoned knows Flatpak apps**: a caller in a Flatpak sandbox is its app id (and the remote it came
