@@ -315,6 +315,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **One PIN**: the Lock Screen's PIN and Android's are the same: set, changed or removed together
+  from Security or Fingerprints (a PIN Android already had is adopted). PINs of 4–16 digits.
+  Adding a fingerprint with no PIN yet has one chosen first (it used to say every PIN was wrong).
 - **Settings headings**: every page uses the home's section heading. The App Library's search
   keeps the list from showing between the bar and the keyboard; the schedule choice reads
   "Sunset" on one line.
