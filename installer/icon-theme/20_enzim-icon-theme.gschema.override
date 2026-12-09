@@ -1,0 +1,3 @@
+# enzimOS uses its own icon theme by default (Files, GTK and other GSettings readers).
+[org.gnome.desktop.interface]
+icon-theme='enzim'

@@ -72,6 +72,9 @@ install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/org.enzim.Phone.service" "$
 install -Dm755 "$SHELL_DIR/services/enzim-phone/data/enzui-android-open" "$FS/usr/local/bin/enzui-android-open"
 install -Dm644 "$SHELL_DIR/services/enzim-phone/data/org.enzim.AndroidApps.desktop" "$FS/usr/share/applications/org.enzim.AndroidApps.desktop"
 for i in clock settings phone; do install -Dm644 "$SHELL_DIR/assets/icons/$i.svg" "$FS/usr/local/share/enzim-icons/$i.svg"; done
+# the enzim icon theme (installer/icon-theme), the default icon theme: Files' file and folder icons
+mkdir -p "$FS/usr/share/icons" && cp -a installer/icon-theme/enzim "$FS/usr/share/icons/enzim"
+install -Dm644 installer/icon-theme/20_enzim-icon-theme.gschema.override "$FS/usr/share/glib-2.0/schemas/20_enzim-icon-theme.gschema.override"
 # the launcher the apps' Exec goes through (run as the ordinary user enzui; installer/apps.tsv)
 install -Dm755 tools/dev/enzui-app-launch.sh "$FS/usr/local/bin/enzui-app-launch"
 # the Secret Service (oo7) for the apps, the browser and desktop mode, unlocked by Android's PIN

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Downloads</title>
+  <defs>
+    <filter id="enz-folder-download-drop" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dy="2" result="blur"/>
+      <feComponentTransfer in="blur" result="shadow">
+        <feFuncA type="linear" slope="0.28"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- peek folder: back + flap of the Files folder, flap top at y 56, handle line 24 x 6 at y 66;
+       content: a white sheet turned -6 deg with a green arrow pointing down into the folder -->
+  <g filter="url(#enz-folder-download-drop)">
+    <path d="M29 28 H45 Q48.5 28 51 30.5 L54.5 34 H99 A9 9 0 0 1 108 43 V64 H20 V37 A9 9 0 0 1 29 28 Z" fill="#EE8C22"/>
+    <g transform="rotate(-6 62 56)">
+      <rect x="32" y="36" width="60" height="42" rx="4" fill="#FFFFFF"/>
+      <path d="M59 41 Q59 40 60 40 H66 Q67 40 67 41 V46 H73 L63 55.5 L53 46 H59 Z" fill="#12B886" stroke="#12B886" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+    <path d="M20 65 A9 9 0 0 1 29 56 H99 A9 9 0 0 1 108 65 V95 A9 9 0 0 1 99 104 H29 A9 9 0 0 1 20 95 Z" fill="#FFB43C"/>
+  </g>
+  <rect x="52" y="66" width="24" height="6" rx="3" fill="#E58A1C"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Symbolic link emblem</title>
+  <defs>
+    <filter id="enz-emblem-symbolic-link-drop" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dy="2" result="blur"/>
+      <feComponentTransfer in="blur" result="shadow">
+        <feFuncA type="linear" slope="0.28"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- emblem: drawn to be shown at 12-24 px over a corner of a file or folder icon; ink disc r 46 with a white
+       ring of 6 so it separates from any art below, and a bold bent arrow (stroke 14, round) pointing right -->
+  <g filter="url(#enz-emblem-symbolic-link-drop)">
+    <circle cx="64" cy="64" r="46" fill="#FFFFFF"/>
+    <circle cx="64" cy="64" r="40" fill="#2B3140"/>
+  </g>
+  <path d="M44 86 V70 Q44 56 58 56 H74" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M70 38 L92 56 L70 74 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Memory Card</title>
+  <defs>
+    <filter id="enz-media-flash-drop" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dy="2" result="blur"/>
+      <feComponentTransfer in="blur" result="shadow">
+        <feFuncA type="linear" slope="0.28"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- portrait keyline; card 62 x 96 (33..95 x 16..112) with the cut corner; gold contacts at the top, white label -->
+  <g filter="url(#enz-media-flash-drop)">
+    <path d="M42 16 H78 L95 33 V103 A9 9 0 0 1 86 112 H42 A9 9 0 0 1 33 103 V25 A9 9 0 0 1 42 16 Z" fill="#2F3238"/>
+  </g>
+  <g fill="#FFB627">
+    <rect x="42" y="23" width="6" height="14" rx="2"/>
+    <rect x="52" y="23" width="6" height="14" rx="2"/>
+    <rect x="62" y="23" width="6" height="14" rx="2"/>
+    <rect x="72" y="23" width="6" height="14" rx="2"/>
+  </g>
+  <rect x="41" y="52" width="46" height="50" rx="4" fill="#FFFFFF"/>
+  <rect x="41" y="52" width="46" height="12" rx="4" fill="#FF6A3D"/>
+  <rect x="41" y="60" width="46" height="4" fill="#FF6A3D"/>
+  <g fill="#B9C3D3">
+    <rect x="48" y="74" width="30" height="4" rx="2"/>
+    <rect x="48" y="82" width="20" height="4" rx="2"/>
+  </g>
+</svg>

@@ -3,6 +3,10 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **The enzim icon theme**: the desktop's file, folder, place and app icons are the phone's icon
+  theme too (`/usr/share/icons/enzim`, the GSettings default; `installer/icon-theme`, copied from
+  the icon repository by `tools/sync_icon_theme.sh`). Files draws its folders and file types with
+  it, and Home takes an app's icon from it first, as the desktop does.
 - **Pending system updates are announced**: the shell looks twice a day (first ten minutes after it
   starts) and posts "System update available" once per set of enzUI / Linux updates; it opens
   Settings → System update. Apps update in Store and aren't announced here.
@@ -315,6 +319,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Recents shows unseen missed calls**: while Android still notifies about a missed call, Phone's
+  Recents tab carries a red dot when the app opens on Contacts or the Keypad.
+- **Gentler vibration**: each vibration is one of the motor's tuned effects at a light strength (a
+  key tap, a tick, a click, a firm click, the error's double click) instead of a buzz at full
+  strength; PIN pad digits are a key tap, as the keyboard's keys.
 - **One PIN**: the Lock Screen's PIN and Android's are the same: set, changed or removed together
   from Security or Fingerprints (a PIN Android already had is adopted). PINs of 4–16 digits.
   Adding a fingerprint with no PIN yet has one chosen first (it used to say every PIN was wrong).
@@ -710,6 +719,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- **A fingerprint that doesn't count vibrates lightly**: an unknown finger, a partial or too-fast
+  read, or the sensor locking out after too many tries plays two light ticks (once per touch).
 - **Phone services 1.9**: `org.enzim.Phone1.TextsLater` (texts the phone sends at a time, from an
   exact alarm, whether or not the app still runs) and `org.enzim.Phone1.Blocking` (Android's blocked
   numbers), both behind the "messages" permission.
@@ -784,6 +795,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- **Files keeps one header**: every folder, Places included, has the same large-title header; a
+  subfolder only adds Up before the name, so the header no longer changes size and style.
 - **One header style**: every app's main screen shows the same large bold title (Files, Music,
   Mail, Remote, Photos, Reader, Store, Chats, Calculator now as Text, Videos and Task Manager);
   sub-pages keep the back-button app bar, and Calendar, Terminal and Browser keep their working
@@ -881,6 +894,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Media playback through GStreamer (good + libav plugins).
 
 ## Framework (enzUI / enzim-iced forks)
+- **A large title after Back keeps its room**: the title bar counts the leading controls (Back) in
+  the room it reserves for a phone's large title, so "Documents" isn't cut; actions fold into ⋮ first.
 - **Large titles and number avatars**: a title bar's `phone_large_title` (the large title, which
   keeps the room its text needs; extra actions fold into the menu); avatars of a phone number
   show a person glyph instead of "+".
@@ -925,6 +940,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone widgets: bottom navigation, page headers with Back, large titles, chip bars.
 
 ## Compositor
+- **Steady bars over apps**: the strips above and below an app keep one colour, the app's own
+  solid edge (its header), applied when two samples agree; video or photos passing under the edge
+  no longer change it (a busy edge from the start gets black). The status bar's ink follows it.
 - **Back swipe with a bubble and a tick**: swiping in from a side edge slides out a bubble with an
   arrow at the finger, growing toward the point where Back counts; past it a short vibration arms
   it, pulling back disarms it. Released armed, Back; released short, the bubble slides away and

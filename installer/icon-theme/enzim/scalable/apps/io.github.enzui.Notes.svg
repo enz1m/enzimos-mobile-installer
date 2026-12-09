@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Notes</title>
+  <defs>
+    <filter id="enz-notes-drop" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dy="2" result="blur"/>
+      <feComponentTransfer in="blur" result="shadow">
+        <feFuncA type="linear" slope="0.28"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="enz-notes-top">
+      <path d="M33 22 H91 A9 9 0 0 1 100 31 V74 L76 98 H33 A9 9 0 0 1 24 89 V31 A9 9 0 0 1 33 22 Z"/>
+    </clipPath>
+    <clipPath id="enz-notes-stack">
+      <rect x="26" y="24" width="76" height="76" rx="9" transform="rotate(-8 64 62)"/>
+    </clipPath>
+  </defs>
+
+  <!-- square keyline; notes 76 x 76; back note turns -8 deg about (64 62); top note at (24 22);
+       corner lifted on the 45 deg line (100 74)-(76 98); whole drawing nudged (1 2) to centre its mass -->
+  <g transform="translate(1 2)">
+    <g filter="url(#enz-notes-drop)">
+      <rect x="26" y="24" width="76" height="76" rx="9" fill="#EDAA16" transform="rotate(-8 64 62)"/>
+      <path d="M33 22 H91 A9 9 0 0 1 100 31 V74 L76 98 H33 A9 9 0 0 1 24 89 V31 A9 9 0 0 1 33 22 Z" fill="#FCD653"/>
+    </g>
+    <rect x="24" y="22" width="76" height="12" fill="#000000" fill-opacity="0.06" clip-path="url(#enz-notes-top)"/>
+    <path d="M100 77 L79 101 Q84 87 87 84 Q91 79 100 77 Z" fill="#000000" fill-opacity="0.12" clip-path="url(#enz-notes-stack)"/>
+    <path d="M100 74 L76 98 Q78 85 81.5 81.5 Q85 78 100 74 Z" fill="#FFF0B0"/>
+    <g fill="#5A4A12" fill-opacity="0.45">
+      <rect x="34" y="44" width="44" height="4" rx="2"/>
+      <rect x="34" y="56" width="36" height="4" rx="2"/>
+      <rect x="34" y="68" width="40" height="4" rx="2"/>
+      <rect x="34" y="80" width="22" height="4" rx="2"/>
+    </g>
+  </g>
+</svg>

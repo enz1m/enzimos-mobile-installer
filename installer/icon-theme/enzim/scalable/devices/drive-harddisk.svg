@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Hard Disk</title>
+  <defs>
+    <filter id="enz-drive-harddisk-drop" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dy="2" result="blur"/>
+      <feComponentTransfer in="blur" result="shadow">
+        <feFuncA type="linear" slope="0.28"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- portrait keyline; slate body 72 x 98 (28..100 x 15..113); platter r 27 on (64 50); arm from the pivot (84 92) to the head -->
+  <g filter="url(#enz-drive-harddisk-drop)">
+    <rect x="28" y="15" width="72" height="98" rx="9" fill="#8E96A3"/>
+  </g>
+  <circle cx="64" cy="50" r="27" fill="#E6ECF4"/>
+  <circle cx="64" cy="50" r="20" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="64" cy="50" r="7" fill="#B9C3D3"/>
+  <circle cx="64" cy="50" r="2.5" fill="#E6ECF4"/>
+  <path d="M84 92 L62 66" fill="none" stroke="#2B3140" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="84" cy="92" r="8" fill="#2B3140"/>
+  <circle cx="84" cy="92" r="3" fill="#8E96A3"/>
+  <g fill="#6B7380">
+    <circle cx="36" cy="23" r="2.5"/><circle cx="92" cy="23" r="2.5"/><circle cx="36" cy="105" r="2.5"/>
+  </g>
+  <rect x="38" y="96" width="24" height="4" rx="2" fill="#6B7380"/>
+</svg>

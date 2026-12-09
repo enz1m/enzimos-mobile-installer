@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Trash</title>
+  <defs>
+    <filter id="enz-user-trash-drop" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dy="2" result="blur"/>
+      <feComponentTransfer in="blur" result="shadow">
+        <feFuncA type="linear" slope="0.28"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- portrait keyline; slate bin 68 x 72 tapering to 58 at the bottom (30..98 x 40..112), rim 80 x 14 at y 28;
+       three ribs 5 px; empty: nothing above the rim -->
+  <g filter="url(#enz-user-trash-drop)">
+    <path d="M30 40 H98 L92.6 103.6 A9 9 0 0 1 83.6 112 H44.4 A9 9 0 0 1 35.4 103.6 Z" fill="#8E96A3"/>
+    <rect x="24" y="28" width="80" height="14" rx="7" fill="#6B7380"/>
+  </g>
+  <g fill="#6B7380">
+    <rect x="47" y="52" width="5" height="48" rx="2.5"/>
+    <rect x="61.5" y="52" width="5" height="48" rx="2.5"/>
+    <rect x="76" y="52" width="5" height="48" rx="2.5"/>
+  </g>
+</svg>

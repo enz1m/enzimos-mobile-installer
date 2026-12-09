@@ -154,6 +154,9 @@ for d in "$SHELL_DIR"/crates/enz-keyboard/data/*.dict; do install -Dm644 "$d" "$
 install -Dm644 "$SHELL_DIR/data/portal/enzui-phone.portal" "$R/usr/share/xdg-desktop-portal/portals/enzui-phone.portal"
 install -Dm644 "$SHELL_DIR/data/portal/enzui-phone-portals.conf" "$R/usr/share/xdg-desktop-portal/enzui-phone-portals.conf"
 for i in clock settings phone; do install -Dm644 "$SHELL_DIR/assets/icons/$i.svg" "$R/usr/local/share/enzim-icons/$i.svg"; done
+# the enzim icon theme (installer/icon-theme), the default icon theme: Files' file and folder icons
+mkdir -p "$R/usr/share/icons" && cp -a installer/icon-theme/enzim "$R/usr/share/icons/enzim"
+install -Dm644 installer/icon-theme/20_enzim-icon-theme.gschema.override "$R/usr/share/glib-2.0/schemas/20_enzim-icon-theme.gschema.override"
 install -Dm755 tools/dev/enzui-app-launch.sh "$R/usr/local/bin/enzui-app-launch"
 install -Dm755 tools/dev/enzui-keyring.sh "$R/usr/local/bin/enzui-keyring"
 install -Dm755 installer/update/enzui-update "$R/usr/local/bin/enzui-update"

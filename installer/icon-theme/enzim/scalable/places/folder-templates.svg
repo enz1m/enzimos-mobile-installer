@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Templates</title>
+  <defs>
+    <filter id="enz-folder-templates-drop" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dy="2" result="blur"/>
+      <feComponentTransfer in="blur" result="shadow">
+        <feFuncA type="linear" slope="0.28"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- peek folder: back + flap of the Files folder, flap top at y 56, handle line 24 x 6 at y 66;
+       content: a sky ruler with ticks (-12 deg) with a coral pencil (-16 deg) in front on the left -->
+  <g filter="url(#enz-folder-templates-drop)">
+    <path d="M29 28 H45 Q48.5 28 51 30.5 L54.5 34 H99 A9 9 0 0 1 108 43 V64 H20 V37 A9 9 0 0 1 29 28 Z" fill="#EE8C22"/>
+    <g transform="rotate(-12 60 50)">
+      <rect x="28" y="43" width="64" height="13" rx="2" fill="#3AAEF5"/>
+      <g fill="#FFFFFF"><rect x="34" y="43" width="2" height="6" rx="1"/><rect x="42" y="43" width="2" height="4" rx="1"/><rect x="50" y="43" width="2" height="6" rx="1"/><rect x="58" y="43" width="2" height="4" rx="1"/><rect x="66" y="43" width="2" height="6" rx="1"/><rect x="74" y="43" width="2" height="4" rx="1"/><rect x="82" y="43" width="2" height="6" rx="1"/></g>
+    </g>
+    <g transform="rotate(-16 43 56)">
+      <rect x="37" y="36" width="11" height="40" rx="2" fill="#FF6A3D"/>
+      <rect x="37" y="36" width="11" height="7" rx="2" fill="#F57BA6"/>
+      <rect x="37" y="43" width="11" height="3" fill="#B9C3D3"/>
+    </g>
+    <path d="M20 65 A9 9 0 0 1 29 56 H99 A9 9 0 0 1 108 65 V95 A9 9 0 0 1 99 104 H29 A9 9 0 0 1 20 95 Z" fill="#FFB43C"/>
+  </g>
+  <rect x="52" y="66" width="24" height="6" rx="3" fill="#E58A1C"/>
+</svg>

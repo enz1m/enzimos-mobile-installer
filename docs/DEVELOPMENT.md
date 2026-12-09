@@ -34,6 +34,7 @@ adb's only device), `ENZ_WORKSPACE=<folder>` and `SCRATCH=<folder>`.
 | phone-shell | `tools/dev/build_shell.sh` | `tools/dev/deploy_shell.sh` |
 | enzim-phoned and `enzui-sudo` (installed as `sudo`) | `tools/dev/build_services.sh` | `tools/dev/deploy_services.sh` |
 | an enzim app | `tools/dev/build_enzui_app.sh <app>` | `tools/dev/deploy_enzim_app.sh <app>` |
+| the enzim icon theme | `tools/sync_icon_theme.sh <enzimos-icons checkout>` (copies its last commit into `installer/icon-theme`) | `tools/dev/deploy_icon_theme.sh` |
 | Venus server and client (Linux apps on the phone's own GPU driver; the client is Mesa with `tools/venus/mesa-patches`; `ENZ_GPU_SKIP="<turnip builds>"` tests it on an Adreno) | `tools/venus/build.sh` | `installer/install.sh gpu` |
 | WPE WebKit engine (the browser's) | `tools/wpe-cross/` (hours: on a big VM, see below) | `tools/dev/install_wpe.sh` |
 | Desktop mode: the enzimOS compositor (enz-hyprland + libraries + the shell's scene plugin) | `desktop/displaylink/build_desktop_compositor.sh` (~15 min from scratch; sysroot from the phone) | `desktop/displaylink/install_desktop_compositor.sh` |
