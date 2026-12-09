@@ -331,6 +331,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **No window buttons in Flatpak's GNOME apps on the phone**: the Settings portal serves GNOME's
+  `button-layout` as the shell sets it for the host's apps (none on the phone; minimize, maximize and
+  close in desktop mode). libadwaita apps had drawn their own close button.
 - **Recents shows unseen missed calls**: while Android still notifies about a missed call, Phone's
   Recents tab carries a red dot when the app opens on Contacts or the Keypad.
 - **Gentler vibration**: each vibration is one of the motor's tuned effects at a light strength (a
@@ -809,6 +812,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- **Store: Open works on the phone**: it went through `systemd-run --user`, and the phone has no
+  systemd user manager; `flatpak run` is started directly there.
+- **Store: one progress run per install**: an install with a runtime or extensions counted each from
+  0 to 100%; Flatpak's steps (2/3) now make one run. At phone width the progress takes the row under
+  the title, with Cancel at its end (it sat cramped at the left).
 - **Files keeps one header**: every folder, Places included, has the same large-title header; a
   subfolder only adds Up before the name, so the header no longer changes size and style.
 - **One header style**: every app's main screen shows the same large bold title (Files, Music,
