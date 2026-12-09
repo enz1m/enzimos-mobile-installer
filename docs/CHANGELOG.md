@@ -3,6 +3,12 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **Store opens after the app's move to `dev.enzim.mobile`**: the session bus, PulseAudio, the
+  portals and enzim-phoned outlive the shell and kept the old package's shared folder (deleted with
+  it): Store, which starts through the session bus for Flatpak, found no compositor. Each shell start
+  now stops the Linux processes whose `/androidcache` isn't the shared folder, and they start again.
+- **Sound after PulseAudio is stopped**: its microphone FIFOs left behind kept a new PulseAudio from
+  starting (no sound at all); they are removed before it starts and made again.
 - **The Android app is `dev.enzim.mobile`, release-signed**: it was `com.example.compositorapp` with
   the debug key. Updating moves it: the update (or the installer) sets the old app's settings aside
   (alarms, reminders, scheduled texts, sounds), and at the restart the module's boot script removes
