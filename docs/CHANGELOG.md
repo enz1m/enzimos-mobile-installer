@@ -725,6 +725,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- **No "Discover Trust"**: LineageOS's Trust notices (its onboarding and warnings, which open Android's
+  Settings) are hidden and dismissed; the module marks the onboarding as seen.
 - **A fingerprint that doesn't count vibrates lightly**: an unknown finger, a partial or too-fast
   read, or the sensor locking out after too many tries plays two light ticks (once per touch).
 - **Phone services 1.9**: `org.enzim.Phone1.TextsLater` (texts the phone sends at a time, from an
