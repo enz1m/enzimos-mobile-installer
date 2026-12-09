@@ -42,7 +42,7 @@ A shell '/debug_ramdisk/su -c "
   cp -f /data/local/tmp/enzui-keyboard/*.dict \$K/ && chmod 644 \$K/*.dict && chown 0:0 \$K/*.dict
   mkdir -p /data/local/tmp/chrootarch/usr/local/share/enzim-icons
   for i in '"$SHELL_ICONS"'; do mv -f /data/local/tmp/\$i.svg /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg; chmod 644 /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg && chown 0:0 /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg; done
-  am force-stop com.example.compositorapp; sleep 0.5
-  am start -n com.example.compositorapp/.CompositorActivity >/dev/null
+  am force-stop dev.enzim.mobile; sleep 0.5
+  am start -n dev.enzim.mobile/.CompositorActivity >/dev/null
 "'
 echo deployed shell

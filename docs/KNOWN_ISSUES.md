@@ -33,7 +33,6 @@ Android) is in [GAPS.md](GAPS.md).
   Android (a 1440-pixel 560 dpi screen: 360 dp across at 4×, Android's 411); Settings → Display → Scale
   picks another. Only the reference phone's 1080 × 2400 panel is tested (2× and 3×; other sizes with `wm size`), and
   other screens' layouts haven't been looked through page by page.
-- Package name is still `com.example.compositorapp`; the APK is debug-signed.
 
 ## Apps and features
 - **Contacts and calendars sync, limits**: a repeating event's exceptions made elsewhere (one

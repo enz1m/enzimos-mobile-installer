@@ -13,6 +13,9 @@
 #   ENZ_LOCAL_FORKS  1 (default): builds use the workspace's enzUI / iced / WebKit adapter / Smithay
 #                    checkouts; 0: the revisions the repos pin on GitHub
 #   SCRATCH          cross toolchain + build caches folder (see tools/dev/setup_toolchain.sh)
+#   ENZ_ANDROID_SIGNING  the Android app's release signing properties (storeFile, storePassword,
+#                    keyAlias, keyPassword; kept outside the repositories). Without it the app is
+#                    signed with the debug key, which phones running a release build won't take
 export ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 export WS=${ENZ_WORKSPACE:-$(cd "$ROOT/../.." && pwd)}
 export SHELL_DIR=$WS/os/enzimos-mobile-shell
@@ -25,6 +28,7 @@ export ENZ_LOCAL_FORKS=${ENZ_LOCAL_FORKS:-1}
 export SCRATCH=${SCRATCH:-${XDG_CACHE_HOME:-$HOME/.cache}/enzui-mobile-build}
 export DEV=${ENZ_DEVICE:-}
 export SHOTS=$ROOT/build/shots
+export ENZ_ANDROID_SIGNING=${ENZ_ANDROID_SIGNING:-${XDG_CONFIG_HOME:-$HOME/.config}/enzim/android-signing.properties}
 case $DEV in *:*) adb connect $DEV >/dev/null 2>&1;; esac
 A() { adb ${DEV:+-s $DEV} "$@"; }
 SU() { A shell "/debug_ramdisk/su -c \"$*\""; }

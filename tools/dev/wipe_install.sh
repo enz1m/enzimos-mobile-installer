@@ -23,13 +23,13 @@ M=/data/adb/modules/enzui-mobile-os
 # marked one at boot, removal flag and all)
 rm -rf /data/adb/modules_update/enzui-mobile-os
 [ -d $M ] && touch $M/remove && echo "module marked for removal"
-pm disable-user --user 0 com.example.compositorapp >/dev/null 2>&1 && echo "app disabled"
+pm disable-user --user 0 dev.enzim.mobile >/dev/null 2>&1 && echo "app disabled"
 # what starts things in the chroot again goes first: every shell supervisor (it restarts the shell, which
 # starts the session bus and PulseAudio; one per app start, the pid file names only the last) and the
 # app's root helpers (app_process: AppStream, PrivacyWatcher, …), which outlive the app
 for p in /proc/[0-9]*; do
   c=$(tr '\0' ' ' < $p/cmdline 2>/dev/null) || continue
-  case $c in *enzui-shell-supervisor*|*com.example.compositorapp.*) kill -9 ${p#/proc/} 2>/dev/null;; esac
+  case $c in *enzui-shell-supervisor*|*dev.enzim.mobile.*) kill -9 ${p#/proc/} 2>/dev/null;; esac
 done
 for i in 1 2 3 4; do
   for p in /proc/[0-9]*; do
@@ -65,6 +65,6 @@ until [ "$(A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; 
 done
 A shell "settings put global stay_on_while_plugged_in ${STAYON:-0}" >/dev/null 2>&1
 sleep 5
-A uninstall com.example.compositorapp >/dev/null 2>&1 && echo "app uninstalled"
-A shell '/debug_ramdisk/su -c "ls /data/adb/modules; pm path com.example.compositorapp; cmd role get-role-holders android.app.role.SMS"'
+A uninstall dev.enzim.mobile >/dev/null 2>&1 && echo "app uninstalled"
+A shell '/debug_ramdisk/su -c "ls /data/adb/modules; pm path dev.enzim.mobile; cmd role get-role-holders android.app.role.SMS"'
 echo "wiped"

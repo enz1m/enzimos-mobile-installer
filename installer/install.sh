@@ -60,7 +60,7 @@ SCRATCH=${SCRATCH:-${XDG_CACHE_HOME:-$HOME/.cache}/enzui-mobile-build}
 R=/data/local/tmp/chrootarch
 # from a checkout: the workspace's builds (tools/workspace.sh); from a bundle: its payload
 HOST_DIR=${ENZ_WORKSPACE:-$(cd "$ROOT/../.." && pwd)}/os/enzimos-mobile-host
-APK=$HOST_DIR/android/build/outputs/apk/debug/app-debug.apk
+APK=$HOST_DIR/android/build/outputs/apk/release/app-release.apk
 ZIP=$ROOT/build/enzui-mobile-os.zip
 # Run from an unpacked bundle (tools/release/make_bundle.sh): everything is prebuilt there
 PAYLOAD=$ROOT/payload
@@ -663,18 +663,25 @@ step_module() {
   if [ $BUNDLE = 0 ]; then
     mkdir -p "$HOST_DIR/magisk_module/system/priv-app/CompositorApp" "$ROOT/build"
     cp "$APK" "$HOST_DIR/magisk_module/system/priv-app/CompositorApp/CompositorApp.apk"
-    (cd "$HOST_DIR/magisk_module" && rm -f "$ZIP" && zip -qr9 "$ZIP" module.prop system.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh system/)
+    (cd "$HOST_DIR/magisk_module" && rm -f "$ZIP" && zip -qr9 "$ZIP" module.prop system.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system/)
   fi
   # never ship a device's dev-only files
   if unzip -l "$ZIP" | grep -E 'wifi-adb|service\.d/' >/dev/null; then die "The module zip contains dev-only files ($ZIP)."; fi
   [ $DRY = 1 ] && { echo "--- would install $APK and $ZIP"; return 0; }
+  "${ADB[@]}" push "$ZIP" /data/local/tmp/enzui-mobile-os.zip >/dev/null 2>&1
+  stage_package_move
   q "${ADB[@]}" install -r "$APK" || failed "Installing the enzUI app failed"
   ok "enzUI app installed"
-  "${ADB[@]}" push "$ZIP" /data/local/tmp/enzui-mobile-os.zip >/dev/null 2>&1
   q "${ADB[@]}" shell "$SU -c 'magisk --install-module /data/local/tmp/enzui-mobile-os.zip && rm -f /data/local/tmp/enzui-mobile-os.zip'" \
     || failed "Installing the Magisk module failed"
   ok "Magisk module installed (active after the restart)"
   module_after
+}
+
+# an enzUI app installed under its old package name: its settings set aside before the restart
+# (the module zip at /data/local/tmp/enzui-mobile-os.zip brings the script; its boot script moves them)
+stage_package_move() {
+  "${ADB[@]}" shell "$SU -c 'unzip -p /data/local/tmp/enzui-mobile-os.zip package-move.sh > /data/local/tmp/enzui-package-move.sh && sh /data/local/tmp/enzui-package-move.sh stage; rm -f /data/local/tmp/enzui-package-move.sh'" >/dev/null 2>&1 || true
 }
 
 # the app and module from the repository's enzui-mobile-android (as enzui-update applies them later)
@@ -684,6 +691,7 @@ module_from_repo() {
   local A=$R/opt/enzui/android
   q "${ADB[@]}" shell "$SU -c 'cp -f $A/CompositorApp.apk /data/local/tmp/enzui-app.apk && cp -f $A/enzui-mobile-os.zip /data/local/tmp/enzui-mobile-os.zip && chmod 644 /data/local/tmp/enzui-app.apk /data/local/tmp/enzui-mobile-os.zip'" \
     || failed "Preparing the enzUI app failed"
+  stage_package_move
   q "${ADB[@]}" shell "$SU -c 'pm install -r /data/local/tmp/enzui-app.apk; s=\$?; rm -f /data/local/tmp/enzui-app.apk; exit \$s'" || failed "Installing the enzUI app failed"
   ok "enzUI app installed ($("${ADB[@]}" shell "$SU -c 'cat $A/VERSION'" | tr -d '\r'))"
   q "${ADB[@]}" shell "$SU -c 'magisk --install-module /data/local/tmp/enzui-mobile-os.zip; s=\$?; rm -f /data/local/tmp/enzui-mobile-os.zip; exit \$s'" \
@@ -698,7 +706,7 @@ module_after() {
   # root for the app (it starts the Linux side): granted here, else Magisk asks on the first start, and
   # unanswered (nobody at the phone during the install's restart) that becomes a stored "deny": a blank
   # screen with nothing started
-  local uid; uid=$("${ADB[@]}" shell "pm list packages -U com.example.compositorapp" | tr -d '\r' | sed -n 's/.*uid:\([0-9]*\).*/\1/p' | head -1)
+  local uid; uid=$("${ADB[@]}" shell "pm list packages -U dev.enzim.mobile" | tr -d '\r' | sed -n 's/.*uid:\([0-9]*\).*/\1/p' | head -1)
   [ -n "$uid" ] || failed "The enzUI app isn't installed (Android lists no such app)"
   q "${ADB[@]}" shell "$SU -c 'magisk --sqlite \"REPLACE INTO policies (uid,policy,until,logging,notification) VALUES($uid,2,0,1,0)\"'" \
     || failed "Couldn't give the enzUI app root in Magisk"
@@ -852,12 +860,12 @@ good() { say "✓ \$*"; }
 bad_() { say "✗ \$*"; bad=1; }
 bad=0
 [ -d /data/adb/modules/enzui-mobile-os ] && good "Magisk module" || bad_ "Magisk module missing (run: install.sh module)"
-pm path com.example.compositorapp >/dev/null 2>&1 && good "enzUI app" || bad_ "enzUI app missing (run: install.sh module)"
-u=\$(pm list packages -U com.example.compositorapp | sed -n 's/.*uid:\([0-9]*\).*/\1/p' | head -1)
+pm path dev.enzim.mobile >/dev/null 2>&1 && good "enzUI app" || bad_ "enzUI app missing (run: install.sh module)"
+u=\$(pm list packages -U dev.enzim.mobile | sed -n 's/.*uid:\([0-9]*\).*/\1/p' | head -1)
 [ "\$(magisk --sqlite "SELECT policy FROM policies WHERE uid=\$u" 2>/dev/null)" = policy=2 ] && good "Root for the enzUI app" || bad_ "Magisk doesn't allow the enzUI app root (run: install.sh module)"
-cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN 2>/dev/null | grep -q compositorapp && good "enzUI is the home screen" || bad_ "enzUI isn't the home screen yet (restart the phone)"
-cmd role get-role-holders android.app.role.DIALER 2>/dev/null | grep -q compositorapp && good "enzUI handles calls" || bad_ "Calls still use Android's phone app (restart the phone)"
-cmd role get-role-holders android.app.role.SMS 2>/dev/null | grep -q compositorapp && good "enzUI handles texts" || bad_ "Texts still go to another SMS app (restart the phone)"
+cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN 2>/dev/null | grep -q dev.enzim.mobile && good "enzUI is the home screen" || bad_ "enzUI isn't the home screen yet (restart the phone)"
+cmd role get-role-holders android.app.role.DIALER 2>/dev/null | grep -q dev.enzim.mobile && good "enzUI handles calls" || bad_ "Calls still use Android's phone app (restart the phone)"
+cmd role get-role-holders android.app.role.SMS 2>/dev/null | grep -q dev.enzim.mobile && good "enzUI handles texts" || bad_ "Texts still go to another SMS app (restart the phone)"
 missing=""
 for p in $req; do chroot \$R /usr/bin/pacman -Qq \$p >/dev/null 2>&1 || missing="\$missing \$p"; done
 [ -d \$R/usr ] && [ -z "\$missing" ] && good "Linux system and packages" || bad_ "Linux packages missing:\$missing (run: install.sh packages)"
@@ -925,7 +933,7 @@ still_done() {
     rootfs) t="test -d $R/usr";;
     packages) t="test -f $R/opt/turnip/usr/lib/libvulkan_freedreno.so";;
     gpu) t="test -f $R/opt/enzui/gpu.env";;
-    module) t="test -d /data/adb/modules/enzui-mobile-os && ! test -f /data/adb/modules/enzui-mobile-os/remove && pm path com.example.compositorapp >/dev/null && ! pm list packages -d 2>/dev/null | grep -q compositorapp";;
+    module) t="test -d /data/adb/modules/enzui-mobile-os && ! test -f /data/adb/modules/enzui-mobile-os/remove && pm path dev.enzim.mobile >/dev/null && ! pm list packages -d 2>/dev/null | grep -q compositorapp";;
     enzui) t="test -x $R/usr/local/bin/phone-shell";;
     *) return 0;;
   esac

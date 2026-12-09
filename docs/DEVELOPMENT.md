@@ -28,6 +28,12 @@ adb's only device), `ENZ_WORKSPACE=<folder>` and `SCRATCH=<folder>`.
 
 ## Build and deploy
 
+The Android app (`dev.enzim.mobile`) is a release build signed with enzimOS Mobile's release key:
+`ENZ_ANDROID_SIGNING` names a properties file outside the repositories (`storeFile`, `storePassword`,
+`keyAlias`, `keyPassword`; default `~/.config/enzim/android-signing.properties`). Without it the build
+is signed with the debug key: fine for a phone that only ever had debug builds, refused by phones
+with a release build (a different signature) and by `tools/release/*` (`check_apk_signer.sh`).
+
 | What | Build | Deploy (restarts it on the phone) |
 | --- | --- | --- |
 | CompositorApp (APK + module zip) | `tools/dev/build_app.sh` | `tools/dev/deploy_app.sh` |

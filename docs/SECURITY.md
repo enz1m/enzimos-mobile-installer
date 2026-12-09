@@ -5,7 +5,7 @@ unless marked as read from the code.
 
 ## Current state
 
-- The Android app (`com.example.compositorapp`, SELinux `priv_app`) runs the compositor. Its root
+- The Android app (`dev.enzim.mobile`, SELinux `priv_app`) runs the compositor. Its root
   helpers (`*Root.java`, `VdHelper`, `PrivacyWatcher`, `AppStream`, about 47 `su` calls) run as uid 0
   in Magisk's `u:r:magisk:s0` domain. Magisk grants the app's uid root silently
   (`magisk_module/service.sh`).

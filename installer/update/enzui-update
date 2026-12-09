@@ -150,6 +150,9 @@ cmd_finish() {
     # (copies outside the chroot: Android's installer reads them from its own temp folder)
     android "cp -f $apk /data/local/tmp/enzui-update.apk && cp -f $zip /data/local/tmp/enzui-update.zip && chmod 644 /data/local/tmp/enzui-update.*" >> "$LOG" 2>&1 \
       || { status_set state=failed step= "message=Couldn't reach Android's side"; exit 1; }
+    # the Android app's settings set aside if it still has its old package name (the restart drops
+    # it: the module's boot script removes it and gives them to the new one)
+    android "unzip -p /data/local/tmp/enzui-update.zip package-move.sh > /data/local/tmp/enzui-package-move.sh && sh /data/local/tmp/enzui-package-move.sh stage; rm -f /data/local/tmp/enzui-package-move.sh" >> "$LOG" 2>&1 || true
     android "magisk --install-module /data/local/tmp/enzui-update.zip" >> "$LOG" 2>&1 \
       || { status_set state=failed step= "message=Installing the Magisk module failed"; exit 1; }
     # (the app's update stops the running app, the display with it: the restart follows at once)

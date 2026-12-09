@@ -165,7 +165,7 @@ the message instead of the carrier's voicemail and shows it as text (Live Voicem
    a privileged app `AudioManager.getCallUplinkInjectionAudioTrack()` (play into the call) and
    `getCallDownlinkExtractionAudioRecord()` (the caller's audio), with the
    `CALL_AUDIO_INTERCEPTION` permission. The app is a privileged system app already; the permission
-   goes into its manifest and `privapp-permissions-compositorapp.xml`. The reference phone's audio
+   goes into its manifest and `privapp-permissions-enzim-mobile.xml`. The reference phone's audio
    policy has both routes (`incall_music_uplink` → *Telephony Tx*, *Telephony Rx* → `voice_rx`), so
    its hardware supports it; `isPstnCallAudioInterceptable()` tells at run time.
 2. *Words:* the caller's audio goes to the shell as a pipe, as the microphone does for voice typing,

@@ -15,11 +15,11 @@ else
 fi
 rm -rf android/build/intermediates/merged_jni_libs android/build/intermediates/merged_native_libs android/build/intermediates/stripped_native_libs
 log=$(mktemp -p "${SCRATCH:-$HOME/.cache}" build_app.XXXXXX.log)
-if ! ./gradlew assembleDebug -q >"$log" 2>&1; then
+if ! ./gradlew assembleRelease -q >"$log" 2>&1; then
   # don't let a Java/Gradle failure pass silently with the previous APK still in place
   grep -E "error:|FAILED|What went wrong" -A3 "$log" | head -40
   echo "BUILD FAILED (full log: $log)"
   exit 1
 fi
 rm -f "$log"
-ls -la "$HOST_DIR/android/build/outputs/apk/debug/app-debug.apk"
+ls -la "$HOST_DIR/android/build/outputs/apk/release/app-release.apk"

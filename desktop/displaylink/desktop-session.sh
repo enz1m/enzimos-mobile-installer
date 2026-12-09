@@ -15,7 +15,7 @@
 # the app's SELinux categories (sepolicy.rule allows the connection).
 
 C=/data/local/tmp/chrootarch
-R=/data/user_de/0/com.example.compositorapp/files/shared/hypr-run
+R=/data/user_de/0/dev.enzim.mobile/files/shared/hypr-run
 SHELL_DIR=/opt/enzimos-shell
 # the Vulkan driver the installer picked (installer/gpu/select-driver.sh; zink runs GL on it), else Turnip
 GPU=$(grep -m1 "^VK_ICD_FILENAMES=" $C/opt/enzui/gpu.env 2>/dev/null)
@@ -59,7 +59,7 @@ start_hyprland() {
     # POSIX shared memory (keymaps, dmabuf format tables)
     mkdir -p $C/dev/shm
     grep -q " $C/dev/shm " /proc/mounts || mount -t tmpfs -o mode=1777,nosuid,nodev,size=256m tmpfs $C/dev/shm
-    CTX=$(ls -dZ /data/data/com.example.compositorapp | cut -d' ' -f1)
+    CTX=$(ls -dZ /data/data/dev.enzim.mobile | cut -d' ' -f1)
     grep -q " $X/pulse/native " /proc/mounts && umount -l $X/pulse/native
     rm -rf $R; mkdir -p $R; chown 1000:1000 $R; chmod 711 $R; chcon $CTX $R
     # Android mounts /proc with hidepid=2 (gid 3009 sees every process): the desktop shell checks the

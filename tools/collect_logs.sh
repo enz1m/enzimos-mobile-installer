@@ -21,13 +21,13 @@ A logcat -d -b crash > "$OUT/logcat-crash.txt" 2>&1
   echo "device: $(A shell getprop ro.product.model)"
   echo "kernel: $(A shell uname -r)"
   echo "selinux: $(A shell getenforce)"
-  echo "app: $(A shell dumpsys package com.example.compositorapp | grep -m1 lastUpdateTime | xargs)"
+  echo "app: $(A shell dumpsys package dev.enzim.mobile | grep -m1 lastUpdateTime | xargs)"
   echo "module: $(SU "cat /data/adb/modules/enzui-mobile-os/module.prop" | grep -E '^(version|versionCode)=' | xargs)"
   echo "roles: dialer=$(A shell cmd role get-role-holders android.app.role.DIALER) sms=$(A shell cmd role get-role-holders android.app.role.SMS) home=$(A shell cmd role get-role-holders android.app.role.HOME)"
   echo; echo "binaries (date, bytes):"
   A shell "/debug_ramdisk/su -c 'cd $D/usr/local/bin && for f in *; do test -f \$f && echo \$(stat -c %y \$f | cut -c1-19) \$(stat -c %s \$f) \$f; done'"
   echo; echo "free space:"; A shell df -h /data
-  echo; echo "processes:"; A shell "ps -A -o PID,ETIME,STAT,ARGS" | grep -E "phone-shell|enzim|compositorapp|-app\$|enz-" | grep -v grep
+  echo; echo "processes:"; A shell "ps -A -o PID,ETIME,STAT,ARGS" | grep -E "phone-shell|enzim|dev.enzim.mobile|-app\$|enz-" | grep -v grep
 } > "$OUT/versions.txt" 2>&1
 tar -C "$ROOT/build" -czf "$OUT.tar.gz" "logs-$STAMP" && rm -rf "$OUT"
 echo "$OUT.tar.gz ($(du -h "$OUT.tar.gz" | cut -f1)) — read it before sharing: logs can hold personal details"

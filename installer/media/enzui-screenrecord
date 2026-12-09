@@ -12,7 +12,7 @@
 set -u
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin LANG=C.UTF-8
 unset TMPDIR
-APP=com.example.compositorapp
+APP=dev.enzim.mobile
 SHARED_A=/data/user_de/0/$APP/files/shared   # the app's shared folder, as Android sees it
 SHARED=/androidcache                          # … and in the Linux system
 STATE=$SHARED/screenrecord.json
@@ -45,7 +45,7 @@ case "${1:-}" in
     [ -n "$apk" ] || { echo "the enzUI app isn't installed" >&2; exit 1; }
     name="Screen_recording_$(date +%Y%m%d_%H%M%S).mp4"
     rm -f "$STATE" "$STOP"
-    android "mkdir -p '$DIR_A'; CLASSPATH=$apk setsid app_process /system/bin com.example.compositorapp.EnzScreenRecord \
+    android "mkdir -p '$DIR_A'; CLASSPATH=$apk setsid app_process /system/bin dev.enzim.mobile.EnzScreenRecord \
       '$DIR_A/$name' $SHARED_A/screenrecord.json $SHARED_A/screenrecord.stop $audio </dev/null >/dev/null 2>/data/local/tmp/enzui-screenrecord.log &"
     for _ in $(seq 1 30); do
       case "$(field state)" in recording) exit 0;; failed) echo "$(field error)" >&2; exit 1;; esac

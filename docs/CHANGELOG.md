@@ -3,6 +3,12 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **The Android app is `dev.enzim.mobile`, release-signed**: it was `com.example.compositorapp` with
+  the debug key. Updating moves it: the update (or the installer) sets the old app's settings aside
+  (alarms, reminders, scheduled texts, sounds), and at the restart the module's boot script removes
+  the old app and gives them to the new one, which sets its alarms again; roles (home, phone, SMS,
+  browser) and permissions go to the new app as at every boot. CalDAV / CardDAV accounts stay (the
+  new app is their authenticator too). Its name in Android is "enzimOS".
 - **The enzim icon theme**: the desktop's file, folder, place and app icons are the phone's icon
   theme too (`/usr/share/icons/enzim`, the GSettings default; `installer/icon-theme`, copied from
   the icon repository by `tools/sync_icon_theme.sh`). Files draws its folders and file types with

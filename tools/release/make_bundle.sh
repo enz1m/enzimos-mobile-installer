@@ -27,7 +27,7 @@ SCRATCH=${SCRATCH:-${XDG_CACHE_HOME:-$HOME/.cache}/enzui-mobile-build}
 VER=${1:-0.1.0-preview.$(date +%Y%m%d)}
 BUNDLE=enzui-$VER
 OUT=$ROOT/build/release/$BUNDLE
-APK=$HOST_DIR/android/build/outputs/apk/debug/app-debug.apk
+APK=$HOST_DIR/android/build/outputs/apk/release/app-release.apk
 SHELL_BIN=$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/phone-shell
 PHONED=$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzim-phoned
 APPS=${ENZ_APP_TARGET:-$SCRATCH/enzim-apps-aarch64-target}/aarch64-unknown-linux-gnu/release
@@ -36,6 +36,7 @@ GPU=$ROOT/build/gpu
 
 die() { echo "error: $*" >&2; exit 1; }
 [ -f "$APK" ] || die "no APK (tools/dev/build_app.sh)"
+tools/release/check_apk_signer.sh "$APK" || die "the Android app must be signed with the release key"
 [ -f "$SHELL_BIN" ] || die "no phone-shell (tools/dev/build_shell.sh)"
 [ -f "$PHONED" ] || die "no enzim-phoned (tools/dev/build_services.sh)"
 
@@ -49,7 +50,7 @@ cp -a "$HOST_DIR/magisk_module/." "$M/"
 rm -rf "$M/system/etc/init.d" "$M/service.d" 2>/dev/null || true
 mkdir -p "$M/system/priv-app/CompositorApp" && cp "$APK" "$M/system/priv-app/CompositorApp/CompositorApp.apk"
 sed -i "s/^version=.*/version=$VER/" "$M/module.prop"
-(cd "$M" && zip -qr9 "$OUT/payload/android/enzui-mobile-os.zip" module.prop system.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh system/)
+(cd "$M" && zip -qr9 "$OUT/payload/android/enzui-mobile-os.zip" module.prop system.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system/)
 rm -rf "$M"
 if unzip -l "$OUT/payload/android/enzui-mobile-os.zip" | grep -q -E 'wifi-adb|service\.d/'; then die "the module zip contains dev-only files"; fi
 

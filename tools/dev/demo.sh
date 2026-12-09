@@ -5,7 +5,7 @@
 # launches get a scratch data / state / cache (~/.cache/enzui-demo; their config, so the theme, stays).
 # The phone's own data is never touched. Off: all back. Restarts phoned, Messages and the shell.
 . "$(dirname "$0")/env.sh"
-SH=/data/user_de/0/com.example.compositorapp/files/shared
+SH=/data/user_de/0/dev.enzim.mobile/files/shared
 CH=/data/local/tmp/chrootarch
 # SET: tools/dev/demo/<SET>.json (default demo-data; seed = all read except the newest text, no
 # notifications; calm = one notification). "data SET" swaps it live: the apps hear of a new text.

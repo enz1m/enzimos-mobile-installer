@@ -21,7 +21,7 @@ cd "$(dirname "$0")/../.."
 ROOT=$PWD
 . tools/dev/env.sh >/dev/null 2>&1 || true
 SCRATCH=${SCRATCH:-${XDG_CACHE_HOME:-$HOME/.cache}/enzui-mobile-build}
-APK=$HOST_DIR/android/build/outputs/apk/debug/app-debug.apk
+APK=$HOST_DIR/android/build/outputs/apk/release/app-release.apk
 SHELL_BIN=$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/phone-shell
 PHONED=$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzim-phoned
 APPS=${ENZ_APP_TARGET:-$SCRATCH/enzim-apps-aarch64-target}/aarch64-unknown-linux-gnu/release
@@ -34,6 +34,7 @@ STAMP=$(date -u +%Y%m%d%H%M)
 
 die() { echo "error: $*" >&2; exit 1; }
 for f in "$APK" "$SHELL_BIN" "$PHONED" "$WPE"; do [ -f "$f" ] || die "missing $f (build it first)"; done
+tools/release/check_apk_signer.sh "$APK" || die "the Android app must be signed with the release key"
 [ -f "$GPU/enz-vkprobe" ] || die "missing $GPU/enz-vkprobe (tools/gpu-probe/build.sh)"
 # a release is built from committed sources only
 for d in "$ROOT" "$SHELL_DIR" "$HOST_DIR" "$FORKS_DIR"/enzui "$FORKS_DIR"/enzim-iced "$FORKS_DIR"/enzim-webkit-rs "$APPS_DIR"/*; do
@@ -195,7 +196,7 @@ AVER=$( (sha256sum "$APK"; cd "$HOST_DIR/magisk_module" && find . -type f ! -pat
 sed -i "s/^version=.*/version=$AVER/" "$M/module.prop"
 # (fixed timestamps and order: the same inputs make the same zip)
 find "$M" -exec touch -h -d '2000-01-01 00:00:00 UTC' {} +
-(cd "$M" && find module.prop system.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh system -print | LC_ALL=C sort | zip -qX9 -@ "$WORK/enzui-mobile-os.zip")
+(cd "$M" && find module.prop system.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system -print | LC_ALL=C sort | zip -qX9 -@ "$WORK/enzui-mobile-os.zip")
 unzip -l "$WORK/enzui-mobile-os.zip" | grep -q -E 'wifi-adb|service\.d/' && die "the module zip contains dev-only files"
 install -Dm644 "$APK" "$R/opt/enzui/android/CompositorApp.apk"
 install -Dm644 "$WORK/enzui-mobile-os.zip" "$R/opt/enzui/android/enzui-mobile-os.zip"
