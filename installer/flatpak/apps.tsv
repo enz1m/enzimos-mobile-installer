@@ -1,0 +1,17 @@
+# The enzim apps shipped as Flatpaks from enzimOS Mobile's Flatpak remote (enzimos-mobile, branch
+# alpha): built by tools/flatpak/build_apps.sh, installed and moved over from their pacman package by
+# installer/flatpak/enzui-flatpak-apps. The system's own apps (Files, Terminal, Task Manager, Store,
+# the browser) stay packages in installer/apps.tsv: a sandbox would take what they are for.
+# Tab-separated: app (installer/apps.tsv), Flatpak id (its desktop id there), data folders (names
+# under ~/.config, ~/.local/share, ~/.local/state and ~/.cache, moved into ~/.var/app/<id>), the
+# sandbox's permissions beyond Wayland, the GPU and notifications (space-separated finish-args)
+text	io.github.enzui.Text	text-app	--talk-name=org.enzimos.AI1 --socket=pulseaudio --filesystem=xdg-documents --filesystem=xdg-download
+mail	io.github.enzui.Mail	mail-app	--share=network --talk-name=org.freedesktop.secrets --talk-name=org.enzimos.AI1 --filesystem=xdg-download
+messages	io.github.enzui.Messages	enz-messages	--share=network --socket=pulseaudio --talk-name=org.freedesktop.secrets --talk-name=org.enzim.Phone --filesystem=xdg-download
+video	io.github.enzui.Video	enzui-video	--share=network --socket=pulseaudio --talk-name=org.freedesktop.secrets --device=all --filesystem=xdg-videos --filesystem=~/DCIM:ro --filesystem=xdg-download:ro --own-name=org.mpris.MediaPlayer2.* --env=GST_PLUGIN_PATH=/app/lib/gstreamer-1.0
+music	io.github.enzui.Music	music-app	--share=network --socket=pulseaudio --talk-name=org.freedesktop.secrets --device=all --filesystem=xdg-music --filesystem=xdg-download:ro --own-name=org.mpris.MediaPlayer2.* --env=GST_PLUGIN_PATH=/app/lib/gstreamer-1.0
+photos	io.github.enzui.Photos	enz-photos	--share=network --socket=pulseaudio --talk-name=org.freedesktop.secrets --talk-name=org.enzimos.AI1 --talk-name=dev.enzui.Settings --talk-name=org.enzui.Share --own-name=org.enzimos.Photos --device=all --filesystem=xdg-pictures:create --filesystem=~/DCIM:create --filesystem=xdg-videos --filesystem=xdg-download:ro --env=GST_PLUGIN_PATH=/app/lib/gstreamer-1.0
+calculator	org.enzimos.Calculator	enz-calculator
+calendar	io.github.enzui.Calendar	calendar-app io.github.enzui.Calendar	--talk-name=org.enzim.Phone
+reader	io.github.enzui.Reader	reader-app	--filesystem=xdg-documents --filesystem=xdg-download
+remote	io.github.enzui.Remote	enzui-remote	--share=network --socket=pulseaudio --talk-name=org.freedesktop.secrets --system-talk-name=org.freedesktop.Avahi --socket=ssh-auth

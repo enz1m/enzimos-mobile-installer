@@ -331,6 +331,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **enzUI's theme for sandboxed apps**: the Settings portal serves the shell's theme
+  (`org.enzimos.theme`), which enzUI apps in a Flatpak read only there.
+- **phoned knows Flatpak apps**: a caller in a Flatpak sandbox is its app id (and the remote it came
+  from), so the built-in grants of Chats and Calendar hold for their Flatpaks from enzimOS Mobile's
+  remote and for no app of that id from elsewhere.
 - **No window buttons in Flatpak's GNOME apps on the phone**: the Settings portal serves GNOME's
   `button-layout` as the shell sets it for the host's apps (none on the phone; minimize, maximize and
   close in desktop mode). libadwaita apps had drawn their own close button.
@@ -812,6 +817,14 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- **The enzim apps are Flatpaks**: Text, Mail, Chats, Videos, Music, Photos, Calculator, Calendar,
+  Reader and Remote come from enzimOS Mobile's Flatpak channel (`enzimos-mobile`, alpha) and update
+  in Store, which lists them under enzim Apps; Files, Terminal, Task Manager, Store and the browser
+  stay system packages (a sandbox would take what they are for). The installer and the next system
+  update install them and move each app's data into its Flatpak folder (`enzui-flatpak-apps`); an app
+  whose Flatpak can't be installed yet stays as it was. In the sandbox the apps keep the phone's
+  theme and font, their stored passwords, the hardware video decoder (Videos, Music, Photos) and
+  their phone permissions (Chats' texts, Calendar's calendars).
 - **Store: Open works on the phone**: it went through `systemd-run --user`, and the phone has no
   systemd user manager; `flatpak run` is started directly there.
 - **Store: one progress run per install**: an install with a runtime or extensions counted each from

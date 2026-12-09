@@ -83,6 +83,13 @@ cmd_check() {
       pacman -Q "$name" >/dev/null 2>&1 || printf '%s\t%s\t-\t%s\n' "$kind" "$name" "$(pacman -Si --dbpath "$db" "$name" | sed -n 's/^Version *: //p')"
     done
   fi
+  # enzim apps still to move to their Flatpak (enzui-flatpak-apps, at the update)
+  if [ -x /usr/local/bin/enzui-flatpak-apps ]; then
+    for app in $(/usr/local/bin/enzui-flatpak-apps pending 2>/dev/null); do
+      v=$(pacman -Q "enzim-$app" 2>/dev/null | cut -d' ' -f2)
+      printf 'app\tenzim-%s\t%s\tFlatpak\n' "$app" "${v:--}"
+    done
+  fi
 }
 
 cmd_run() {
@@ -128,6 +135,12 @@ cmd_run() {
   # enzUI's new parts (a new app): installed when enzui-mobile asks for them
   if pacman -Q enzui-mobile >/dev/null 2>&1; then
     pac -S --needed enzui-mobile || fail "Installing enzUI's new parts failed"
+  fi
+  # the enzim apps that ship as Flatpaks now: installed from enzimOS Mobile's Flatpak remote in place
+  # of their packages, their data kept (enzui-flatpak-apps; an app it can't install yet stays)
+  if [ -x /usr/local/bin/enzui-flatpak-apps ]; then
+    status_set "step=Moving the enzim apps to Flatpak"
+    /usr/local/bin/enzui-flatpak-apps >> "$LOG" 2>&1 || true
   fi
   # new packages' system users and groups: pacman's hook (systemd-sysusers) fails on older Android
   # kernels; the installer's fallback makes them with shadow's tools (what exists is left alone)

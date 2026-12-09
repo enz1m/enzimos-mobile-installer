@@ -65,6 +65,10 @@ the phone and stops, with what to fix, before changing anything if something is 
    phone service, the GPU drivers, the apps and on-device AI (`enzui-mobile-ai`: speech recognition
    for voice typing, about 75 MB; docs/AI.md), as packages from the repository (`enzui-mobile` and
    what it depends on). A new install starts with the reference look (`installer/defaults`).
+   Most enzim apps (Text, Mail, Chats, Videos, Music, Photos, Calculator, Calendar, Reader, Remote)
+   are then installed as Flatpaks from enzimOS Mobile's Flatpak channel, with Flatpak's runtime from
+   Flathub the first time (about 1 GB of downloads); they update in Store. Without the network they
+   stay as the bundle installed them, and the next system update moves them.
 8. A **restart**, then 9. a **final check**. When everything checks out, adb's root is taken back
    (Magisk's grant for "Shell" removed, adb no longer running as root): left in place, any computer
    allowed to debug the phone would have root on it without a prompt. Running the installer again

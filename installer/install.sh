@@ -734,6 +734,39 @@ step_enzui() {
     bundle) enzui_from_bundle;;
     *) enzui_from_checkout;;
   esac
+  flatpak_apps
+}
+
+# The enzim apps that ship as Flatpaks (installer/flatpak/apps.tsv): from enzimOS Mobile's Flatpak
+# remote, each in place of the copy installed above (enzui-flatpak-apps: the repository's
+# enzui-mobile-flatpak has it; a bundle or a checkout brings it here). Needs the network the first
+# time (with Flatpak's runtime); without it the apps stay as installed and the next system update
+# moves them.
+flatpak_apps() {
+  [ $DRY = 1 ] && { echo "--- would install the enzim apps' Flatpaks"; return 0; }
+  if [ $SOURCE != repo ]; then
+    local list; list=$(mktemp)
+    awk -F'\t' 'NR == FNR {if ($1 !~ /^#/) bin[$1] = $2; next} $1 !~ /^#/ && NF >= 2 {print $1 "\t" $2 "\t" $3 "\t" bin[$1]}' \
+      "$ROOT/installer/apps.tsv" "$ROOT/installer/flatpak/apps.tsv" > "$list"
+    "${ADB[@]}" push "$ROOT/installer/flatpak/enzui-flatpak-apps" /data/local/tmp/enzui-flatpak-apps >/dev/null 2>&1
+    "${ADB[@]}" push "$list" /data/local/tmp/enzui-flatpak-apps.tsv >/dev/null 2>&1
+    "${ADB[@]}" push "$ROOT/installer/flatpak/enzimos-mobile.flatpakrepo" /data/local/tmp/enzimos-mobile.flatpakrepo >/dev/null 2>&1
+    rm -f "$list"
+    q run_root <<'EOF'
+install -Dm755 /data/local/tmp/enzui-flatpak-apps $R/usr/local/bin/enzui-flatpak-apps
+install -Dm644 /data/local/tmp/enzui-flatpak-apps.tsv $R/usr/local/share/enzui/flatpak-apps.tsv
+[ -f $R/usr/local/share/enzui/enzimos-mobile.flatpakrepo ] || install -Dm644 /data/local/tmp/enzimos-mobile.flatpakrepo $R/usr/local/share/enzui/enzimos-mobile.flatpakrepo
+rm -f /data/local/tmp/enzui-flatpak-apps /data/local/tmp/enzui-flatpak-apps.tsv /data/local/tmp/enzimos-mobile.flatpakrepo
+EOF
+  fi
+  info "Installing the enzim apps from enzimOS Mobile's Flatpak remote (the first time with Flatpak's runtime: a few minutes)"
+  run_root <<EOF || warn "The enzim apps' Flatpaks weren't installed: the apps stay as installed, a system update moves them"
+$CHROOT_PRE
+[ -x \$R/usr/local/bin/enzui-flatpak-apps ] || { say "! No enzui-flatpak-apps: the apps stay as installed"; exit 0; }
+n=\$(in_chroot /usr/local/bin/enzui-flatpak-apps 2>/dev/null | wc -l)
+left=\$(in_chroot /usr/local/bin/enzui-flatpak-apps pending | tr '\n' ' ')
+if [ -z "\$left" ]; then say "✓ enzim apps as Flatpaks (\$n moved)"; else say "! Not moved to Flatpak yet: \$left(a system update tries again)"; fi
+EOF
 }
 
 # everything (enzui-mobile and what it needs) from the repository

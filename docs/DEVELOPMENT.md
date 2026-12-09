@@ -113,8 +113,32 @@ home folders are the phone's real files); never print message, contact or locati
 
 Phones install and update enzUI from enzimOS Mobile's pacman repository (`enzimos-mobile`, aarch64,
 `https://mobile-packages.enzim.dev/enzimos-mobile/aarch64/`; release repo
-`enz1m/enzimos-mobile-arch-release`). Its Flatpak channel (`enzimos-mobile`, alpha) is for the
-enzim apps once they are Flatpaks; apps from elsewhere come from Flathub through Store.
+`enz1m/enzimos-mobile-arch-release`). The enzim apps that live in a sandbox well (Text, Mail,
+Chats, Videos, Music, Photos, Calculator, Calendar, Reader, Remote: `installer/flatpak/apps.tsv`)
+are Flatpaks from its Flatpak channel (`enzimos-mobile`, `https://mobile-flatpak.enzim.dev`, branch
+`alpha`) and update in Store; the system's own apps (Files, Terminal, Task Manager, Store, the
+browser) stay packages. Apps from elsewhere come from Flathub through Store.
+
+**The enzim apps as Flatpaks:**
+1. Build them for the phone (`tools/dev/build_enzui_app.sh <app>`), then
+   `tools/flatpak/build_apps.sh [app…]` → `build/flatpak-apps/repo` (unsigned, aarch64, `alpha`).
+   Nothing compiles in a Flatpak SDK: the phone build (glibc 2.38) goes on
+   `org.freedesktop.Platform` 25.08 with what the runtime lacks bundled from the sysroot
+   (`tools/flatpak/bundle_libs.py`, which refuses a library needing a newer glibc), the hardware
+   video decoder for Videos, Music and Photos, the phone's desktop entry and icon, and the app's
+   AppStream data under its phone id (`tools/flatpak/phone_metainfo.py`). The aarch64 runtime is
+   only read: `tools/flatpak/build_apps.sh --setup` installs it in `/build/mobile/flatpak-host`.
+2. A new app: its id in `deploy/approved-apps.json` and a listing in `apps/apps.json` of the release
+   checkout (`release/enzimos-mobile-flatpak-repo`, with `apps/listings/<id>/icon.png`), and the
+   approval file installed on the receiver (`/etc/enzimos-mobile-flatpak/approved-apps.json`).
+3. `ENZ_MOBILE_FLATPAK_KEY=<key dir> tools/release/publish_flatpak.sh build/flatpak-apps/repo <id>…`
+   signs and publishes them.
+On the phone `enzui-flatpak-apps` (in `enzui-mobile-flatpak`; the installer and every system update
+run it) installs them for the apps' user and moves each app's data into `~/.var/app/<id>`, then
+removes its package. In a sandbox the apps keep the phone's look through the Settings portal (the
+shell serves enzUI's theme and GNOME's window buttons there), use the Secret Service directly when
+it is visible to them (their stored passwords stay), and are told apart by `phoned` by their
+Flatpak id and the remote they came from.
 
 **Flatpak on Android kernels** (`enzui-mobile-flatpak`, which replaces Arch's `bubblewrap`): these
 kernels (4.19 here) have no user, PID or IPC namespaces, and the Linux system is a chroot.
@@ -139,7 +163,7 @@ kernels (4.19 here) have no user, PID or IPC namespaces, and the Linux system is
    `build/wpe`, `build/gpu`).
 2. `tools/release/build_packages.sh` → `build/packages`: one package per part
    (`enzui-mobile-shell`, `enzim-phone`, `enzui-mobile-android`, `enzui-mobile-gpu`,
-   `enzui-mobile-media`, `enzim-wpewebkit`, `enzim-<app>`) and `enzui-mobile`, which depends on them
+   `enzui-mobile-media`, `enzim-wpewebkit`, `enzim-<app>` for the apps that aren't Flatpaks) and `enzui-mobile`, which depends on them
    all and on `installer/packages.txt`. A package whose files are unchanged since the last release
    (`release/mobile-packages.tsv`) keeps its version and published file; others get
    `<upstream version>.<UTC yyyymmddHHMM>`. Packed here, not by makepkg: no build-machine details in

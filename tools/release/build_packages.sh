@@ -248,6 +248,11 @@ for f in tools/flatpak/*.service; do install -Dm644 "$f" "$R/usr/local/share/dbu
 FPR=$(sed -n 's/^GPGKey=//p' installer/flatpak/enzimos-mobile.flatpakrepo | base64 -d | gpg --show-keys --with-colons 2>/dev/null | awk -F: '$1=="fpr"{print $10; exit}')
 [ "$FPR" = FA18271DB0151C49404B975FCFC560D5A2825A22 ] || die "installer/flatpak/enzimos-mobile.flatpakrepo has another key ($FPR)"
 install -Dm644 installer/flatpak/enzimos-mobile.flatpakrepo "$R/usr/local/share/enzui/enzimos-mobile.flatpakrepo"
+# the enzim apps shipped as Flatpaks, installed in place of their packages by every update and the
+# installer (installer/flatpak/enzui-flatpak-apps): app, id, data folders and the program it had
+install -Dm755 installer/flatpak/enzui-flatpak-apps "$R/usr/local/bin/enzui-flatpak-apps"
+awk -F'\t' 'NR == FNR {if ($1 !~ /^#/) bin[$1] = $2; next} $1 !~ /^#/ && NF >= 2 {print $1 "\t" $2 "\t" $3 "\t" bin[$1]}' \
+  installer/apps.tsv installer/flatpak/apps.tsv | install -Dm644 /dev/stdin "$R/usr/local/share/enzui/flatpak-apps.tsv"
 printf 'provides = bubblewrap=%s\nconflict = bubblewrap\nreplaces = bubblewrap\n' "$(cat build/bwrap/VERSION)" > "$WORK/enzui-mobile-flatpak/meta"
 package enzui-mobile-flatpak "$(cat build/bwrap/VERSION)" aarch64 "enzimOS Mobile: Flatpak apps on Android kernels (patched bubblewrap, statx mount IDs)" \
   flatpak libcap
@@ -299,6 +304,8 @@ package enzui-mobile-ai-kroko 0.1 any "enzimOS Mobile: English streaming speech 
 APP_PKGS=()
 while IFS=$'\t' read -r APP BIN ID NAME ICON CAT C EXEC; do
   case $APP in ''|'#'*) continue;; esac
+  # (the apps shipped as Flatpaks aren't packages: installer/flatpak/apps.tsv)
+  awk -F'\t' -v a="$APP" '$1 == a {f = 1} END {exit !f}' installer/flatpak/apps.tsv && continue
   [ -f "$APPS/$BIN" ] || die "app $APP isn't built ($APPS/$BIN)"
   P=enzim-$APP
   R=$(stage "$P")

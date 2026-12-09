@@ -80,6 +80,12 @@ install -Dm644 installer/icon-theme/20_enzim-icon-theme.gschema.override "$FS/us
 install -Dm755 tools/dev/enzui-app-launch.sh "$FS/usr/local/bin/enzui-app-launch"
 # the Secret Service (oo7) for the apps, the browser and desktop mode, unlocked by Android's PIN
 install -Dm755 tools/dev/enzui-keyring.sh "$FS/usr/local/bin/enzui-keyring"
+# the apps that ship as Flatpaks (installer/flatpak): the installer installs them from enzimOS Mobile's
+# Flatpak remote in place of the bundle's copies (kept for an install without the network)
+install -Dm755 installer/flatpak/enzui-flatpak-apps "$FS/usr/local/bin/enzui-flatpak-apps"
+install -Dm644 installer/flatpak/enzimos-mobile.flatpakrepo "$FS/usr/local/share/enzui/enzimos-mobile.flatpakrepo"
+awk -F'\t' 'NR == FNR {if ($1 !~ /^#/) bin[$1] = $2; next} $1 !~ /^#/ && NF >= 2 {print $1 "\t" $2 "\t" $3 "\t" bin[$1]}' \
+  installer/apps.tsv installer/flatpak/apps.tsv | install -Dm644 /dev/stdin "$FS/usr/local/share/enzui/flatpak-apps.tsv"
 n=0; skipped=""
 while IFS=$'\t' read -r APP BIN ID NAME ICON CAT C EXEC; do
   case $APP in ''|'#'*) continue;; esac
