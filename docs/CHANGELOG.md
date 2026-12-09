@@ -315,6 +315,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **UI review**: Recorder, Reminders, Passwords and Clock share Phone's bold title (Clock also its
+  floating tab capsule); one rounded text-field style in Settings and the built-in apps; two SIMs of
+  one carrier read "SIM 1" / "SIM 2"; placeholders and choices that were cut or wrapped are shorter
+  (Phone Link, accounts, battery limits); the enzimOS Android app is "enzimOS" in notification
+  settings.
 - **Lock screen: swipe up from the bottom band**: a flick up that starts anywhere up to the
   flashlight and lock buttons unlocks (or brings up the keypad), not only one from the very edge.
 - **The volume panel**: its window leaves room for the panel's shadow on every side (the bottom was
@@ -865,6 +870,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Media playback through GStreamer (good + libav plugins).
 
 ## Framework (enzUI / enzim-iced forks)
+- **Scrolling over a form doesn't open the keyboard**: a touch that lands on a text field and then
+  travels (or that a scroll container takes over) gives the focus back; a tap still focuses.
 - **On current mainline**: the iced, enzUI and WebKit adapter forks and every app's phone branch are
   rebased onto their mainline, which took over much of the phone's touch work (taps against scrolls,
   pinch in the image viewer, table touches, long press in web views). New from mainline: text editors
