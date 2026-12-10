@@ -3,14 +3,16 @@
 enzUI runs on top of a rooted **LineageOS** (or AOSP-based) phone. Android stays underneath (radio,
 drivers, Android apps); enzUI becomes the home screen, dialer, SMS app and system UI.
 
-> Developer preview. Back up the phone first. Only one phone has been tested (Xiaomi Mi 10T Pro,
-> Snapdragon 865, Adreno 650). The shell lays out at the screen's size, scaled by Android's density
+> Developer preview. Back up the phone first. Tested on two phones: Xiaomi Mi 10T Pro (Snapdragon 865,
+> Adreno 650, Android 16) and Pixel 6 Pro (Google Tensor, Mali-G78, Android 17; software graphics so far). The shell lays out at the screen's size, scaled by Android's density
 > (1080 × 2400 at 3× is 360 × 800 dp); other screen sizes were tried only with `wm size` on that phone.
 
 ## 1. What you need
 
-- A phone with **Android 15 or 16**: **LineageOS 22.x** (Android 15) or **LineageOS 23.x** (Android 16), installed
-  following LineageOS's guide for it. These are the versions enzUI is tested on; the installer warns on any other and goes on.
+- A phone with **Android 15, 16 or 17**: **LineageOS 22.x**, **23.x** or **24.x**, installed following
+  LineageOS's guide for it, including its step that puts the phone on a given stock Android version
+  first (a Pixel: Google's factory image of that version). These are the versions enzUI is tested on;
+  the installer warns on any other and goes on.
   A **Qualcomm Snapdragon** phone: the shell draws with Vulkan through Mesa's Turnip driver
   (Adreno 6xx / 7xx are the likely ones to work; others fall back to a slow software driver).
 - On the phone: Settings → About phone → tap *Build number* 7 times, then Settings → System →
@@ -47,7 +49,9 @@ the phone and stops, with what to fix, before changing anything if something is 
 
 1. **Phone check**: 64-bit ARM, root / Magisk, free space, no screen lock, internet.
 2. **Root**: Magisk, from the phone's own boot image (needs Developer options → *Rooted debugging*). The original is saved on your computer first,
-   and it asks before it writes. Afterwards, open the Magisk app once and allow root for "Shell" when asked.
+   and it asks before it writes. With *Rooted debugging* the installer also finishes Magisk's setup and
+   lets adb use root itself: nothing to tap. Without it, the installer says what to do: open the Magisk
+   app once (if it asks for additional setup, tap OK: it restarts the phone) and allow root for "Shell".
    Already rooted with Magisk (before the install)? Not rooted again: the installer only lets adb use it
    (with *Rooted debugging* by itself, else you allow "Shell" in Magisk when it asks). Other root
    (KernelSU, APatch) isn't supported: the enzUI module is a Magisk module.
@@ -165,6 +169,8 @@ launcher and apps and gives the SMS role back. The rootfs stays in `/data/local/
 | --- | --- |
 | The installer stopped | It printed the reason, the log's last lines and the log's path (`build/logs/`). Fix it and run the same command again: it continues where it stopped |
 | adb gone after the restart | A screen lock was set: type the PIN on the phone, then run the installer again |
+| `fastboot` says *Write to device failed* (installing LineageOS) | A known problem of some USB 3 ports with phone bootloaders: plug the phone into another port, a USB 2 port or a hub, or use another computer |
+| Graphics: *Using lavapipe* | No GPU driver passed the test on this phone (non-Adreno GPUs so far): enzUI works, drawn in software, slower |
 | Black screen / no shell | `adb shell su -c 'tail /data/local/tmp/phone-shell.log'` (also `.prev.log`) |
 | Compositor crash | `adb logcat -s RustStdoutStderr CompositorActivity` |
 | Boot service | `/data/local/tmp/enzui-boot.log` |

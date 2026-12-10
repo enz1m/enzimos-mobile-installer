@@ -199,11 +199,12 @@ step_check() {
   rel=$("${ADB[@]}" shell getprop ro.build.version.release | tr -d '\r')
   lineage=$("${ADB[@]}" shell getprop ro.lineage.version 2>/dev/null | tr -d '\r' || true)
   info "Phone: $model ($device), Android $rel${lineage:+, LineageOS $lineage}"
-  # tested on Android 15 (LineageOS 22.x) and 16 (LineageOS 23.x): others may work, aren't tested
+  # tested on Android 15 (LineageOS 22.x), 16 (LineageOS 23.x) and 17 (LineageOS 24.x): others may
+  # work, aren't tested
   local sdk; sdk=$("${ADB[@]}" shell getprop ro.build.version.sdk | tr -d '\r')
   case $sdk in
-    35|36) ok "Android $rel: a tested version (Android 15 or 16)";;
-    *) warn "Android $rel isn't tested: enzUI is made for Android 15 (LineageOS 22.x) and 16 (LineageOS 23.x)"
+    35|36|37) ok "Android $rel: a tested version (Android 15, 16 or 17)";;
+    *) warn "Android $rel isn't tested: enzUI is made for Android 15, 16 and 17 (LineageOS 22.x to 24.x)"
        more "It may work; if something doesn't, that's the first suspect.";;
   esac
   if [ "$("${ADB[@]}" shell getprop ro.product.cpu.abi | tr -d '\r')" = arm64-v8a ]; then ok "64-bit ARM"; else
@@ -305,12 +306,14 @@ step_root() {
   [ $DRY = 1 ] && { echo "--- would back up $dev, patch it with Magisk's boot_patch.sh, ask, write it back, reboot"; return 0; }
   # Magisk's patch kit, laid out as its app does: lib*.so → the tool's name, the assets beside them
   local kit; kit=$(mktemp -d)
-  unzip -q -o "$apk" 'lib/arm64-v8a/*' 'lib/armeabi-v7a/libmagisk32.so' 'assets/*' -d "$kit" 2>/dev/null || true
+  unzip -q -o "$apk" 'lib/arm64-v8a/*' 'lib/armeabi-v7a/libmagisk*.so' 'assets/*' -d "$kit" 2>/dev/null || true
   [ -f "$kit/assets/boot_patch.sh" ] || die "$(basename "$apk") has no boot_patch.sh (an unexpected Magisk version)"
   mkdir -p "$kit/out"
   for f in "$kit"/lib/arm64-v8a/lib*.so "$kit"/lib/armeabi-v7a/libmagisk32.so; do
     [ -f "$f" ] || continue; n=$(basename "$f" .so); cp "$f" "$kit/out/${n#lib}"
   done
+  # (32-bit magisk: libmagisk32.so in older releases, the 32-bit libmagisk.so since)
+  [ -f "$kit/out/magisk32" ] || { [ -f "$kit/lib/armeabi-v7a/libmagisk.so" ] && cp "$kit/lib/armeabi-v7a/libmagisk.so" "$kit/out/magisk32"; }
   cp "$kit"/assets/boot_patch.sh "$kit"/assets/util_functions.sh "$kit"/assets/addon.d.sh "$kit"/assets/stub.apk "$kit/out/" 2>/dev/null || true
   "${ADB[@]}" shell "rm -rf /data/local/tmp/magisk-patch && mkdir -p /data/local/tmp/magisk-patch"
   "${ADB[@]}" push "$kit/out/." /data/local/tmp/magisk-patch/ >/dev/null 2>&1
@@ -381,6 +384,17 @@ grant_shell_root() {
     sleep 3
   done
   ok "Rooted ($SU)"
+}
+
+# Root for adb again when Magisk is on the phone but adb's shell may not use it: after a restart adb
+# runs as the shell user again, and Magisk's setup (its app's "additional setup") empties its list of
+# grants. Asks for nothing on the phone with Rooted debugging on.
+ensure_root() {
+  find_su && return 0
+  [ $DRY = 1 ] && return 0
+  magisk_present || return 1
+  grant_shell_root
+  find_su
 }
 
 # After a finished install adb no longer needs root: Magisk's grant for adb's shell (uid 2000, made by
@@ -900,7 +914,7 @@ step_restart() {
 
 step_verify() {
   title 9 "Final check" "Checks the install. Changes nothing."
-  find_su || die "No root: run the root step first ($0 root)."
+  ensure_root || die "No root: run the root step first ($0 root)."
   local req; req=$(sed '/^# optional:/q' "$ROOT/installer/packages.txt" | grep -v '^\s*#' | grep -v '^\s*$' | tr '\n' ' ')
   DRY=0 run_root <<EOF || failed "The final check couldn't run"
 good() { say "✓ \$*"; }
@@ -1002,6 +1016,8 @@ run_all() {
     [ "$STAYON" = null ] && STAYON=0
     "${ADB[@]}" shell "svc power stayon true" >/dev/null 2>&1 || true
     trap restore_stayon EXIT
+    # (a run after a restart: adb's root back first, so the check and the steps done before see it)
+    magisk_present && { find_su || grant_shell_root; }
   fi
   step_check
   if [ ${#BLOCKERS[@]} -gt 0 ]; then
@@ -1056,12 +1072,12 @@ case $STEP in
       echo; echo "  Ready to install: $0 all"
     fi;;
   root) step_root;;
-  rootfs) step_rootfs;;
-  packages) step_packages;;
-  gpu) step_gpu;;
-  module) step_module;;
-  enzui) step_enzui;;
-  repo) find_su || die "No root: run the root step first ($0 root)."; add_mobile_repo;;
+  rootfs) ensure_root; step_rootfs;;
+  packages) ensure_root; step_packages;;
+  gpu) ensure_root; step_gpu;;
+  module) ensure_root; step_module;;
+  enzui) ensure_root; step_enzui;;
+  repo) ensure_root || die "No root: run the root step first ($0 root)."; add_mobile_repo;;
   verify) step_verify;;
   all) run_all;;
   *) usage; die "Unknown step: $STEP";;
