@@ -5,6 +5,9 @@
 # and start sandboxes for them. The accessibility bus too (org.a11y.Bus): its configuration lets
 # only its owner and root in, so as root the apps (and Flatpak's proxy for them) were turned away.
 # (/usr/local/share/dbus-1/services, enzui-mobile-flatpak)
+# On another user's bus (the browser's own, as enzweb) there is no one to switch from: the program
+# runs as that user
+[ "$(id -u)" = 0 ] || exec "$@"
 U=enzui
 UID_=$(id -u $U) || exit 1
 R=/run/user/$UID_
