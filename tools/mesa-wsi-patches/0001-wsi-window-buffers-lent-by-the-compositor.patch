@@ -1,0 +1,328 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: enz1m <hello@enzim.dev>
+Subject: [PATCH] wsi: window buffers lent by the compositor
+
+Where the compositor's drivers import no Linux dma-buf (Android on Qualcomm:
+Adreno's EGL and Vulkan take only AHardwareBuffers), windows went to it
+through the software path, a whole-window copy per frame, which the
+compositor then uploaded again.
+
+A compositor that lends window buffers names a unix socket in
+ENZIM_BUFFER_LENDER. It allocates a swapchain's buffers itself
+(linear AHardwareBuffers) and hands out their dma-bufs with their row pitch;
+the images are made on them (an explicit linear layout, the memory imported)
+and attached as ordinary linux-dmabuf buffers, which the compositor samples
+without a copy. Where the lender answers, a software present asked for in
+MESA_VK_WSI_DEBUG is not taken (it was asked for for want of shareable
+buffers). The kernel may attach no fence to the dma-buf, so a present on a
+lent buffer waits for the GPU first, as a software present does.
+
+Requests: four u32 (op: 1 the row pitch, 2 a buffer; width, height, DRM
+fourcc); replies: an i32 status, a u32 row pitch, a u64 size, and for a
+buffer its dma-buf (SCM_RIGHTS). A swapchain keeps its connection open
+while it lives.
+---
+diff --git a/src/vulkan/wsi/wsi_common.c b/src/vulkan/wsi/wsi_common.c
+index 0a261f2a87d..7ef40f58048 100644
+--- a/src/vulkan/wsi/wsi_common.c
++++ b/src/vulkan/wsi/wsi_common.c
+@@ -88,6 +88,13 @@ wsi_device_init(struct wsi_device *wsi,
+    wsi->pdevice = pdevice;
+    wsi->supports_scanout = true;
+    wsi->sw = device_options->sw_device || (WSI_DEBUG & WSI_DEBUG_SW);
++#ifdef HAVE_LIBDRM
++   /* Software presents asked for only for want of shareable buffers: where the compositor lends
++    * window buffers, windows go to it as dma-bufs (wsi_common_drm.c)
++    */
++   if (wsi->sw && !device_options->sw_device && wsi_lender_available())
++      wsi->sw = false;
++#endif
+    wsi->wants_linear = (WSI_DEBUG & WSI_DEBUG_LINEAR) != 0;
+    wsi->x11.extra_xwayland_image = device_options->extra_xwayland_image;
+    wsi->wayland.disable_timestamps = (WSI_DEBUG & WSI_DEBUG_NOWLTS) != 0;
+@@ -859,6 +866,10 @@ void
+ wsi_destroy_image_info(const struct wsi_swapchain *chain,
+                        struct wsi_image_info *info)
+ {
++   if (info->lender_fd) {
++      close(info->lender_fd - 1);
++      info->lender_fd = 0;
++   }
+    if (info->create.pQueueFamilyIndices != NULL) {
+       vk_free(&chain->alloc, (void *)info->create.pQueueFamilyIndices);
+       info->create.pQueueFamilyIndices = NULL;
+@@ -2911,7 +2922,10 @@ wsi_common_queue_present(const struct wsi_device *wsi,
+ #endif
+       }
+ 
+-      if (wsi->sw) {
++      /* (a lent buffer too: nothing tells the compositor when the GPU is done with it, the
++       * kernel may attach no fence to the dma-buf)
++       */
++      if (wsi->sw || swapchain->image_info.lender_fd) {
+          wsi->WaitForFences(vk_device_to_handle(dev),
+                             1, &swapchain->fences[image_index], true, ~0ull);
+       }
+diff --git a/src/vulkan/wsi/wsi_common_drm.c b/src/vulkan/wsi/wsi_common_drm.c
+index dbf65b2d423..6d8b2f08bd9 100644
+--- a/src/vulkan/wsi/wsi_common_drm.c
++++ b/src/vulkan/wsi/wsi_common_drm.c
+@@ -44,6 +44,125 @@
+ #include <stdio.h>
+ #include <xf86drm.h>
+ 
++#include <sys/socket.h>
++#include <sys/un.h>
++
++/* enzimOS: window buffers the compositor lends. Where its drivers import no Linux dma-buf (Android
++ * on Qualcomm), the compositor allocates a window's buffers itself and hands out their dma-bufs on
++ * the unix socket ENZIM_BUFFER_LENDER names; images made on them are shown without a copy.
++ * Requests: four u32 (op: 1 the row pitch, 2 a buffer; width, height, DRM fourcc); replies: an i32
++ * status, a u32 row pitch, a u64 size, and for a buffer its dma-buf (SCM_RIGHTS).
++ */
++static int
++wsi_lender_connect(void)
++{
++   const char *path = getenv("ENZIM_BUFFER_LENDER");
++   if (!path || !path[0] || strlen(path) >= sizeof(((struct sockaddr_un *)0)->sun_path))
++      return -1;
++   int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
++   if (fd < 0)
++      return -1;
++   struct sockaddr_un addr = { .sun_family = AF_UNIX };
++   strcpy(addr.sun_path, path);
++   if (connect(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
++      close(fd);
++      return -1;
++   }
++   return fd;
++}
++
++bool
++wsi_lender_available(void)
++{
++   int fd = wsi_lender_connect();
++   if (fd < 0)
++      return false;
++   close(fd);
++   return true;
++}
++
++static bool
++wsi_lender_request(int fd, uint32_t op, uint32_t width, uint32_t height, uint32_t fourcc,
++                   uint32_t *pitch, uint64_t *size, int *dma_buf)
++{
++   const uint32_t req[4] = { op, width, height, fourcc };
++   if (write(fd, req, sizeof(req)) != sizeof(req))
++      return false;
++   uint8_t msg[16];
++   struct iovec iov = { .iov_base = msg, .iov_len = sizeof(msg) };
++   char cbuf[CMSG_SPACE(sizeof(int))];
++   struct msghdr hdr = {
++      .msg_iov = &iov, .msg_iovlen = 1, .msg_control = cbuf, .msg_controllen = sizeof(cbuf),
++   };
++   ssize_t n = recvmsg(fd, &hdr, MSG_CMSG_CLOEXEC | MSG_WAITALL);
++   int got = -1;
++   for (struct cmsghdr *cm = CMSG_FIRSTHDR(&hdr); cm; cm = CMSG_NXTHDR(&hdr, cm)) {
++      if (cm->cmsg_level == SOL_SOCKET && cm->cmsg_type == SCM_RIGHTS)
++         memcpy(&got, CMSG_DATA(cm), sizeof(got));
++   }
++   int32_t status;
++   memcpy(&status, msg, 4);
++   if (n != sizeof(msg) || status != 0 || (op == 2 && got < 0)) {
++      if (got >= 0)
++         close(got);
++      return false;
++   }
++   memcpy(pitch, msg + 4, 4);
++   memcpy(size, msg + 8, 8);
++   if (dma_buf)
++      *dma_buf = got;
++   else if (got >= 0)
++      close(got);
++   return true;
++}
++
++/* The DRM format of a swapchain the compositor can lend buffers for */
++static uint32_t
++wsi_lender_fourcc(VkFormat format)
++{
++   switch (format) {
++   case VK_FORMAT_B8G8R8A8_UNORM:
++   case VK_FORMAT_B8G8R8A8_SRGB:
++      return 0x34325241; /* DRM_FORMAT_ARGB8888 */
++   case VK_FORMAT_R8G8B8A8_UNORM:
++   case VK_FORMAT_R8G8B8A8_SRGB:
++      return 0x34324241; /* DRM_FORMAT_ABGR8888 */
++   default:
++      return 0;
++   }
++}
++
++/* Linear images on lent buffers: the row pitch the compositor's buffers have, as an explicit layout */
++static bool
++wsi_lender_configure(const VkSwapchainCreateInfoKHR *pCreateInfo, struct wsi_image_info *info)
++{
++   const uint32_t fourcc = wsi_lender_fourcc(pCreateInfo->imageFormat);
++   if (!fourcc)
++      return false;
++   int fd = wsi_lender_connect();
++   if (fd < 0)
++      return false;
++   uint32_t pitch;
++   uint64_t size;
++   if (!wsi_lender_request(fd, 1, pCreateInfo->imageExtent.width, pCreateInfo->imageExtent.height,
++                           fourcc, &pitch, &size, NULL)) {
++      close(fd);
++      return false;
++   }
++   info->lender_fd = fd + 1;
++   info->lender_fourcc = fourcc;
++   info->lender_layout = (VkSubresourceLayout) { .rowPitch = pitch };
++   info->drm_mod_explicit = (VkImageDrmFormatModifierExplicitCreateInfoEXT) {
++      .sType = VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT,
++      .drmFormatModifier = DRM_FORMAT_MOD_LINEAR,
++      .drmFormatModifierPlaneCount = 1,
++      .pPlaneLayouts = &info->lender_layout,
++   };
++   info->create.tiling = VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT;
++   __vk_append_struct(&info->create, &info->drm_mod_explicit);
++   return true;
++}
++
+ static VkResult
+ wsi_dma_buf_export_sync_file(int dma_buf_fd, int *sync_file_fd)
+ {
+@@ -575,6 +694,11 @@ wsi_create_native_image_mem(const struct wsi_swapchain *chain,
+                             const struct wsi_image_info *info,
+                             struct wsi_image *image);
+ 
++static VkResult
++wsi_create_lent_image_mem(const struct wsi_swapchain *chain,
++                          const struct wsi_image_info *info,
++                          struct wsi_image *image);
++
+ static VkResult
+ wsi_configure_native_image(const struct wsi_swapchain *chain,
+                            const VkSwapchainCreateInfoKHR *pCreateInfo,
+@@ -712,7 +836,14 @@ wsi_configure_native_image(const struct wsi_swapchain *chain,
+             break;
+       }
+ 
+-      if (image_modifier_count > 0) {
++      bool lent = false;
++      for (uint32_t i = 0; i < image_modifier_count && !lent; i++) {
++         if (image_modifiers[i] == DRM_FORMAT_MOD_LINEAR)
++            lent = wsi_lender_configure(pCreateInfo, info);
++      }
++      if (lent) {
++         vk_free(&chain->alloc, image_modifiers);
++      } else if (image_modifier_count > 0) {
+          info->create.tiling = VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT;
+          info->drm_mod_list = (VkImageDrmFormatModifierListCreateInfoEXT) {
+             .sType = VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_LIST_CREATE_INFO_EXT,
+@@ -730,7 +861,7 @@ wsi_configure_native_image(const struct wsi_swapchain *chain,
+       }
+    }
+ 
+-   info->create_mem = wsi_create_native_image_mem;
++   info->create_mem = info->lender_fd ? wsi_create_lent_image_mem : wsi_create_native_image_mem;
+ 
+    return VK_SUCCESS;
+ 
+@@ -853,6 +984,64 @@ wsi_create_native_image_mem(const struct wsi_swapchain *chain,
+    return VK_SUCCESS;
+ }
+ 
++/* An image's memory on a buffer the compositor lends: its dma-buf imported */
++static VkResult
++wsi_create_lent_image_mem(const struct wsi_swapchain *chain,
++                          const struct wsi_image_info *info,
++                          struct wsi_image *image)
++{
++   const struct wsi_device *wsi = chain->wsi;
++   uint32_t pitch;
++   uint64_t size;
++   int fd = -1;
++   if (!wsi_lender_request(info->lender_fd - 1, 2, info->create.extent.width,
++                           info->create.extent.height, info->lender_fourcc, &pitch, &size, &fd))
++      return VK_ERROR_OUT_OF_DEVICE_MEMORY;
++   if (pitch != info->lender_layout.rowPitch) {
++      close(fd);
++      return VK_ERROR_OUT_OF_DEVICE_MEMORY;
++   }
++
++   VkMemoryRequirements reqs;
++   wsi->GetImageMemoryRequirements(chain->device, image->image, &reqs);
++
++   int import_fd = os_dupfd_cloexec(fd);
++   if (import_fd < 0) {
++      close(fd);
++      return VK_ERROR_OUT_OF_HOST_MEMORY;
++   }
++   const VkImportMemoryFdInfoKHR import_info = {
++      .sType = VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR,
++      .handleType = VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT,
++      .fd = import_fd,
++   };
++   const VkMemoryDedicatedAllocateInfo memory_dedicated_info = {
++      .sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO,
++      .pNext = &import_info,
++      .image = image->image,
++   };
++   const VkMemoryAllocateInfo memory_info = {
++      .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
++      .pNext = &memory_dedicated_info,
++      .allocationSize = MAX2(reqs.size, size),
++      .memoryTypeIndex = wsi_select_device_memory_type(wsi, reqs.memoryTypeBits),
++   };
++   VkResult result = wsi->AllocateMemory(chain->device, &memory_info, &chain->alloc, &image->memory);
++   if (result != VK_SUCCESS) {
++      close(import_fd);
++      close(fd);
++      return result;
++   }
++
++   image->dma_buf_fd = fd;
++   image->drm_modifier = DRM_FORMAT_MOD_LINEAR;
++   image->num_planes = 1;
++   image->sizes[0] = size;
++   image->row_pitches[0] = pitch;
++   image->offsets[0] = 0;
++   return VK_SUCCESS;
++}
++
+ #define WSI_PRIME_LINEAR_STRIDE_ALIGN 256
+ 
+ static VkResult
+diff --git a/src/vulkan/wsi/wsi_common_private.h b/src/vulkan/wsi/wsi_common_private.h
+index 58b592a481c..26b7b1b14c4 100644
+--- a/src/vulkan/wsi/wsi_common_private.h
++++ b/src/vulkan/wsi/wsi_common_private.h
+@@ -118,6 +118,14 @@ struct wsi_image_info {
+    /* For buffer blit images, the linear stride in bytes */
+    uint32_t linear_stride;
+ 
++   /* Window buffers the compositor lends (wsi_common_drm.c): its connection + 1 (0: none), the
++    * images' DRM format and their explicit linear layout
++    */
++   int lender_fd;
++   uint32_t lender_fourcc;
++   VkSubresourceLayout lender_layout;
++   VkImageDrmFormatModifierExplicitCreateInfoEXT drm_mod_explicit;
++
+    /* For buffer blit images, the size of the buffer in bytes */
+    uint64_t linear_size;
+ 
+@@ -440,6 +448,9 @@ wsi_configure_image(const struct wsi_swapchain *chain,
+                     const VkSwapchainCreateInfoKHR *pCreateInfo,
+                     VkExternalMemoryHandleTypeFlags handle_types,
+                     struct wsi_image_info *info);
++bool
++wsi_lender_available(void);
++
+ void
+ wsi_destroy_image_info(const struct wsi_swapchain *chain,
+                        struct wsi_image_info *info);
+-- 
+2.47.0

@@ -48,6 +48,15 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   background), then offers *Restart enzUI* or, when the Android app changed, *Restart to finish*
   (installs it on Android's side and restarts the phone). Folders the installer had unpacked with
   its builder's uid (owned by the chroot's `alarm` user) are root's again.
+- **Windows go to the compositor without a copy on Snapdragon phones**: Qualcomm's Android drivers
+  import no Linux dma-buf (EGL and Vulkan take only AHardwareBuffers), so every app presented
+  through Mesa's software path, a whole-window copy per frame, uploaded again by the compositor. The
+  compositor now lends window buffers: it allocates a swapchain's buffers as linear AHardwareBuffers
+  and hands out their dma-bufs on `enzim-buffers` (next to the Wayland socket); our Mesa builds
+  (tools/mesa-wsi-patches, named by `ENZIM_BUFFER_LENDER` in gpu.env) make the swapchain images on
+  them, and the compositor samples them in place. A present waits for the GPU first (this kernel
+  attaches no fence to a dma-buf), as the software path did. Mesa builds without the patch (Flatpak
+  runtimes, the legacy Turnip) present as before.
 - **The browser hands its window to the compositor without a copy on Mali phones**: it presented
   through Mesa's software path (`MESA_VK_WSI_DEBUG=sw`), a whole-window copy into shared memory per
   frame, which the compositor then uploaded again. On Venus it now presents dma-bufs, and the

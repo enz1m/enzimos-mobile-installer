@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: enz1m <hello@enzim.dev>
+Subject: [PATCH 5/5] venus: acquire with imported swapchain memory
+
+A swapchain image's memory may be imported (a buffer the compositor lent)
+and then records no image: the acquire dereferenced it.
+---
+diff --git a/src/virtio/vulkan/vn_wsi.c b/src/virtio/vulkan/vn_wsi.c
+index 0721e05ce91..051dd04dd44 100644
+--- a/src/virtio/vulkan/vn_wsi.c
++++ b/src/virtio/vulkan/vn_wsi.c
+@@ -919,7 +919,8 @@ vn_AcquireNextImage2KHR(VkDevice device,
+       struct vn_device_memory *mem = vn_device_memory_from_handle(mem_handle);
+       struct vn_image *img = mem->dedicated_img;
+ 
+-      if (img->wsi.is_prime_blit_src)
++      /* (imported memory, a buffer the compositor lent, records no image) */
++      if (img && img->wsi.is_prime_blit_src)
+          mem = img->wsi.blit_mem;
+ 
+       /* Only image buffer blit is tracked (both cpu and prime), so we use if
+-- 
+2.47.0

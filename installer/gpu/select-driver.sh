@@ -169,8 +169,11 @@ fi
   echo "VK_ICD_FILENAMES=$(icd $best)"
   extra_env "$best"
   echo "WGPU_BACKEND=vulkan"
-  # (Android's display, not DRM: Mesa's software WSI path)
+  # (Android's display, not DRM: Mesa's software WSI path, for the Mesa builds that don't know
+  # the compositor's lent window buffers; ours take those, without a copy, where it lends them:
+  # tools/mesa-wsi-patches)
   echo "MESA_VK_WSI_DEBUG=sw"
+  echo "ENZIM_BUFFER_LENDER=/androidcache/enzim-buffers"
   # per-chip extras (quirks.tsv beside this script)
   if [ -f $D/quirks.tsv ] && [ -n "$model" ]; then
     grep -v '^#' $D/quirks.tsv | while IFS='	' read -r pat drv env; do

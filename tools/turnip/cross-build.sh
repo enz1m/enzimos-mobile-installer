@@ -9,6 +9,7 @@
 #                                 a release yet
 #     turnip-legacy  mesa-25.0.7  an older release for phones whose kernel the newest Turnip trips on
 #     venus          <release> virtio   the Venus client, with tools/venus/mesa-patches applied
+#   (every build gets tools/mesa-wsi-patches where they apply: window buffers the compositor lends)
 #                                       (tools/venus/build.sh builds it)
 #   → build/gpu/<name>-aarch64.tar.zst (opt/<name>/…; installed and tried by the installer's `gpu` step)
 set -euo pipefail
@@ -39,6 +40,15 @@ if [ -n "$PATCHES" ]; then
   for p in "$PATCHES"/*.patch; do git -C "$SRC" apply "$p" || { echo "$(basename "$p") doesn't apply to $REF"; exit 1; }; done
   DESC="$DESC+$(ls "$PATCHES"/*.patch | wc -l) patches"
 fi
+# every build: the WSI's lent window buffers (tools/mesa-wsi-patches; a release they don't apply to
+# presents as before, through the software path)
+for p in "$HERE"/../mesa-wsi-patches/*.patch; do
+  if git -C "$SRC" apply --check "$p" 2>/dev/null; then
+    git -C "$SRC" apply "$p" && DESC="$DESC+$(basename "$p" .patch | cut -d- -f2-3)"
+  else
+    echo "note: $(basename "$p") doesn't apply to $REF: built without it"
+  fi
+done
 
 # the protocol XML files (the sysroot has only the chroot's .pc for them): the same release, fetched
 WPV=$(sed -n 's/^Version: *//p' "$SYS/usr/share/pkgconfig/wayland-protocols.pc")

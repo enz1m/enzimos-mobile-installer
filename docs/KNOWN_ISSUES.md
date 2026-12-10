@@ -102,8 +102,9 @@ Android) is in [GAPS.md](GAPS.md).
   (`ICED_IDLE_FPS`), a 60 fps video included; with the cap lifted a Tensor phone shows ~40 of 60,
   with the window presented as a dma-buf too: the limit is before the present, between WebKit's
   GPU process and the browser.
-- Window presents on Adreno (Turnip) still copy: Qualcomm's EGL refuses Linux dma-bufs, so apps
-  there keep `MESA_VK_WSI_DEBUG=sw` (a whole-window copy per frame).
+- Window presents still copy for apps with a Mesa of their own (Flatpak runtimes) and on phones
+  that get the legacy Turnip: they don't know the compositor's lent buffers and present through
+  `MESA_VK_WSI_DEBUG=sw` (a whole-window copy per frame).
 - Browser (as `enzweb`): downloads
   land in `/home/enzweb/Downloads` and the shell copies each finished one into `~/Downloads`
   (`web_downloads.rs`), so a download takes its space twice until the browser's copy is removed; no
