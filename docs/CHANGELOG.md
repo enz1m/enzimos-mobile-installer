@@ -48,6 +48,14 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   background), then offers *Restart enzUI* or, when the Android app changed, *Restart to finish*
   (installs it on Android's side and restarts the phone). Folders the installer had unpacked with
   its builder's uid (owned by the chroot's `alarm` user) are root's again.
+- **Hardware video decoding on Google Tensor**: a GStreamer element of our own
+  (installer/media/gst-mfc, `mfcdec`) drives Samsung's MFC through its downstream V4L2 driver
+  (DMA-BUF-only queues, which GStreamer's own V4L2 decoders can't use): H.264, HEVC (8-bit), VP9
+  (profile 0) and VP8. In the browser its pictures go to WebKit's GPU process as DMA-BUFs, without a
+  copy; before, every frame was decoded in software and converted to RGB on the CPU. 1080p in the
+  browser on a Tensor phone: 30 fps on screen for 30 fps video (was ~19), the web process ~12 % of a
+  core (was 90–155 %). The launchers give the apps' users the decoder node: an ACL, or where the
+  device filesystem has none (Tensor phones'), the node's Android group, which owns the codec nodes only.
 - **The browser paints pages on the GPU on Mali phones**: WebKit's GPU process draws into buffers the
   browser's window shows without copies, which needs GL that shares them (dma-bufs); MaliSX2's GL
   doesn't, so where MaliSX2 is the driver the installer also tests Venus and names it for the browser

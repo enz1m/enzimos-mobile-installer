@@ -91,10 +91,15 @@ Android) is in [GAPS.md](GAPS.md).
   that reads frames back (a `<canvas>` drawing the video) reads uncached memory, slowly. With the web
   processes compositing (`ENZIM_BROWSER_GPU_COMPOSITING=0`) the decoder copies out RGB as before.
   GStreamer apps with their own sink (Videos) get NV12 (1080p: ~14 %).
-- Hardware video decoding (installer/media/gst-msmvidc) covers H.264, HEVC (8-bit), VP9 (profile 0)
-  and VP8 on Qualcomm's downstream msm_vidc driver only; AV1 and 10-bit play in software. The video
-  firmware is shared with Android: the element follows the driver's rules (a session waiting for a
-  size change is never closed), as a firmware restart drops every Android codec session too.
+- Hardware video decoding covers H.264, HEVC (8-bit), VP9 (profile 0) and VP8 on Qualcomm's
+  downstream msm_vidc driver (installer/media/gst-msmvidc) and Samsung's MFC on Google Tensor
+  (installer/media/gst-mfc); AV1 and 10-bit play in software (Tensor's AV1 block, `/dev/bigocean`,
+  has no element yet). Qualcomm's video firmware is shared with Android: msmvidcdec follows the
+  driver's rules (a session waiting for a size change is never closed), as a firmware restart drops
+  every Android codec session too.
+- Browser video at 60 fps: the browser draws at most 30 frames a second while nobody touches it
+  (`ICED_IDLE_FPS`), a 60 fps video included; with the cap lifted a Tensor phone shows ~40 of 60
+  (the window's present, `MESA_VK_WSI_DEBUG=sw`, is the next limit).
 - Browser (as `enzweb`): downloads
   land in `/home/enzweb/Downloads` and the shell copies each finished one into `~/Downloads`
   (`web_downloads.rs`), so a download takes its space twice until the browser's copy is removed; no

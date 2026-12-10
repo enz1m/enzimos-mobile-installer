@@ -63,6 +63,7 @@ install -Dm755 "${SHELL_BIN%/*}/enzui-screensaver-relay" "$FS/usr/local/bin/enzu
 for d in "$SHELL_DIR"/crates/enz-keyboard/data/*.dict; do install -Dm644 "$d" "$FS/usr/local/share/enzui-keyboard/${d##*/}"; done
 # hardware video decoding for GStreamer (installer/media/gst-msmvidc; the browser, Videos)
 sh installer/media/gst-msmvidc/build.sh && install -Dm755 installer/media/gst-msmvidc/libgstmsmvidc.so "$FS/usr/lib/gstreamer-1.0/libgstmsmvidc.so"
+sh installer/media/gst-mfc/build.sh && install -Dm755 installer/media/gst-mfc/libgstmfc.so "$FS/usr/lib/gstreamer-1.0/libgstmfc.so"
 install -Dm644 "$SHELL_DIR/data/portal/enzui-phone.portal" "$FS/usr/share/xdg-desktop-portal/portals/enzui-phone.portal"
 install -Dm644 "$SHELL_DIR/data/portal/enzui-phone-portals.conf" "$FS/usr/share/xdg-desktop-portal/enzui-phone-portals.conf"
 install -Dm755 "$PHONED" "$FS/usr/local/bin/enzim-phoned"

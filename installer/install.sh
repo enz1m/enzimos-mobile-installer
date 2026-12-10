@@ -82,7 +82,7 @@ MOBILE_KEY_URL=https://mobile-packages.enzim.dev/enzimos-mobile-packages.asc
 MOBILE_KEY_FPR=E3F30813AD75A570560223CFD7043C9CAA482C68
 # files of enzUI's packages a phone may have from before they were packages (installed from a
 # computer): taken over by the packages
-ADOPT=(--overwrite '/usr/local/*' --overwrite '/opt/*' --overwrite '/usr/lib/gstreamer-1.0/libgstmsmvidc.so'
+ADOPT=(--overwrite '/usr/local/*' --overwrite '/opt/*' --overwrite '/usr/lib/gstreamer-1.0/libgstmsmvidc.so' --overwrite '/usr/lib/gstreamer-1.0/libgstmfc.so'
   --overwrite '/etc/ld.so.conf.d/usr-local.conf' --overwrite '/usr/share/applications/*'
   --overwrite '/usr/share/dbus-1/services/org.enzim.Phone.service' --overwrite '/usr/share/xdg-desktop-portal/*')
 ALARM_URL=http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz

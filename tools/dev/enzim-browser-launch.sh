@@ -31,10 +31,22 @@ if [ -d "$G" ] && [ "$(cat "$G/driver" 2>/dev/null)" != "${ENZ_GPU_DRIVER:-} ${V
 fi
 if [ "$(id -u)" = 0 ]; then
   mkdir -p "$R" && chown "$U:$U" "$R" && chmod 700 "$R"
-  # hardware video decoding (GStreamer's msmvidcdec): the decoder node is Android's camera group's;
-  # the browser's user gets that node alone (its camera nodes stay closed), again each launch (the
-  # ACL goes with a reboot)
-  [ -c /dev/video32 ] && setfacl -m "u:$U:rw" /dev/video32 2>/dev/null
+  # hardware video decoding (GStreamer's msmvidcdec, mfcdec): the decoder nodes are Android's media
+  # groups'; the browser's user gets those nodes alone (camera nodes stay closed), again each launch
+  # (the ACL goes with a reboot). Qualcomm: /dev/video32; Google Tensor: the node named s5p-mfc-dec
+  # (a node's ACL; where the device filesystem has none, as on Google Tensor phones, the user joins the node's
+  # Android group instead: on Google Tensor that group owns the video codec nodes only)
+  grant_node() {
+    setfacl -m "u:$U:rw" "$1" 2>/dev/null && return
+    g=$(stat -c %g "$1") && [ "$g" -ge 1000 ] || return
+    name=$(getent group "$g" | cut -d: -f1)
+    [ -n "$name" ] || { name=android_$g; groupadd -g "$g" "$name" 2>/dev/null; }
+    id -nG "$U" | grep -qw "$name" || gpasswd -a "$U" "$name" >/dev/null 2>&1
+  }
+  [ -c /dev/video32 ] && grant_node /dev/video32
+  for n in /sys/class/video4linux/video*; do
+    [ "$(cat "$n/name" 2>/dev/null)" = s5p-mfc-dec ] && grant_node "/dev/${n##*/}"
+  done
   # the user's enzUI theme (root's, under a 0750 /root), shown read-only so the browser follows it
   T=/home/$U/.config/enzui
   if [ -d /root/.config/enzui ] && ! mountpoint -q "$T"; then

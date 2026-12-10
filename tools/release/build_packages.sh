@@ -218,11 +218,13 @@ cp installer/release/gpu.install "$WORK/enzui-mobile-gpu/install"
 package enzui-mobile-gpu 0.1 aarch64 "enzUI Mobile: Vulkan drivers (Turnip, MaliSX2, Venus), their GPU test and the selection" \
   vulkan-icd-loader
 
-# ── hardware video decoding (msm_vidc)
+# ── hardware video decoding (Qualcomm msm_vidc, Samsung MFC on Google Tensor)
 R=$(stage enzui-mobile-media)
 sh installer/media/gst-msmvidc/build.sh >/dev/null
 install -Dm755 installer/media/gst-msmvidc/libgstmsmvidc.so "$R/usr/lib/gstreamer-1.0/libgstmsmvidc.so"
-package enzui-mobile-media 0.1 aarch64 "enzUI Mobile: hardware video decoding for GStreamer (Qualcomm msm_vidc)" \
+sh installer/media/gst-mfc/build.sh >/dev/null
+install -Dm755 installer/media/gst-mfc/libgstmfc.so "$R/usr/lib/gstreamer-1.0/libgstmfc.so"
+package enzui-mobile-media 0.1 aarch64 "enzUI Mobile: hardware video decoding for GStreamer (Qualcomm msm_vidc, Samsung MFC)" \
   gst-plugins-base-libs
 
 # ── the browser's engine: WPE WebKit's runtime (no headers or static libraries)

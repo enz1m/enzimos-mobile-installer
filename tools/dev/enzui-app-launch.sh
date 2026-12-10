@@ -52,9 +52,22 @@ if [ -n "$ENZUI_APP_NS" ] && [ -S /androidcache/android-bridge.sock ] && mount -
   mount --bind /dev/null /androidcache/android-bridge.sock
 fi
 UID_=$(id -u $U); H=/home/$U; R=/run/user/$UID_
-# hardware video decoding (GStreamer's msmvidcdec, for Videos and Music): the decoder node alone,
-# not the camera group's other nodes (again each launch: the ACL goes with a reboot)
-[ -c /dev/video32 ] && setfacl -m "u:$U:rw" /dev/video32 2>/dev/null
+# hardware video decoding (GStreamer's msmvidcdec, mfcdec; for Videos and Music): the decoder nodes
+# alone, not the camera group's other nodes (again each launch: the ACL goes with a reboot).
+# Qualcomm: /dev/video32; Google Tensor: the node named s5p-mfc-dec
+# (a node's ACL; where the device filesystem has none, as on Google Tensor phones, the user joins the node's
+# Android group instead: on Google Tensor that group owns the video codec nodes only)
+grant_node() {
+  setfacl -m "u:$U:rw" "$1" 2>/dev/null && return
+  g=$(stat -c %g "$1") && [ "$g" -ge 1000 ] || return
+  name=$(getent group "$g" | cut -d: -f1)
+  [ -n "$name" ] || { name=android_$g; groupadd -g "$g" "$name" 2>/dev/null; }
+  id -nG "$U" | grep -qw "$name" || gpasswd -a "$U" "$name" >/dev/null 2>&1
+}
+[ -c /dev/video32 ] && grant_node /dev/video32
+for n in /sys/class/video4linux/video*; do
+  [ "$(cat "$n/name" 2>/dev/null)" = s5p-mfc-dec ] && grant_node "/dev/${n##*/}"
+done
 mkdir -p "$R" && chown $U:$U "$R" && chmod 700 "$R"
 mkdir -p "$H" && chown $U:$U "$H" && chmod 750 "$H"
 for d in .config .local .local/share .local/state .cache; do
