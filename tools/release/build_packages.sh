@@ -192,7 +192,7 @@ M=$WORK/module && rm -rf "$M" && cp -a "$HOST_DIR/magisk_module/." "$M/"
 rm -rf "$M/system/etc/init.d" "$M/service.d" 2>/dev/null || true
 mkdir -p "$M/system/priv-app/CompositorApp" && cp "$APK" "$M/system/priv-app/CompositorApp/CompositorApp.apk"
 # (the module's version: the APK's and module's own content, so it changes exactly when they do)
-AVER=$( (sha256sum "$APK"; cd "$HOST_DIR/magisk_module" && find . -type f ! -path './service.d/*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) | sha256sum | cut -c1-12)
+AVER=$( (sha256sum "$APK"; cd "$HOST_DIR/magisk_module" && find . -type f ! -path './service.d/*' ! -path './system/priv-app/*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) | sha256sum | cut -c1-12)
 sed -i "s/^version=.*/version=$AVER/" "$M/module.prop"
 # (fixed timestamps and order: the same inputs make the same zip)
 find "$M" -exec touch -h -d '2000-01-01 00:00:00 UTC' {} +
