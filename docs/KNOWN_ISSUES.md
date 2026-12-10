@@ -85,9 +85,10 @@ Android) is in [GAPS.md](GAPS.md).
   are drawn small and shifted up from their words (WebKit's text-match markers; seen at 3× device scale). Not
   reproduced on 2026-11-24 on a simple page (24 matches, all marks aligned, also after scrolling).
 - Browser video: the hardware decoder's frames reach the browser's GPU process as DMA-BUFs, without
-  a copy (1080p at 30 fps: ~108 % across the browser's processes and the compositor). What is left is
-  the browser window's own present (`MESA_VK_WSI_DEBUG=sw` copies the whole window into `wl_shm` at
-  every frame; the UI process ~50 %, the compositor ~20 %), as for any client that animates. A page
+  a copy (1080p at 30 fps: ~108 % across the browser's processes and the compositor). On Adreno what
+  is left is the browser window's own present (`MESA_VK_WSI_DEBUG=sw` copies the whole window into
+  `wl_shm` at every frame; the UI process ~50 %, the compositor ~20 %), as for any client that
+  animates; on Mali the window goes to the compositor as a dma-buf (~72 % in all). A page
   that reads frames back (a `<canvas>` drawing the video) reads uncached memory, slowly. With the web
   processes compositing (`ENZIM_BROWSER_GPU_COMPOSITING=0`) the decoder copies out RGB as before.
   GStreamer apps with their own sink (Videos) get NV12 (1080p: ~14 %).
@@ -98,8 +99,11 @@ Android) is in [GAPS.md](GAPS.md).
   driver's rules (a session waiting for a size change is never closed), as a firmware restart drops
   every Android codec session too.
 - Browser video at 60 fps: the browser draws at most 30 frames a second while nobody touches it
-  (`ICED_IDLE_FPS`), a 60 fps video included; with the cap lifted a Tensor phone shows ~40 of 60
-  (the window's present, `MESA_VK_WSI_DEBUG=sw`, is the next limit).
+  (`ICED_IDLE_FPS`), a 60 fps video included; with the cap lifted a Tensor phone shows ~40 of 60,
+  with the window presented as a dma-buf too: the limit is before the present, between WebKit's
+  GPU process and the browser.
+- Window presents on Adreno (Turnip) still copy: Qualcomm's EGL refuses Linux dma-bufs, so apps
+  there keep `MESA_VK_WSI_DEBUG=sw` (a whole-window copy per frame).
 - Browser (as `enzweb`): downloads
   land in `/home/enzweb/Downloads` and the shell copies each finished one into `~/Downloads`
   (`web_downloads.rs`), so a download takes its space twice until the browser's copy is removed; no

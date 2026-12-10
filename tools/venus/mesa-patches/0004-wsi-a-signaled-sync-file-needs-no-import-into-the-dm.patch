@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: enz1m <hello@enzim.dev>
+Subject: [PATCH 4/4] wsi: a signaled sync file needs no import into the dma-buf
+
+A semaphore's exported sync file is -1 when its payload is already signaled
+(Venus over vtest waits on the CPU and exports that). Importing -1 into the
+dma-buf failed with EINVAL and every present after the first failed: there is
+nothing to wait for, so nothing is imported.
+---
+diff --git a/src/vulkan/wsi/wsi_common_drm.c b/src/vulkan/wsi/wsi_common_drm.c
+index dbf65b2d423..c10a8b0a4d6 100644
+--- a/src/vulkan/wsi/wsi_common_drm.c
++++ b/src/vulkan/wsi/wsi_common_drm.c
+@@ -69,6 +69,12 @@ wsi_dma_buf_export_sync_file(int dma_buf_fd, int *sync_file_fd)
+ static VkResult
+ wsi_dma_buf_import_sync_file(int dma_buf_fd, int sync_file_fd)
+ {
++   /* -1 is an already signaled payload (Venus over vtest waits on the CPU and exports that):
++    * nothing to wait for
++    */
++   if (sync_file_fd < 0)
++      return VK_SUCCESS;
++
+    struct dma_buf_import_sync_file import = {
+       .flags = DMA_BUF_SYNC_RW,
+       .fd = sync_file_fd,
+-- 
+2.47.0

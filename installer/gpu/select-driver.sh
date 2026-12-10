@@ -187,7 +187,9 @@ if [ -n "$share" ]; then
     echo "VK_ICD_FILENAMES=$(icd $share)"
     extra_env "$share"
     echo "WGPU_BACKEND=vulkan"
-    echo "MESA_VK_WSI_DEBUG=sw"
+    # (windows go to the compositor as dma-bufs, which Arm's EGL samples in place: the shell's
+    # software present, a whole-window copy per frame, is switched off; empty overrides it)
+    echo "MESA_VK_WSI_DEBUG="
   } > $OUT/gpu-share.env
 else
   rm -f $OUT/gpu-share.env

@@ -48,6 +48,15 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   background), then offers *Restart enzUI* or, when the Android app changed, *Restart to finish*
   (installs it on Android's side and restarts the phone). Folders the installer had unpacked with
   its builder's uid (owned by the chroot's `alarm` user) are root's again.
+- **The browser hands its window to the compositor without a copy on Mali phones**: it presented
+  through Mesa's software path (`MESA_VK_WSI_DEBUG=sw`), a whole-window copy into shared memory per
+  frame, which the compositor then uploaded again. On Venus it now presents dma-bufs, and the
+  compositor samples them in place through EGL (Arm's driver imports dma-bufs though Android's EGL
+  loader doesn't list it), without its re-import passes. Needed: the Venus server backs any shareable
+  memory with an AHardwareBuffer where Arm's driver exports no dma-buf (Mesa's WSI probes such a
+  buffer at swapchain creation and hung), and Mesa's WSI no longer fails on an already signaled sync
+  file (tools/venus/mesa-patches/0004). 1080p30 video in the browser: ~72 % of a core across the
+  browser's processes and the compositor (was ~95 %); the browser's UI process ~21 % (was ~37 %).
 - **Hardware video decoding on Google Tensor**: a GStreamer element of our own
   (installer/media/gst-mfc, `mfcdec`) drives Samsung's MFC through its downstream V4L2 driver
   (DMA-BUF-only queues, which GStreamer's own V4L2 decoders can't use): H.264, HEVC (8-bit), VP9
