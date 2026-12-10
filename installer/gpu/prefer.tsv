@@ -9,5 +9,7 @@ Adreno72*	turnip-git	turnip-b-a7xx-710	turnip
 Adreno740*	turnip	turnip-git
 Adreno7*	turnip	turnip-git
 Adreno8*	turnip-git	turnip-b-a8xx	turnip-b-aio	turnip
-Mali*	panvk
+# Mali: the phone's own driver through Venus (PanVK needs the upstream panthor/panfrost kernel driver,
+# which Android kernels don't have)
+Mali*	venus	panvk
 PowerVR*	powervr
