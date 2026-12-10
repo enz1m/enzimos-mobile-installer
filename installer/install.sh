@@ -126,6 +126,10 @@ q() { "$@" >> "$LOG" 2>&1; }
 
 # Magisk's su (Android 11+: /debug_ramdisk), else whatever `su` the phone has
 SU=""
+# Magisk's own command, for the phone's shell: not on its PATH on every phone (Magisk links it into
+# /system/bin only on some), so found there or next to its su
+MAGISK='$(command -v magisk || ls /debug_ramdisk/magisk /sbin/magisk 2>/dev/null | head -1)'
+
 find_su() {
   for s in /debug_ramdisk/su /sbin/su su; do
     if "${ADB[@]}" shell "$s -c id" 2>/dev/null | grep 'uid=0' >/dev/null; then SU=$s; return 0; fi
@@ -211,7 +215,7 @@ step_check() {
     info "GPU: not an Adreno (SoC $soc): the shell may only run with software rendering (slow)"; fi
   if find_su; then
     ok "Root ($SU)"
-    if "${ADB[@]}" shell "$SU -c 'command -v magisk'" >/dev/null 2>&1; then ok "Magisk"; else
+    if "${ADB[@]}" shell "$SU -c '[ -x \"$MAGISK\" ]'" >/dev/null 2>&1; then ok "Magisk"; else
       BLOCKERS+=("Root is there but not Magisk's: the install needs Magisk (docs/INSTALL.md)."); warn "Root isn't Magisk"; fi
   elif magisk_present; then
     info "Magisk is installed, adb isn't allowed root yet: the next step allows it (no new rooting)"
@@ -250,8 +254,11 @@ step_check() {
     if "${ADB[@]}" shell "$SU -c 'test -d $R/usr'" 2>/dev/null; then info "A Linux system is already installed (it's kept)"; fi
     if "${ADB[@]}" shell "$SU -c 'test -d /data/adb/modules/enzui-mobile-os'" 2>/dev/null; then info "The enzUI module is already installed"; fi
   fi
-  if [ $BUNDLE = 1 ]; then info "Installing from the bundle ($(head -1 "$ROOT/MANIFEST" 2>/dev/null))"; else
-    info "Installing what this computer built (a checkout, not a bundle)"; fi
+  case $SOURCE in
+    bundle) info "Installing from the bundle ($(head -1 "$ROOT/MANIFEST" 2>/dev/null))";;
+    local) info "Installing what this computer built (--local)";;
+    *) info "Installing enzimOS Mobile's published packages";;
+  esac
 }
 
 # --- 2. root -----------------------------------------------------------------------------------
@@ -304,7 +311,7 @@ step_root() {
   for f in "$kit"/lib/arm64-v8a/lib*.so "$kit"/lib/armeabi-v7a/libmagisk32.so; do
     [ -f "$f" ] || continue; n=$(basename "$f" .so); cp "$f" "$kit/out/${n#lib}"
   done
-  cp "$kit"/assets/boot_patch.sh "$kit"/assets/util_functions.sh "$kit"/assets/stub.apk "$kit/out/" 2>/dev/null || true
+  cp "$kit"/assets/boot_patch.sh "$kit"/assets/util_functions.sh "$kit"/assets/addon.d.sh "$kit"/assets/stub.apk "$kit/out/" 2>/dev/null || true
   "${ADB[@]}" shell "rm -rf /data/local/tmp/magisk-patch && mkdir -p /data/local/tmp/magisk-patch"
   "${ADB[@]}" push "$kit/out/." /data/local/tmp/magisk-patch/ >/dev/null 2>&1
   rm -rf "$kit"
@@ -325,7 +332,8 @@ step_root() {
     printf '    Type YES to write it: '; read -r answer
     [ "$answer" = YES ] || die "Stopped: nothing was written to the phone."
   fi
-  "${ADB[@]}" shell "dd if=/data/local/tmp/magisk-patch/new-boot.img of=$dev bs=4M && sync && rm -rf /data/local/tmp/magisk-patch" >> "$LOG" 2>&1
+  # (the kit stays: after the restart it becomes Magisk's own folder, as the Magisk app's setup makes it)
+  "${ADB[@]}" shell "dd if=/data/local/tmp/magisk-patch/new-boot.img of=$dev bs=4M && sync && rm -f /data/local/tmp/magisk-patch/*boot.img" >> "$LOG" 2>&1
   q "${ADB[@]}" install -r "$apk" || warn "Install the Magisk app yourself: $apk"
   info "Restarting the phone (about a minute)"
   "${ADB[@]}" reboot
@@ -346,12 +354,18 @@ grant_shell_root() {
   "${ADB[@]}" wait-for-device
   if [ "$("${ADB[@]}" shell id -u 2>/dev/null | tr -d '\r')" = 0 ]; then
     local j=0
-    until "${ADB[@]}" shell "magisk -v" >/dev/null 2>&1; do j=$((j + 1)); [ $j -gt 30 ] && break; sleep 2; done
-    "${ADB[@]}" shell "magisk --sqlite \"REPLACE INTO policies (uid,policy,until,logging,notification) VALUES(2000,2,0,1,0)\"" >> "$LOG" 2>&1 \
+    until "${ADB[@]}" shell "$MAGISK -v" >/dev/null 2>&1; do j=$((j + 1)); [ $j -gt 30 ] && break; sleep 2; done
+    "${ADB[@]}" shell "$MAGISK --sqlite \"REPLACE INTO policies (uid,policy,until,logging,notification) VALUES(2000,2,0,1,0)\"" >> "$LOG" 2>&1 \
       && granted=1 && ok "Root allowed for adb (Rooted debugging)"
   fi
-  # Magisk set up already (rooted by the user before): nothing to do on the phone
-  if find_su && "${ADB[@]}" shell "$SU -c 'test -d /data/adb/magisk'" 2>/dev/null; then
+  # Magisk's folder (its tools, which module installs need) from the patch kit, as its app's
+  # "additional setup" does; Magisk itself only makes the folder, empty
+  if find_su && "${ADB[@]}" shell "$SU -c 'test -d /data/local/tmp/magisk-patch && ! test -x /data/adb/magisk/busybox'" 2>/dev/null; then
+    q "${ADB[@]}" shell "$SU -c 'cp -af /data/local/tmp/magisk-patch/. /data/adb/magisk/ && chown -R 0:0 /data/adb/magisk && chmod -R 755 /data/adb/magisk && rm -rf /data/local/tmp/magisk-patch'" \
+      && ok "Magisk's setup finished"
+  fi
+  # Magisk set up already (rooted by the user before, or just now): nothing to do on the phone
+  if find_su && "${ADB[@]}" shell "$SU -c 'test -x /data/adb/magisk/busybox'" 2>/dev/null; then
     ok "Rooted ($SU)"
     return 0
   fi
@@ -361,8 +375,8 @@ grant_shell_root() {
   [ $granted = 1 ] || echo "    Then allow root for \"Shell\" when Magisk asks."
   echo "    Waiting for that…"
   local i=0
-  # done: root works from adb's shell and Magisk's setup is in place (/data/adb/magisk)
-  until find_su && "${ADB[@]}" shell "$SU -c 'test -d /data/adb/magisk'" 2>/dev/null; do
+  # done: root works from adb's shell and Magisk's setup is in place (its tools in /data/adb/magisk)
+  until find_su && "${ADB[@]}" shell "$SU -c 'test -x /data/adb/magisk/busybox'" 2>/dev/null; do
     i=$((i + 1)); [ $i -gt 150 ] && die "Magisk isn't ready yet: open the Magisk app, let it finish its setup$([ $granted = 1 ] || echo ' and allow root for "Shell" (Superuser)'), then run this again."
     sleep 3
   done
@@ -375,7 +389,7 @@ grant_shell_root() {
 revoke_adb_root() {
   [ $KEEP_ADB_ROOT = 1 ] && { info "adb keeps its root (--keep-adb-root)"; return 0; }
   find_su >/dev/null 2>&1 || return 0
-  "${ADB[@]}" shell "$SU -c 'magisk --sqlite \"DELETE FROM policies WHERE uid=2000\"'" >> "$LOG" 2>&1 || true
+  "${ADB[@]}" shell "$SU -c '$MAGISK --sqlite \"DELETE FROM policies WHERE uid=2000\"'" >> "$LOG" 2>&1 || true
   if [ "$("${ADB[@]}" shell id -u 2>/dev/null | tr -d '\r')" = 0 ]; then
     "${ADB[@]}" unroot >> "$LOG" 2>&1 || true
     sleep 3
@@ -672,7 +686,7 @@ step_module() {
   stage_package_move
   q "${ADB[@]}" install -r "$APK" || failed "Installing the enzUI app failed"
   ok "enzUI app installed"
-  q "${ADB[@]}" shell "$SU -c 'magisk --install-module /data/local/tmp/enzui-mobile-os.zip && rm -f /data/local/tmp/enzui-mobile-os.zip'" \
+  q "${ADB[@]}" shell "$SU -c '$MAGISK --install-module /data/local/tmp/enzui-mobile-os.zip && rm -f /data/local/tmp/enzui-mobile-os.zip'" \
     || failed "Installing the Magisk module failed"
   ok "Magisk module installed (active after the restart)"
   module_after
@@ -694,7 +708,7 @@ module_from_repo() {
   stage_package_move
   q "${ADB[@]}" shell "$SU -c 'pm install -r /data/local/tmp/enzui-app.apk; s=\$?; rm -f /data/local/tmp/enzui-app.apk; exit \$s'" || failed "Installing the enzUI app failed"
   ok "enzUI app installed ($("${ADB[@]}" shell "$SU -c 'cat $A/VERSION'" | tr -d '\r'))"
-  q "${ADB[@]}" shell "$SU -c 'magisk --install-module /data/local/tmp/enzui-mobile-os.zip; s=\$?; rm -f /data/local/tmp/enzui-mobile-os.zip; exit \$s'" \
+  q "${ADB[@]}" shell "$SU -c '$MAGISK --install-module /data/local/tmp/enzui-mobile-os.zip; s=\$?; rm -f /data/local/tmp/enzui-mobile-os.zip; exit \$s'" \
     || failed "Installing the Magisk module failed"
   ok "Magisk module installed (active after the restart)"
   # (applied: enzui-update has nothing to do for it)
@@ -708,7 +722,7 @@ module_after() {
   # screen with nothing started
   local uid; uid=$("${ADB[@]}" shell "pm list packages -U dev.enzim.mobile" | tr -d '\r' | sed -n 's/.*uid:\([0-9]*\).*/\1/p' | head -1)
   [ -n "$uid" ] || failed "The enzUI app isn't installed (Android lists no such app)"
-  q "${ADB[@]}" shell "$SU -c 'magisk --sqlite \"REPLACE INTO policies (uid,policy,until,logging,notification) VALUES($uid,2,0,1,0)\"'" \
+  q "${ADB[@]}" shell "$SU -c '$MAGISK --sqlite \"REPLACE INTO policies (uid,policy,until,logging,notification) VALUES($uid,2,0,1,0)\"'" \
     || failed "Couldn't give the enzUI app root in Magisk"
   ok "Root allowed for the enzUI app"
   # Android's own system updates off until one has been tested with enzUI (it replaces the boot
@@ -895,7 +909,7 @@ bad=0
 [ -d /data/adb/modules/enzui-mobile-os ] && good "Magisk module" || bad_ "Magisk module missing (run: install.sh module)"
 pm path dev.enzim.mobile >/dev/null 2>&1 && good "enzUI app" || bad_ "enzUI app missing (run: install.sh module)"
 u=\$(pm list packages -U dev.enzim.mobile | sed -n 's/.*uid:\([0-9]*\).*/\1/p' | head -1)
-[ "\$(magisk --sqlite "SELECT policy FROM policies WHERE uid=\$u" 2>/dev/null)" = policy=2 ] && good "Root for the enzUI app" || bad_ "Magisk doesn't allow the enzUI app root (run: install.sh module)"
+[ "\$($MAGISK --sqlite "SELECT policy FROM policies WHERE uid=\$u" 2>/dev/null)" = policy=2 ] && good "Root for the enzUI app" || bad_ "Magisk doesn't allow the enzUI app root (run: install.sh module)"
 cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN 2>/dev/null | grep -q dev.enzim.mobile && good "enzUI is the home screen" || bad_ "enzUI isn't the home screen yet (restart the phone)"
 cmd role get-role-holders android.app.role.DIALER 2>/dev/null | grep -q dev.enzim.mobile && good "enzUI handles calls" || bad_ "Calls still use Android's phone app (restart the phone)"
 cmd role get-role-holders android.app.role.SMS 2>/dev/null | grep -q dev.enzim.mobile && good "enzUI handles texts" || bad_ "Texts still go to another SMS app (restart the phone)"
