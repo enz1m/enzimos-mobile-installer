@@ -210,7 +210,12 @@ for f in "$GPU"/*-aarch64.tar.zst "$GPU"/venus-server.tar.zst "$GPU"/venus-clien
   [ -f "$f" ] && tar -I zstd -xf "$f" -C "$R"
 done
 install -Dm755 "$GPU/enz-vkprobe" "$R/usr/local/lib/enzui/enz-vkprobe"
-package enzui-mobile-gpu 0.1 aarch64 "enzUI Mobile: Turnip and Venus Vulkan drivers and their GPU test" \
+# the selection itself, run again after an update (gpu.install; the shell's launch runs it)
+for f in select-driver.sh drivers.tsv prefer.tsv quirks.tsv; do
+  install -Dm644 "installer/gpu/$f" "$R/usr/local/lib/enzui/gpu/$f"
+done
+cp installer/release/gpu.install "$WORK/enzui-mobile-gpu/install"
+package enzui-mobile-gpu 0.1 aarch64 "enzUI Mobile: Vulkan drivers (Turnip, MaliSX2, Venus), their GPU test and the selection" \
   vulkan-icd-loader
 
 # ── hardware video decoding (msm_vidc)

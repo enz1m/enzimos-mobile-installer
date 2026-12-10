@@ -1,0 +1,9 @@
+# enzui-mobile-gpu: new or updated drivers are tried again. The selection (select-driver.sh, here
+# in /usr/local/lib/enzui/gpu) runs on Android's side, which the shell's launch does at its next
+# start when this mark is there (it removes it)
+_reselect() {
+  mkdir -p /opt/enzui
+  : > /opt/enzui/gpu.reselect
+}
+post_install() { _reselect; }
+post_upgrade() { _reselect; }
