@@ -21,6 +21,14 @@ if [ -n "${ENZ_GPU_SHARE_ENV:-}" ] && [ -f "$ENZ_GPU_SHARE_ENV" ] &&
     case $line in [A-Z]*=*) export "$line";; esac
   done < "$ENZ_GPU_SHARE_ENV"
 fi
+# A GPU compositing failure the browser remembered (graphics/*.software) holds for the driver it
+# happened on: browsers whose key doesn't name the driver keep it after a switch, so it's cleared
+# when the driver changes
+G=/home/$U/.cache/enzim-browser/graphics
+if [ -d "$G" ] && [ "$(cat "$G/driver" 2>/dev/null)" != "${ENZ_GPU_DRIVER:-} ${VK_ICD_FILENAMES:-}" ]; then
+  rm -f "${G:?}"/*.software 2>/dev/null
+  printf '%s\n' "${ENZ_GPU_DRIVER:-} ${VK_ICD_FILENAMES:-}" 2>/dev/null > "$G/driver"
+fi
 if [ "$(id -u)" = 0 ]; then
   mkdir -p "$R" && chown "$U:$U" "$R" && chmod 700 "$R"
   # hardware video decoding (GStreamer's msmvidcdec): the decoder node is Android's camera group's;
