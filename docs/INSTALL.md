@@ -4,7 +4,7 @@ enzUI runs on top of a rooted **LineageOS** (or AOSP-based) phone. Android stays
 drivers, Android apps); enzUI becomes the home screen, dialer, SMS app and system UI.
 
 > Developer preview. Back up the phone first. Tested on two phones: Xiaomi Mi 10T Pro (Snapdragon 865,
-> Adreno 650, Android 16) and Pixel 6 Pro (Google Tensor, Mali-G78, Android 17; software graphics so far). The shell lays out at the screen's size, scaled by Android's density
+> Adreno 650, Android 16) and Pixel 6 Pro (Google Tensor, Mali-G78, Android 17; MaliSX2). The shell lays out at the screen's size, scaled by Android's density
 > (1080 × 2400 at 3× is 360 × 800 dp); other screen sizes were tried only with `wm size` on that phone.
 
 ## 1. What you need
@@ -58,11 +58,13 @@ the phone and stops, with what to fix, before changing anything if something is 
 3. **Linux system** and 4. **Linux packages**: Arch Linux ARM in `/data/local/tmp/chrootarch`
    (packages downloaded on the phone).
 5. **Graphics driver**: installs the Vulkan drivers your GPU family can use and keeps the first that passes a real
-   GPU test (`enz-vkprobe` runs a compute shader and checks every result). Adreno: Turnip from Arch's
-   Mesa, Turnip from Mesa main, the experimental Banners-Turnip builds (Adreno 8xx / 8 Elite, 710-722,
-   8 Gen 2 with newer firmware, all-Adreno) and an older Mesa 25.0 Turnip; Mali / PowerVR: Mesa's
-   PanVK / PowerVR drivers (they only work with the upstream kernel drivers, which Android kernels
-   don't have); then Lavapipe (software rendering) on every phone. A known GPU tries its likely
+   GPU test (`enz-vkprobe` runs a compute shader and draws a triangle, and checks every result and every
+   pixel). Adreno: Turnip from Arch's Mesa, Turnip from Mesa main, the experimental Banners-Turnip builds
+   (Adreno 8xx / 8 Elite, 710-722, 8 Gen 2 with newer firmware, all-Adreno) and an older Mesa 25.0 Turnip;
+   Mali: MaliSX2 (an open-source driver on Android's own Mali kernel driver, natively), then the phone's
+   own driver through Venus; PowerVR: Mesa's PowerVR driver (it needs the upstream kernel driver, which
+   Android kernels don't have); then Lavapipe (software rendering) on every phone. Settings → About
+   phone → Graphics shows the driver the shell really draws with. A known GPU tries its likely
    drivers first (`installer/gpu/prefer.tsv`). The install ends with a warning when only software
    rendering, or nothing, worked; what each driver said is in `/opt/enzui/gpu-probe.log`.
 6. **enzUI app** and 7. **enzUI shell and apps**: the Android app, its Magisk module, the shell, the
@@ -170,7 +172,7 @@ launcher and apps and gives the SMS role back. The rootfs stays in `/data/local/
 | The installer stopped | It printed the reason, the log's last lines and the log's path (`build/logs/`). Fix it and run the same command again: it continues where it stopped |
 | adb gone after the restart | A screen lock was set: type the PIN on the phone, then run the installer again |
 | `fastboot` says *Write to device failed* (installing LineageOS) | A known problem of some USB 3 ports with phone bootloaders: plug the phone into another port, a USB 2 port or a hub, or use another computer |
-| Graphics: *Using lavapipe* | No GPU driver passed the test on this phone (non-Adreno GPUs so far): enzUI works, drawn in software, slower |
+| Graphics: *Using lavapipe* | No GPU driver passed the test on this phone: enzUI works, drawn in software, slower. What each driver said: `/opt/enzui/gpu-probe.log` |
 | Black screen / no shell | `adb shell su -c 'tail /data/local/tmp/phone-shell.log'` (also `.prev.log`) |
 | Compositor crash | `adb logcat -s RustStdoutStderr CompositorActivity` |
 | Boot service | `/data/local/tmp/enzui-boot.log` |

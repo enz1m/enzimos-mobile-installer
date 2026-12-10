@@ -628,16 +628,21 @@ if [ -f $G/drivers/venus-server.tar.zst ]; then
   fi
   in_chroot pacman -Q vulkan-virtio >/dev/null 2>&1 || in_chroot pacman -S --needed --noconfirm --noprogressbar vulkan-virtio >/dev/null 2>&1 || true
 fi
-# the Turnip builds (Adreno only: they need /dev/kgsl-3d0)
-if [ -e /dev/kgsl-3d0 ]; then
+# the driver builds for this GPU: the Turnip builds on an Adreno (/dev/kgsl-3d0), MaliSX2 on a Mali
+# (/dev/mali0, Arm's kbase driver)
+if [ -e /dev/kgsl-3d0 ] || [ -e /dev/mali0 ]; then
   n=0
   for f in $G/drivers/*-aarch64.tar.zst; do
     [ -f "$f" ] || continue
     d=$(basename $f -aarch64.tar.zst)
+    case $d in
+      malisx2) [ -e /dev/mali0 ] || continue;;
+      *) [ -e /dev/kgsl-3d0 ] || continue;;
+    esac
     cp $f $R/var/tmp/enzui-gpu/ && rm -rf $R/opt/$d
     in_chroot tar --zstd --no-same-owner -xf /var/tmp/enzui-gpu/$(basename $f) -C / && n=$((n + 1)) && echo "installed $d ($(cat $R/opt/$d/VERSION 2>/dev/null))"
   done
-  [ $n = 0 ] || say "· Added $n more Turnip builds to try"
+  [ $n = 0 ] || say "· Added $n more drivers to try"
 fi
 # Mesa's Mali (PanVK) and PowerVR drivers, from Arch Linux ARM, on those GPUs only: unpacked beside
 # the system Mesa like Turnip (/opt/<name>, its manifest pointing there)

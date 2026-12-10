@@ -69,13 +69,15 @@ else
       [ -n "$pat" ] || continue
       case $model in $pat) echo "$rest" | tr '\t' ' '; break;; esac
     done)
-    for v in $pref; do [ "$(fam $v)" = "$family" ] && order="$order $v"; done
+    # (a GPU's own family, or the phone's own driver through Venus)
+    for v in $pref; do case $(fam $v) in "$family"|vendor) order="$order $v";; esac; done
   fi
   for v in $(drivers | awk -F'\t' -v f="$family" '$2 == f { print $1 }'); do
     case " $order " in *" $v "*) ;; *) order="$order $v";; esac
   done
-  for v in $(drivers | awk -F'\t' '$2 == "vendor" { print $1 }'); do order="$order $v"; done
-  for v in $(drivers | awk -F'\t' '$2 == "any" { print $1 }'); do order="$order $v"; done
+  for v in $(drivers | awk -F'\t' '$2 == "vendor" || $2 == "any" { print $1 }'); do
+    case " $order " in *" $v "*) ;; *) order="$order $v";; esac
+  done
 fi
 echo "trying:$order"
 say "· Testing $(echo $order | wc -w) drivers, best first"
@@ -84,7 +86,14 @@ say "· Testing $(echo $order | wc -w) drivers, best first"
 # prints the probe's line; 0 = a hardware GPU passed, 2 = only software passed, 1 = failed
 # the environment a driver needs besides its manifest (Venus: its server, running outside the chroot)
 VENUS=$R/opt/venus-server/venus-server.sh
-extra_env() { [ "$1" = venus ] && echo "VN_DEBUG=vtest"; }
+extra_env() {
+  case $1 in
+    venus) echo "VN_DEBUG=vtest";;
+    # MaliSX2: its Wayland windows through its layer; no Vulkan conformance version, which wgpu
+    # otherwise holds against it
+    malisx2) echo "VK_ADD_IMPLICIT_LAYER_PATH=/opt/malisx2/layer"; echo "WGPU_ALLOW_UNDERLYING_NONCOMPLIANT_ADAPTER=1";;
+  esac
+}
 try() {
   f=$(icd "$1")
   if [ -z "$f" ] || [ ! -f "$R$f" ]; then echo "not installed"; return 1; fi
@@ -95,7 +104,7 @@ try() {
   X=$(extra_env "$1")
   if [ -x "$R$PROBE" ]; then
     out=$(timeout 45 chroot $R /usr/bin/env -i HOME=/root PATH=/usr/bin TMPDIR=/tmp \
-          VK_ICD_FILENAMES=$f VK_LOADER_LAYERS_DISABLE='~all~' $X $PROBE 2>&1 | tail -1)
+          VK_ICD_FILENAMES=$f VK_LOADER_LAYERS_DISABLE='~all~' $X $PROBE 2>&1 | grep -E '^(ok|fail) ' | tail -1)
   else
     # (an install without the probe: listing a device is the best check there is)
     out=$(timeout 30 chroot $R /usr/bin/env -i HOME=/root PATH=/usr/bin VK_ICD_FILENAMES=$f $X \

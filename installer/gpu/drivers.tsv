@@ -15,6 +15,7 @@ turnip-b-a8xx	adreno	/opt/turnip-b-a8xx/usr/share/vulkan/icd.d/freedreno_icd.aar
 turnip-b-a7xx-710	adreno	/opt/turnip-b-a7xx-710/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	experimental: Banners-Turnip Adreno 710 / 720 / 722
 turnip-b-8g2-oneui	adreno	/opt/turnip-b-8g2-oneui/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	experimental: Banners-Turnip Adreno 740 with newer (One UI) firmware
 turnip-legacy	adreno	/opt/turnip-legacy/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json	Mesa 25.0 (tools/turnip/cross-build.sh turnip-legacy mesa-25.0.7): older kernels
+malisx2	mali	/opt/malisx2/malisx2_icd.aarch64.json	MaliSX2 (tools/malisx2/build.sh): Mali on Android's own kbase kernel driver, natively; Wayland windows through Arm's vulkan-wsi-layer
 panvk	mali	/opt/panvk/usr/share/vulkan/icd.d/panfrost_icd.aarch64.json	Mesa PanVK (Arch vulkan-panfrost): Mali on a panfrost/panthor kernel only
 powervr	powervr	/opt/powervr/usr/share/vulkan/icd.d/powervr_mesa_icd.aarch64.json	Mesa PowerVR (Arch vulkan-powervr): needs the upstream pvr kernel driver
 venus	vendor	/opt/venus/usr/share/vulkan/icd.d/virtio_icd.aarch64.json /usr/share/vulkan/icd.d/virtio_icd*.json	Mesa Venus over the phone's own Vulkan driver (the Venus server and our patched client, tools/venus/build.sh; else Arch vulkan-virtio): any GPU whose Android driver has Vulkan 1.1 and AHardwareBuffer import
