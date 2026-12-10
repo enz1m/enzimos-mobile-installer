@@ -1,6 +1,6 @@
 # The enzimOS mobile workspace: <path in the workspace>, repository, branch, pinned commit.
 # tools/workspace.sh checks each one out at its commit (--latest: the branch tip).
-os/enzimos-mobile-shell	https://github.com/enz1m/enzimos-mobile-shell.git	main	f9e4b6e4a53410c787954e8b53aec44ced93a280
+os/enzimos-mobile-shell	https://github.com/enz1m/enzimos-mobile-shell.git	main	37f1b050e65eea81036358c1a2fc103e5d4c3ccb
 os/enzimos-mobile-host	https://github.com/enz1m/enzimos-mobile-host.git	main	7ce8ab99d8ea2bd3d2e957415a48d130e9a22454
 os/enzim-smithay	https://github.com/enz1m/enzim-smithay.git	enzimos-mobile	0a1a5de20cd14ab2f5ab1b600c84c5926d3fecb1
 os/enzim-virglrenderer	https://github.com/enz1m/enzim-virglrenderer.git	enzimos-mobile	bfc29b6434537f046e8e5dbc2fac7f9624439761
@@ -13,7 +13,7 @@ apps/calculator	https://github.com/enz1m/calculator.git	enzimos-mobile	3644ca0f3
 apps/calendar	https://github.com/enz1m/calendar.git	enzimos-mobile	0bc43e930c545cec2c170448aa728c1c1d3870b2
 apps/files	https://github.com/enz1m/files.git	enzimos-mobile	6bb2c34c8c8788fb791f5bc7c4d901ca07228703
 apps/mail	https://github.com/enz1m/mail.git	enzimos-mobile	ba7b4889fb91f5c0751e66a23dfb9c6167586383
-apps/messages	https://github.com/enz1m/messages.git	enzimos-mobile	939a0192acc5a5d84dff129b4a4ad6308ffea820
+apps/messages	https://github.com/enz1m/messages.git	enzimos-mobile	620ee3004487be61ee6a10d118f9e56c27a1edb3
 apps/music	https://github.com/enz1m/music.git	enzimos-mobile	5cd65fe9a7f8f4041ce0038bfa5525ce74bbc476
 apps/photos	https://github.com/enz1m/photos.git	enzimos-mobile	c436b22aac6f720c148a245035b4ab8b2b98fbbf
 apps/reader	https://github.com/enz1m/reader.git	enzimos-mobile	927ee6051dd655c826f4fdc87df58564debd1afd
