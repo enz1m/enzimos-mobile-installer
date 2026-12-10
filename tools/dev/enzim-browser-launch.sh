@@ -10,6 +10,17 @@ R=/tmp/$U-runtime
 # copied whole into the compositor's shared memory: ~65 % of a core. Nobody touching it, the
 # browser draws at most 30 a second (touch / keys lift the cap at once; iced `idle_cap`).
 export ICED_IDLE_FPS="${ICED_IDLE_FPS:-30}"
+# WebKit paints pages on the GPU only where its GL shares buffers with the window (dma-bufs): where the
+# shell's driver can't (MaliSX2), the installer names one that can (Venus, the phone's own driver:
+# installer/gpu/select-driver.sh), and the browser takes it in place of the shell's (once its server
+# is up: the Android app starts it with the shell)
+if [ -n "${ENZ_GPU_SHARE_ENV:-}" ] && [ -f "$ENZ_GPU_SHARE_ENV" ] &&
+   { ! grep -q "^ENZ_GPU_DRIVER=venus" "$ENZ_GPU_SHARE_ENV" || [ -S /tmp/.virgl_test ]; }; then
+  unset ENZ_GPU_DRIVER VK_ICD_FILENAMES VK_ADD_IMPLICIT_LAYER_PATH WGPU_ALLOW_UNDERLYING_NONCOMPLIANT_ADAPTER VN_DEBUG
+  while IFS= read -r line; do
+    case $line in [A-Z]*=*) export "$line";; esac
+  done < "$ENZ_GPU_SHARE_ENV"
+fi
 if [ "$(id -u)" = 0 ]; then
   mkdir -p "$R" && chown "$U:$U" "$R" && chmod 700 "$R"
   # hardware video decoding (GStreamer's msmvidcdec): the decoder node is Android's camera group's;

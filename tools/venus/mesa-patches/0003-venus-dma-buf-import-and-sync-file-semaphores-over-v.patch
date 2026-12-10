@@ -1,0 +1,284 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: enz1m <hello@enzim.dev>
+Subject: [PATCH 3/3] venus: dma-buf import and sync-file semaphores over vtest
+
+Over vtest a dma-buf from elsewhere (another process's shared buffer) had no
+way to the server: bo_ops.create_from_dma_buf was NULL and an import crashed.
+Where the server announces VCMD_PARAM_RESOURCE_IMPORT_FD, the dma-buf is sent
+with VCMD_RESOURCE_IMPORT_FD and imported as a blob resource (a properties
+query, which knows no size, uses the dma-buf's own), and dma-buf images are
+importable. Without the server's support the import fails cleanly.
+
+SYNC_FD binary semaphores are emulated: an imported sync file is waited for
+on the CPU at submit, and an export waits for the semaphore and gives -1
+(already signaled). Zink's dma-buf implicit sync relies on them.
+---
+ src/virtio/vtest/vtest_protocol.h      |   9 ++
+ src/virtio/vulkan/vn_physical_device.c |   3 +-
+ src/virtio/vulkan/vn_renderer.h        |   6 ++
+ src/virtio/vulkan/vn_renderer_vtest.c  | 109 ++++++++++++++++++++++++-
+ src/virtio/vulkan/vn_sync.c            |   8 +-
+ 5 files changed, 131 insertions(+), 4 deletions(-)
+
+diff --git a/src/virtio/vtest/vtest_protocol.h b/src/virtio/vtest/vtest_protocol.h
+index 1bd515c5d38..a6ee29659f3 100644
+--- a/src/virtio/vtest/vtest_protocol.h
++++ b/src/virtio/vtest/vtest_protocol.h
+@@ -93,6 +93,9 @@
+ #define VCMD_DRM_SYNC_QUERY 36
+ #define VCMD_DRM_SYNC_TRANSFER 37
+ #define VCMD_RESOURCE_EXPORT_FD 38
++/* (enzimOS) a dma-buf of the client's as a blob resource, where the server has
++ * VCMD_PARAM_RESOURCE_IMPORT_FD */
++#define VCMD_RESOURCE_IMPORT_FD 39
+ 
+ #define VCMD_RES_CREATE_SIZE 10
+ #define VCMD_RES_CREATE_RES_HANDLE 0 /* must be 0 since protocol version 3 */
+@@ -163,6 +166,7 @@
+ enum vcmd_param  {
+    VCMD_PARAM_MAX_TIMELINE_COUNT = 1,
+    VCMD_PARAM_HAS_TIMELINE_SYNCOBJ = 2,
++   VCMD_PARAM_RESOURCE_IMPORT_FD = 0x4e01,
+ };
+ #define VCMD_GET_PARAM_SIZE 1
+ #define VCMD_GET_PARAM_PARAM 0
+@@ -347,6 +351,11 @@ struct vcmd_submit_cmd2_batch {
+ 
+ #define VCMD_RESOURCE_EXPORT_FD_SIZE 1
+ #define VCMD_RESOURCE_EXPORT_FD_RES_HANDLE 0
++
++/* followed by the dma-buf (SCM_RIGHTS); resp res_id (0: refused) */
++#define VCMD_RESOURCE_IMPORT_FD_SIZE 2
++#define VCMD_RESOURCE_IMPORT_FD_SIZE_LO 0
++#define VCMD_RESOURCE_IMPORT_FD_SIZE_HI 1
+ /* rsp fd */
+ 
+ #endif /* VTEST_PROTOCOL */
+diff --git a/src/virtio/vulkan/vn_physical_device.c b/src/virtio/vulkan/vn_physical_device.c
+index 63707fc4e7b..18a66d41a9d 100644
+--- a/src/virtio/vulkan/vn_physical_device.c
++++ b/src/virtio/vulkan/vn_physical_device.c
+@@ -1154,7 +1154,8 @@ vn_physical_device_init_external_semaphore_handles(
+    physical_dev->external_binary_semaphore_handles = 0;
+    physical_dev->external_timeline_semaphore_handles = 0;
+ 
+-   if (physical_dev->instance->renderer->info.has_external_sync) {
++   if (physical_dev->instance->renderer->info.has_external_sync ||
++       physical_dev->instance->renderer->info.has_emulated_sync_fd) {
+ #if !DETECT_OS_WINDOWS
+       physical_dev->external_binary_semaphore_handles =
+          VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_SYNC_FD_BIT;
+diff --git a/src/virtio/vulkan/vn_renderer.h b/src/virtio/vulkan/vn_renderer.h
+index 86c83961cbf..5c79e05a231 100644
+--- a/src/virtio/vulkan/vn_renderer.h
++++ b/src/virtio/vulkan/vn_renderer.h
+@@ -71,6 +71,10 @@ struct vn_renderer_info {
+    bool has_guest_vram;
+    /* flush and invalidate clean and invalidate CPU caches (non-coherent memory works) */
+    bool has_cache_management;
++   /* SYNC_FD binary semaphores without sync files of the renderer's: an imported sync file is
++    * waited for on the CPU at submit, and an export waits for the semaphore's signal and
++    * gives -1 (already signaled) */
++   bool has_emulated_sync_fd;
+ 
+    uint32_t max_timeline_count;
+ 
+@@ -334,6 +338,8 @@ vn_renderer_bo_create_from_dma_buf(struct vn_renderer *renderer,
+                                    struct vn_renderer_bo **out_bo)
+ {
+    struct vn_renderer_bo *bo;
++   if (!renderer->bo_ops.create_from_dma_buf)
++      return VK_ERROR_INVALID_EXTERNAL_HANDLE;
+    VkResult result =
+       renderer->bo_ops.create_from_dma_buf(renderer, size, fd, flags, &bo);
+    if (result != VK_SUCCESS)
+diff --git a/src/virtio/vulkan/vn_renderer_vtest.c b/src/virtio/vulkan/vn_renderer_vtest.c
+index 7549413b325..889712e7ec5 100644
+--- a/src/virtio/vulkan/vn_renderer_vtest.c
++++ b/src/virtio/vulkan/vn_renderer_vtest.c
+@@ -56,6 +56,7 @@ struct vtest {
+ 
+    uint32_t protocol_version;
+    uint32_t max_timeline_count;
++   bool has_resource_import_fd;
+ 
+    struct {
+       uint32_t id;
+@@ -118,6 +119,33 @@ vtest_read(struct vtest *vtest, void *buf, size_t size)
+    } while (size);
+ }
+ 
++static void
++vtest_send_fd(struct vtest *vtest, int fd)
++{
++   char cmsg_buf[CMSG_SPACE(sizeof(int))] = { 0 };
++   char dummy = 0;
++   struct msghdr msg = {
++      .msg_iov =
++         &(struct iovec){
++            .iov_base = &dummy,
++            .iov_len = sizeof(dummy),
++         },
++      .msg_iovlen = 1,
++      .msg_control = cmsg_buf,
++      .msg_controllen = sizeof(cmsg_buf),
++   };
++   struct cmsghdr *cmsg = CMSG_FIRSTHDR(&msg);
++   cmsg->cmsg_level = SOL_SOCKET;
++   cmsg->cmsg_type = SCM_RIGHTS;
++   cmsg->cmsg_len = CMSG_LEN(sizeof(int));
++   memcpy(CMSG_DATA(cmsg), &fd, sizeof(int));
++
++   if (sendmsg(vtest->sock_fd, &msg, 0) < 0) {
++      vn_log(vtest->instance, "sendmsg failed: %s", strerror(errno));
++      abort();
++   }
++}
++
+ static int
+ vtest_receive_fd(struct vtest *vtest)
+ {
+@@ -355,6 +383,30 @@ vtest_vcmd_resource_create_blob(struct vtest *vtest,
+    return res_id;
+ }
+ 
++static uint32_t
++vtest_vcmd_resource_import_fd(struct vtest *vtest, VkDeviceSize size, int fd)
++{
++   uint32_t vtest_hdr[VTEST_HDR_SIZE];
++   uint32_t vcmd_import[VCMD_RESOURCE_IMPORT_FD_SIZE];
++
++   vtest_hdr[VTEST_CMD_LEN] = VCMD_RESOURCE_IMPORT_FD_SIZE;
++   vtest_hdr[VTEST_CMD_ID] = VCMD_RESOURCE_IMPORT_FD;
++   vcmd_import[VCMD_RESOURCE_IMPORT_FD_SIZE_LO] = (uint32_t)size;
++   vcmd_import[VCMD_RESOURCE_IMPORT_FD_SIZE_HI] = (uint32_t)(size >> 32);
++
++   vtest_write(vtest, vtest_hdr, sizeof(vtest_hdr));
++   vtest_write(vtest, vcmd_import, sizeof(vcmd_import));
++   vtest_send_fd(vtest, fd);
++
++   vtest_read(vtest, vtest_hdr, sizeof(vtest_hdr));
++   assert(vtest_hdr[VTEST_CMD_LEN] == 1);
++   assert(vtest_hdr[VTEST_CMD_ID] == VCMD_RESOURCE_IMPORT_FD);
++
++   uint32_t res_id;
++   vtest_read(vtest, &res_id, sizeof(res_id));
++   return res_id;
++}
++
+ static void
+ vtest_vcmd_resource_unref(struct vtest *vtest, uint32_t res_id)
+ {
+@@ -777,6 +829,54 @@ vtest_bo_create_from_device_memory(
+    return VK_SUCCESS;
+ }
+ 
++/* a dma-buf from elsewhere (another process's shared buffer), sent to the server */
++static VkResult
++vtest_bo_create_from_dma_buf(struct vn_renderer *renderer,
++                             VkDeviceSize size,
++                             int fd,
++                             VkMemoryPropertyFlags flags,
++                             struct vn_renderer_bo **out_bo)
++{
++   struct vtest *vtest = (struct vtest *)renderer;
++   const uint32_t blob_flags = vtest_bo_blob_flags(
++      flags, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT);
++
++   /* (a properties query knows no size: the dma-buf's own) */
++   if (!size) {
++      const off_t end = lseek(fd, 0, SEEK_END);
++      if (end <= 0)
++         return VK_ERROR_INVALID_EXTERNAL_HANDLE;
++      size = end;
++   }
++
++   /* (the bo keeps a dup for mapping and exporting; the caller closes fd) */
++   const int res_fd = os_dupfd_cloexec(fd);
++   if (res_fd < 0)
++      return VK_ERROR_TOO_MANY_OBJECTS;
++
++   mtx_lock(&vtest->sock_mutex);
++   const uint32_t res_id = vtest_vcmd_resource_import_fd(vtest, size, fd);
++   mtx_unlock(&vtest->sock_mutex);
++   if (!res_id) {
++      close(res_fd);
++      return VK_ERROR_INVALID_EXTERNAL_HANDLE;
++   }
++
++   struct vtest_bo *bo = util_sparse_array_get(&vtest->bo_array, res_id);
++   *bo = (struct vtest_bo){
++      .base = {
++         .refcount = VN_REFCOUNT_INIT(1),
++         .res_id = res_id,
++         .mmap_size = size,
++      },
++      .res_fd = res_fd,
++      .blob_flags = blob_flags,
++   };
++
++   *out_bo = &bo->base;
++   return VK_SUCCESS;
++}
++
+ static void
+ vtest_shmem_destroy_now(struct vn_renderer *renderer,
+                         struct vn_renderer_shmem *_shmem)
+@@ -919,13 +1019,14 @@ vtest_init_renderer_info(struct vtest *vtest)
+    info->pci.vendor_id = VTEST_PCI_VENDOR_ID;
+    info->pci.device_id = VTEST_PCI_DEVICE_ID;
+ 
+-   info->has_dma_buf_import = false;
++   info->has_dma_buf_import = vtest->has_resource_import_fd;
+    info->has_external_sync = false;
+    info->has_timeline_sync = !VN_PERF(NO_TIMELINE_SYNC);
+    info->has_implicit_fencing = false;
+ #if defined(__aarch64__)
+    info->has_cache_management = true;
+ #endif
++   info->has_emulated_sync_fd = true;
+ 
+    const struct virgl_renderer_capset_venus *capset = &vtest->capset.data;
+    info->wire_format_version = capset->wire_format_version;
+@@ -994,6 +1095,9 @@ vtest_init_params(struct vtest *vtest)
+    }
+    vtest->max_timeline_count = val;
+ 
++   vtest->has_resource_import_fd =
++      vtest_vcmd_get_param(vtest, VCMD_PARAM_RESOURCE_IMPORT_FD) != 0;
++
+    return VK_SUCCESS;
+ }
+ 
+@@ -1068,7 +1172,8 @@ vtest_init(struct vtest *vtest)
+ 
+    vtest->base.bo_ops.create_from_device_memory =
+       vtest_bo_create_from_device_memory;
+-   vtest->base.bo_ops.create_from_dma_buf = NULL;
++   vtest->base.bo_ops.create_from_dma_buf =
++      vtest->has_resource_import_fd ? vtest_bo_create_from_dma_buf : NULL;
+    vtest->base.bo_ops.destroy = vtest_bo_destroy;
+    vtest->base.bo_ops.export_dma_buf = vtest_bo_export_dma_buf;
+    vtest->base.bo_ops.export_sync_file =
+diff --git a/src/virtio/vulkan/vn_sync.c b/src/virtio/vulkan/vn_sync.c
+index b5f71bb10c5..85526ac4819 100644
+--- a/src/virtio/vulkan/vn_sync.c
++++ b/src/virtio/vulkan/vn_sync.c
+@@ -839,7 +839,13 @@ vn_GetSemaphoreFdKHR(VkDevice device,
+    assert(sync_file);
+ 
+    int fd = -1;
+-   if (payload->type == VN_SYNC_TYPE_SYNC) {
++   if (payload->type == VN_SYNC_TYPE_SYNC &&
++       !dev->renderer->sync_ops.export_syncobj) {
++      /* (no sync files: wait for the signal here, and the fd is -1, already signaled) */
++      assert(dev->renderer->info.has_emulated_sync_fd);
++      if (!vn_semaphore_wait_sync_fd(device, pGetFdInfo->semaphore))
++         return vn_error(dev->instance, VK_ERROR_DEVICE_LOST);
++   } else if (payload->type == VN_SYNC_TYPE_SYNC) {
+       assert(sem->sync_fd_export);
+       fd = vn_renderer_sync_export_syncobj(dev->renderer, payload->sync,
+                                            sync_file);
+-- 
+2.55.0
+

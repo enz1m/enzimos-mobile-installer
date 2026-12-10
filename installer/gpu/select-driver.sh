@@ -141,8 +141,20 @@ for v in $order; do
 done
 status=gpu
 [ -n "$best" ] || { best=$soft; status=software; }
-# the Venus server runs only when Venus is the driver (the app's shell launch starts it at boot)
-[ "$best" = venus ] || { [ -f $VENUS ] && R=$R sh $VENUS stop >/dev/null 2>&1; }
+# Shared GPU buffers (WebKit's GPU process paints into dma-bufs the browser's window draws): MaliSX2's
+# GL (Zink on it: GLES 2, no dma-buf import) can't, the phone's own driver through Venus can, so where
+# MaliSX2 is the driver and Venus passes too, the browser uses Venus (gpu-share.env, its launcher)
+share=""
+if [ "$best" = malisx2 ] && [ -z "$FORCE" ]; then
+  case " ${ENZ_GPU_SKIP:-} " in *" venus "*) ;; *)
+    res=$(try venus); s=$?
+    echo "  venus (shared buffers): $res"
+    echo "venus-share	$res" >> $LOG
+    [ $s = 0 ] && share=venus;;
+  esac
+fi
+# the Venus server runs only when Venus is used (the app's shell launch starts it at boot)
+[ "$best" = venus ] || [ "$share" = venus ] || { [ -f $VENUS ] && R=$R sh $VENUS stop >/dev/null 2>&1; }
 [ -n "$best" ] || status=none
 echo $status > $OUT/gpu.status
 
@@ -166,7 +178,20 @@ fi
       case $model in $pat) { [ "$drv" = "*" ] || [ "$drv" = "$best" ]; } && echo "$env";; esac
     done
   fi
+  [ -n "$share" ] && echo "ENZ_GPU_SHARE_ENV=/opt/enzui/gpu-share.env"
 } > $OUT/gpu.env
-echo "using $best → $OUT/gpu.env"
+if [ -n "$share" ]; then
+  {
+    echo "# written by installer/gpu/select-driver.sh — the driver of apps that share GPU buffers"
+    echo "ENZ_GPU_DRIVER=$share"
+    echo "VK_ICD_FILENAMES=$(icd $share)"
+    extra_env "$share"
+    echo "WGPU_BACKEND=vulkan"
+    echo "MESA_VK_WSI_DEBUG=sw"
+  } > $OUT/gpu-share.env
+else
+  rm -f $OUT/gpu-share.env
+fi
+echo "using $best$([ -n "$share" ] && echo ", $share for shared buffers") → $OUT/gpu.env"
 if [ $status = software ]; then say "! Using $best: software rendering (no GPU driver passed)"; else say "✓ Using $best"; fi
 exit 0

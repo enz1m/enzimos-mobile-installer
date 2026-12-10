@@ -48,6 +48,13 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   background), then offers *Restart enzUI* or, when the Android app changed, *Restart to finish*
   (installs it on Android's side and restarts the phone). Folders the installer had unpacked with
   its builder's uid (owned by the chroot's `alarm` user) are root's again.
+- **The browser paints pages on the GPU on Mali phones**: WebKit's GPU process draws into buffers the
+  browser's window shows without copies, which needs GL that shares them (dma-bufs); MaliSX2's GL
+  doesn't, so where MaliSX2 is the driver the installer also tests Venus and names it for the browser
+  (`/opt/enzui/gpu-share.env`, its launcher). Venus gained what that takes: the Venus server makes
+  shareable images on Android buffers where Arm's driver exports no dma-buf, imports dma-bufs a client
+  sends it, and the client emulates sync-file semaphores (a third patch in `tools/venus/mesa-patches`).
+  On a Mali-G78, scrolling a Wikipedia article: ~35 → ~78 fps, the web process ~70 % → ~38 % of a core.
 - **Faster Venus** (the phone's own GPU driver, the fallback where Turnip doesn't work): GPU results
   the CPU reads back (every frame of every app) now come from cached memory instead of uncached, through
   our build of Mesa's Venus client (two small patches, `tools/venus/mesa-patches`) and the Venus server;
