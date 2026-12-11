@@ -1,9 +1,9 @@
 # The enzimOS mobile workspace: <path in the workspace>, repository, branch, pinned commit.
 # tools/workspace.sh checks each one out at its commit (--latest: the branch tip).
 os/enzimos-mobile-shell	https://github.com/enz1m/enzimos-mobile-shell.git	main	7a755cda52f7cfa9a6d0e82ddbac4a4954637f29
-os/enzimos-mobile-host	https://github.com/enz1m/enzimos-mobile-host.git	main	6cfa685c9249348d8d2c0f4f724cf54b69b2d6ed
-os/enzim-smithay	https://github.com/enz1m/enzim-smithay.git	enzimos-mobile	0a1a5de20cd14ab2f5ab1b600c84c5926d3fecb1
-os/enzim-virglrenderer	https://github.com/enz1m/enzim-virglrenderer.git	enzimos-mobile	b8cea8e2d41b0eb1460e82f19c9d875c9009d9fd
+os/enzimos-mobile-host	https://github.com/enz1m/enzimos-mobile-host.git	main	e917a6f5fc34ab012a6ea4bc9134e3c610fb9f76
+os/enzim-smithay	https://github.com/enz1m/enzim-smithay.git	enzimos-mobile	2ccf06991c8e9b65e98f7b201137d881c825493f
+os/enzim-virglrenderer	https://github.com/enz1m/enzim-virglrenderer.git	enzimos-mobile	7618df8285e2bc83ba9b40b2dc130883756f5d03
 os/enzimos-shell	https://github.com/enz1m/enzimos-shell.git	enzimos-mobile	8b62cc724b258418ee125b5cf17c8bf8c24e6019
 enzui/enzui	https://github.com/enz1m/enzui.git	enzimos-mobile	090ffbc0d3d22ad0915123f8ce3dff3fcd75eb97
 enzui/enzim-iced	https://github.com/enz1m/enzim-iced.git	enzimos-mobile	9c7b81c65f831e9d27fa6cb06d6589e2be4c93c9
