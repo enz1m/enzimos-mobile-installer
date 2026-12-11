@@ -48,6 +48,10 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   background), then offers *Restart enzUI* or, when the Android app changed, *Restart to finish*
   (installs it on Android's side and restarts the phone). Folders the installer had unpacked with
   its builder's uid (owned by the chroot's `alarm` user) are root's again.
+- **Canvas drawn with the GPU in the browser**: a page's `<canvas>` was painted by Skia on the CPU
+  (a full-screen animated canvas: 3–7 fps, a whole core); the engine now draws it with the GPU and
+  passes the frames to its GPU process as DMA-BUFs (Adreno ~60 fps, Mali ~38 fps). The engine update
+  also brings upstream security fixes.
 - **YouTube up to 4K60 in the browser**: on phones the browser kept YouTube to H.264 at 30 fps
   (hiding VP9, AV1 and higher frame rates, from when no hardware decoder reached WebKit), so it
   offered 720p at most. A codec now stays offered when the phone decodes it in hardware (WebKit

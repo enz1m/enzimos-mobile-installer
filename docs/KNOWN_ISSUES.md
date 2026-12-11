@@ -89,8 +89,7 @@ Android) is in [GAPS.md](GAPS.md).
   is left is the browser window's own present (`MESA_VK_WSI_DEBUG=sw` copies the whole window into
   `wl_shm` at every frame; the UI process ~50 %, the compositor ~20 %), as for any client that
   animates; on Mali the window goes to the compositor as a dma-buf (~72 % in all). A page
-  that reads frames back (a `<canvas>` drawing the video) reads uncached memory, slowly. With the web
-  processes compositing (`ENZIM_BROWSER_GPU_COMPOSITING=0`) the decoder copies out RGB as before.
+  that reads frames back (a `<canvas>` drawing the video) reads uncached memory, slowly.
   GStreamer apps with their own sink (Videos) get NV12 (1080p: ~14 %).
 - Hardware video decoding covers H.264, HEVC (8-bit), VP9 (profile 0) and VP8 on Qualcomm's
   downstream msm_vidc driver (installer/media/gst-msmvidc) and Samsung's MFC on Google Tensor
@@ -99,12 +98,13 @@ Android) is in [GAPS.md](GAPS.md).
   driver's rules (a session waiting for a size change is never closed), as a firmware restart drops
   every Android codec session too.
 - Browser: a `<canvas>` redrawn every frame runs at ~22–29 fps (the web process paints it on the CPU,
-  ~0.5 core); videos reach 60. In WPE's GPU-process mode the web process has no GL, so 2D canvas
-  is Skia on the CPU; drawing it on the GPU needs WebKit work (remote canvas rendering in the GPU
-  process, compiled out for WPE). CSS animations that nobody touches draw under the idle frame cap
+  ~0.5 co- Browser: a `<canvas>` is drawn with the GPU (each web process has Mesa's GL on the GBM device and
+  hands frames to the GPU process as DMA-BUFs). A full-screen canvas redrawn every frame runs at
+  ~51–60 fps on Adreno (Turnip) and ~37–40 fps on Mali (Venus, where each frame is a round
+  trip to the Venus server); it was 3–7 fps on the CPU. `WEBKIT_CANVAS_DISABLE_GBM=1` puts canvases
+  back on the CPU. CSS animations that nobody touches draw under the idle frame cap
   (`ICED_IDLE_FPS`, 30 fps), as audio and playing video don't.
-- Browser, YouTube: in Auto, m.youtube.com plays the inline player at 360p, as Chromium does on the
-  same phone, and kept to 30 fps formats in our tests (fullscreen too); a quality picked in its menu
+e, and kept to 30 fps formats in our tests (fullscreen too); a quality picked in its menu
   (up to 2160p60) plays and is kept.
 - Window presents still copy for apps with a Mesa of their own (Flatpak runtimes) and on phones
   that get the legacy Turnip: they don't know the compositor's lent buffers and present through

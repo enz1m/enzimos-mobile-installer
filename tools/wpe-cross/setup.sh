@@ -55,6 +55,6 @@ $C pacman --root /sysroot --config /etc/pacman-alarm.conf --arch aarch64 -Sy --n
 # WebKit source at the engine.json commit (shallow)
 if [ ! -d $A/src/webkit/.git ]; then
   mkdir -p $A/src/webkit && cd $A/src/webkit && git init -q && git remote add origin https://github.com/enz1m/enzim-webkit.git
-  git fetch -q --depth 1 origin d8e67db4a0c8e0e09146871d0b06d0aa91625a0f && git checkout -q FETCH_HEAD
+  git fetch -q --depth 1 origin 32e66c356b9295da450a8c84e623caeb8c16df8c && git checkout -q FETCH_HEAD
 fi
 echo SETUP-DONE
