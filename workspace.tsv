@@ -8,7 +8,7 @@ os/enzimos-shell	https://github.com/enz1m/enzimos-shell.git	enzimos-mobile	8b62c
 enzui/enzui	https://github.com/enz1m/enzui.git	enzimos-mobile	090ffbc0d3d22ad0915123f8ce3dff3fcd75eb97
 enzui/enzim-iced	https://github.com/enz1m/enzim-iced.git	enzimos-mobile	52a4db569569343f0b4362a8e62f631643bc21c9
 enzui/enzim-webkit-rs	https://github.com/enz1m/enzim-webkit-rs.git	enzimos-mobile	e1d5e31c37a1489eff9cd5b97bb497126801c5e7
-apps/browser	https://github.com/enz1m/enzim-browser.git	enzimos-mobile	ada6aa76c4aa057bd89ed8949955dc924db261ef
+apps/browser	https://github.com/enz1m/enzim-browser.git	enzimos-mobile	0168f369257d1750d3c0afac813f70b8fbed0645
 apps/calculator	https://github.com/enz1m/calculator.git	enzimos-mobile	3644ca0f32c307c5039e42fce7a88c2e4ae8be1f
 apps/calendar	https://github.com/enz1m/calendar.git	enzimos-mobile	0bc43e930c545cec2c170448aa728c1c1d3870b2
 apps/files	https://github.com/enz1m/files.git	enzimos-mobile	6bb2c34c8c8788fb791f5bc7c4d901ca07228703
