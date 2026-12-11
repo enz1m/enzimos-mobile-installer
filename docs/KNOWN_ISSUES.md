@@ -99,8 +99,13 @@ Android) is in [GAPS.md](GAPS.md).
   driver's rules (a session waiting for a size change is never closed), as a firmware restart drops
   every Android codec session too.
 - Browser: a `<canvas>` redrawn every frame runs at ~22–29 fps (the web process paints it on the CPU,
-  ~0.5 core); videos and CSS animations reach 60. Muted video draws under the idle frame cap (30 fps
-  while nobody touches the window): WebKit's only playing-media signal is audio.
+  ~0.5 core); videos reach 60. In WPE's GPU-process mode the web process has no GL, so 2D canvas
+  is Skia on the CPU; drawing it on the GPU needs WebKit work (remote canvas rendering in the GPU
+  process, compiled out for WPE). CSS animations that nobody touches draw under the idle frame cap
+  (`ICED_IDLE_FPS`, 30 fps), as audio and playing video don't.
+- Browser, YouTube: in Auto, m.youtube.com plays the inline player at 360p, as Chromium does on the
+  same phone, and kept to 30 fps formats in our tests (fullscreen too); a quality picked in its menu
+  (up to 2160p60) plays and is kept.
 - Window presents still copy for apps with a Mesa of their own (Flatpak runtimes) and on phones
   that get the legacy Turnip: they don't know the compositor's lent buffers and present through
   `MESA_VK_WSI_DEBUG=sw` (a whole-window copy per frame).

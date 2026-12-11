@@ -77,9 +77,9 @@ static GstStaticPadTemplate sink_tmpl = GST_STATIC_PAD_TEMPLATE ("sink", GST_PAD
     GST_STATIC_CAPS ("video/x-h264, stream-format=(string)byte-stream, alignment=(string)au, "
         "profile=(string){ constrained-baseline, baseline, main, high }, "
         "width=(int)[16,4096], height=(int)[16,4096]; "
-        "video/x-h265, stream-format=(string)byte-stream, alignment=(string)au, "
+        "video/x-h265, stream-format=(string)byte-stream, alignment=(string)au, profile=(string)main, "
         "width=(int)[16,4096], height=(int)[16,4096]; "
-        "video/x-vp9, width=(int)[16,4096], height=(int)[16,4096]; "
+        "video/x-vp9, profile=(string)0, width=(int)[16,4096], height=(int)[16,4096]; "
         "video/x-vp8, width=(int)[16,4096], height=(int)[16,4096]"));
 static GstStaticPadTemplate src_tmpl = GST_STATIC_PAD_TEMPLATE ("src", GST_PAD_SRC, GST_PAD_ALWAYS,
     GST_STATIC_CAPS ("video/x-raw(memory:DMABuf), format = (string) DMA_DRM, drm-format = (string) NV12; "
@@ -658,7 +658,9 @@ gst_mfc_dec_set_format (GstVideoDecoder * dec, GstVideoCodecState * state)
     fourcc = V4L2_PIX_FMT_VP8;
   else
     return FALSE;
-  /* 8-bit 4:2:0 output only: no 10-bit / 4:4:4 profiles (checked here: demuxers may not set a profile) */
+  /* 8-bit 4:2:0 output only: no 10-bit / 4:4:4 profiles. The pad template names the profiles, so
+   * a stream that says it is 10-bit goes to a software decoder; a profile told only here (demuxers
+   * may leave it out of the caps) is refused here too */
   if (gst_structure_has_field (s, "profile")) {
     const gchar *pr = gst_structure_get_string (s, "profile");
     if (pr && ((fourcc == V4L2_PIX_FMT_VP9 && strcmp (pr, "0")) ||

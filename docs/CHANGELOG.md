@@ -48,6 +48,17 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   background), then offers *Restart enzUI* or, when the Android app changed, *Restart to finish*
   (installs it on Android's side and restarts the phone). Folders the installer had unpacked with
   its builder's uid (owned by the chroot's `alarm` user) are root's again.
+- **YouTube up to 4K60 in the browser**: on phones the browser kept YouTube to H.264 at 30 fps
+  (hiding VP9, AV1 and higher frame rates, from when no hardware decoder reached WebKit), so it
+  offered 720p at most. A codec now stays offered when the phone decodes it in hardware (WebKit
+  reports it power efficient): VP9 on Tensor and Snapdragon, so 1080p60 and 2160p60 play with no
+  dropped frames (~1.2 cores on Tensor, ~1.7 on Snapdragon, decoding or not). Without a hardware
+  decoder the old rule holds. HDR and 10-bit VP9 aren't offered (no decoder here outputs them),
+  and the hardware decoders' caps name their 8-bit profiles, so such a stream elsewhere goes to a
+  software decoder instead of stalling.
+- **Muted video at full frame rate**: a playing video (a muted autoplay, a feed's clip) kept the
+  page under the idle frame cap, 30 fps, since WebKit's only playing-media signal is audio. A
+  page script now tells the browser while a video plays: 1080p60 muted, ~30 → 60 fps on screen.
 - **60 fps video plays at 60 fps in the browser**: frames went through WebKit, the browser and the
   compositor one at a time, each waiting for the previous step. Three waits are gone: the browser
   acknowledges a WebKit frame when it arrives (WebKit draws the next one meanwhile, not after the
