@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: enz1m <hello@enzim.dev>
-Subject: [PATCH 5/5] venus: acquire with imported swapchain memory
+Subject: [PATCH 5/6] venus: acquire with imported swapchain memory
 
 A swapchain image's memory may be imported (a buffer the compositor lent)
 and then records no image: the acquire dereferenced it.

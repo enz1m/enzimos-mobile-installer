@@ -15,15 +15,19 @@ and attached as ordinary linux-dmabuf buffers, which the compositor samples
 without a copy. Where the lender answers, a software present asked for in
 MESA_VK_WSI_DEBUG is not taken (it was asked for for want of shareable
 buffers). The kernel may attach no fence to the dma-buf, so a present on a
-lent buffer waits for the GPU first, as a software present does.
+lent buffer hands the compositor its work as a sync file with the buffer,
+and the compositor's GPU waits for it: the app doesn't. Where no sync file
+can be exported, the present waits for the GPU first, as a software present
+does.
 
-Requests: four u32 (op: 1 the row pitch, 2 a buffer; width, height, DRM
-fourcc); replies: an i32 status, a u32 row pitch, a u64 size, and for a
-buffer its dma-buf (SCM_RIGHTS). A swapchain keeps its connection open
-while it lives.
+Requests: four u32 (op: 1 the row pitch, 2 a buffer, with width, height and
+DRM fourcc; 3 a present's sync file (SCM_RIGHTS) for the buffer whose
+dma-buf has the inode in words 1 and 2); replies: an i32 status, a u32 row
+pitch, a u64 size, and for a buffer its dma-buf (SCM_RIGHTS). A swapchain
+keeps its connection open while it lives.
 ---
 diff --git a/src/vulkan/wsi/wsi_common.c b/src/vulkan/wsi/wsi_common.c
-index 0a261f2a87d..7ef40f58048 100644
+index 0a261f2a87d..4a196a8ceaa 100644
 --- a/src/vulkan/wsi/wsi_common.c
 +++ b/src/vulkan/wsi/wsi_common.c
 @@ -88,6 +88,13 @@ wsi_device_init(struct wsi_device *wsi,
@@ -40,7 +44,7 @@ index 0a261f2a87d..7ef40f58048 100644
     wsi->wants_linear = (WSI_DEBUG & WSI_DEBUG_LINEAR) != 0;
     wsi->x11.extra_xwayland_image = device_options->extra_xwayland_image;
     wsi->wayland.disable_timestamps = (WSI_DEBUG & WSI_DEBUG_NOWLTS) != 0;
-@@ -859,6 +866,10 @@ void
+@@ -859,6 +866,14 @@ void
  wsi_destroy_image_info(const struct wsi_swapchain *chain,
                         struct wsi_image_info *info)
  {
@@ -48,30 +52,63 @@ index 0a261f2a87d..7ef40f58048 100644
 +      close(info->lender_fd - 1);
 +      info->lender_fd = 0;
 +   }
++   if (info->lender_semaphore != VK_NULL_HANDLE) {
++      chain->wsi->DestroySemaphore(chain->device, info->lender_semaphore, &chain->alloc);
++      info->lender_semaphore = VK_NULL_HANDLE;
++   }
     if (info->create.pQueueFamilyIndices != NULL) {
        vk_free(&chain->alloc, (void *)info->create.pQueueFamilyIndices);
        info->create.pQueueFamilyIndices = NULL;
-@@ -2911,7 +2922,10 @@ wsi_common_queue_present(const struct wsi_device *wsi,
+@@ -2663,6 +2678,14 @@ wsi_common_queue_present(const struct wsi_device *wsi,
+             .value = image->explicit_sync[WSI_ES_ACQUIRE].timeline,
+          };
+          wsi_image_signal_info_add_semaphore(&image_signal_infos[i], sem_info);
++      } else if (swapchain->image_info.lender_fd && wsi_lender_semaphore(swapchain)) {
++         /* a lent buffer: the compositor gets this present's work as a sync file */
++         const VkSemaphoreSubmitInfo sem_info = {
++            .sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO,
++            .stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
++            .semaphore = swapchain->image_info.lender_semaphore,
++         };
++         wsi_image_signal_info_add_semaphore(&image_signal_infos[i], sem_info);
+       } else if (swapchain->dma_buf_semaphore != VK_NULL_HANDLE) {
+          const VkSemaphoreSubmitInfo sem_info = {
+             .sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO,
+@@ -2900,7 +2923,8 @@ wsi_common_queue_present(const struct wsi_device *wsi,
+        * attach it to the dma-buf before we present so that the present
+        * implicitly syncs on it.
+        */
+-      if (swapchain->dma_buf_semaphore != VK_NULL_HANDLE) {
++      if (swapchain->dma_buf_semaphore != VK_NULL_HANDLE &&
++          !(swapchain->image_info.lender_fd && swapchain->image_info.lender_semaphore)) {
+ #ifdef HAVE_LIBDRM
+          assert(!swapchain->image_info.explicit_sync);
+          results[i] = wsi_signal_dma_buf_from_semaphore(swapchain, image);
+@@ -2911,7 +2935,11 @@ wsi_common_queue_present(const struct wsi_device *wsi,
  #endif
        }
  
 -      if (wsi->sw) {
-+      /* (a lent buffer too: nothing tells the compositor when the GPU is done with it, the
-+       * kernel may attach no fence to the dma-buf)
++      /* (a lent buffer too, unless its sync file went to the compositor: the kernel may
++       * attach no fence to the dma-buf)
 +       */
-+      if (wsi->sw || swapchain->image_info.lender_fd) {
++      if (wsi->sw ||
++          (swapchain->image_info.lender_fd && !wsi_lender_send_fence(swapchain, image))) {
           wsi->WaitForFences(vk_device_to_handle(dev),
                              1, &swapchain->fences[image_index], true, ~0ull);
        }
 diff --git a/src/vulkan/wsi/wsi_common_drm.c b/src/vulkan/wsi/wsi_common_drm.c
-index dbf65b2d423..6d8b2f08bd9 100644
+index dbf65b2d423..130a8d34329 100644
 --- a/src/vulkan/wsi/wsi_common_drm.c
 +++ b/src/vulkan/wsi/wsi_common_drm.c
-@@ -44,6 +44,125 @@
+@@ -44,6 +44,215 @@
  #include <stdio.h>
  #include <xf86drm.h>
  
 +#include <sys/socket.h>
++#include <sys/ioctl.h>
++#include <poll.h>
++#include <sys/stat.h>
 +#include <sys/un.h>
 +
 +/* enzimOS: window buffers the compositor lends. Where its drivers import no Linux dma-buf (Android
@@ -143,6 +180,93 @@ index dbf65b2d423..6d8b2f08bd9 100644
 +   return true;
 +}
 +
++/* The semaphore each present on a lent buffer signals (exportable as a sync file), made at
++ * the first present; VK_NULL_HANDLE where sync files can't be exported
++ */
++VkSemaphore
++wsi_lender_semaphore(struct wsi_swapchain *chain)
++{
++   struct wsi_image_info *info = &chain->image_info;
++   if (info->lender_semaphore != VK_NULL_HANDLE)
++      return info->lender_semaphore;
++   if (!(chain->wsi->semaphore_export_handle_types & VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_SYNC_FD_BIT))
++      return VK_NULL_HANDLE;
++   const VkExportSemaphoreCreateInfo export_info = {
++      .sType = VK_STRUCTURE_TYPE_EXPORT_SEMAPHORE_CREATE_INFO,
++      .handleTypes = VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_SYNC_FD_BIT,
++   };
++   const VkSemaphoreCreateInfo semaphore_info = {
++      .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
++      .pNext = &export_info,
++   };
++   if (chain->wsi->CreateSemaphore(chain->device, &semaphore_info, &chain->alloc,
++                                   &info->lender_semaphore) != VK_SUCCESS)
++      info->lender_semaphore = VK_NULL_HANDLE;
++   return info->lender_semaphore;
++}
++
++/* This present's work as a sync file, to the compositor with the buffer it draws (by its
++ * dma-buf's inode); false when it didn't take it (the caller then waits itself)
++ */
++bool
++wsi_lender_send_fence(struct wsi_swapchain *chain, const struct wsi_image *image)
++{
++   const struct wsi_image_info *info = &chain->image_info;
++   if (info->lender_semaphore == VK_NULL_HANDLE || image->dma_buf_fd < 0)
++      return false;
++   const VkSemaphoreGetFdInfoKHR get_fd_info = {
++      .sType = VK_STRUCTURE_TYPE_SEMAPHORE_GET_FD_INFO_KHR,
++      .semaphore = info->lender_semaphore,
++      .handleType = VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_SYNC_FD_BIT,
++   };
++   int fence = -1;
++   if (chain->wsi->GetSemaphoreFdKHR(chain->device, &get_fd_info, &fence) != VK_SUCCESS)
++      return false;
++   if (fence < 0)
++      return true; /* (already signaled) */
++   /* (only a sync file goes to the compositor: an fd that is merely readable once the work is
++    * done, as Venus over vtest exports, is waited for here)
++    */
++   struct sync_file_info file_info;
++   memset(&file_info, 0, sizeof(file_info));
++   if (ioctl(fence, SYNC_IOC_FILE_INFO, &file_info) < 0) {
++      struct pollfd pfd = { .fd = fence, .events = POLLIN };
++      while (poll(&pfd, 1, -1) < 0 && (errno == EINTR || errno == EAGAIN))
++         ;
++      close(fence);
++      return true;
++   }
++   struct stat st;
++   if (fstat(image->dma_buf_fd, &st) < 0) {
++      close(fence);
++      return false;
++   }
++   const uint64_t ino = st.st_ino;
++   uint32_t req[4] = { 3, (uint32_t)ino, (uint32_t)(ino >> 32), 0 };
++   struct iovec iov = { .iov_base = req, .iov_len = sizeof(req) };
++   char cbuf[CMSG_SPACE(sizeof(int))];
++   memset(cbuf, 0, sizeof(cbuf));
++   struct msghdr hdr = {
++      .msg_iov = &iov, .msg_iovlen = 1, .msg_control = cbuf, .msg_controllen = sizeof(cbuf),
++   };
++   struct cmsghdr *cm = CMSG_FIRSTHDR(&hdr);
++   cm->cmsg_level = SOL_SOCKET;
++   cm->cmsg_type = SCM_RIGHTS;
++   cm->cmsg_len = CMSG_LEN(sizeof(int));
++   memcpy(CMSG_DATA(cm), &fence, sizeof(int));
++   const int fd = info->lender_fd - 1;
++   ssize_t n = sendmsg(fd, &hdr, MSG_NOSIGNAL);
++   close(fence);
++   if (n != sizeof(req))
++      return false;
++   uint8_t msg[16];
++   if (recv(fd, msg, sizeof(msg), MSG_WAITALL) != sizeof(msg))
++      return false;
++   int32_t status;
++   memcpy(&status, msg, 4);
++   return status == 0;
++}
++
 +/* The DRM format of a swapchain the compositor can lend buffers for */
 +static uint32_t
 +wsi_lender_fourcc(VkFormat format)
@@ -193,7 +317,7 @@ index dbf65b2d423..6d8b2f08bd9 100644
  static VkResult
  wsi_dma_buf_export_sync_file(int dma_buf_fd, int *sync_file_fd)
  {
-@@ -575,6 +694,11 @@ wsi_create_native_image_mem(const struct wsi_swapchain *chain,
+@@ -575,6 +784,11 @@ wsi_create_native_image_mem(const struct wsi_swapchain *chain,
                              const struct wsi_image_info *info,
                              struct wsi_image *image);
  
@@ -205,7 +329,7 @@ index dbf65b2d423..6d8b2f08bd9 100644
  static VkResult
  wsi_configure_native_image(const struct wsi_swapchain *chain,
                             const VkSwapchainCreateInfoKHR *pCreateInfo,
-@@ -712,7 +836,14 @@ wsi_configure_native_image(const struct wsi_swapchain *chain,
+@@ -712,7 +926,14 @@ wsi_configure_native_image(const struct wsi_swapchain *chain,
              break;
        }
  
@@ -221,7 +345,7 @@ index dbf65b2d423..6d8b2f08bd9 100644
           info->create.tiling = VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT;
           info->drm_mod_list = (VkImageDrmFormatModifierListCreateInfoEXT) {
              .sType = VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_LIST_CREATE_INFO_EXT,
-@@ -730,7 +861,7 @@ wsi_configure_native_image(const struct wsi_swapchain *chain,
+@@ -730,7 +951,7 @@ wsi_configure_native_image(const struct wsi_swapchain *chain,
        }
     }
  
@@ -230,7 +354,7 @@ index dbf65b2d423..6d8b2f08bd9 100644
  
     return VK_SUCCESS;
  
-@@ -853,6 +984,64 @@ wsi_create_native_image_mem(const struct wsi_swapchain *chain,
+@@ -853,6 +1074,64 @@ wsi_create_native_image_mem(const struct wsi_swapchain *chain,
     return VK_SUCCESS;
  }
  
@@ -296,10 +420,10 @@ index dbf65b2d423..6d8b2f08bd9 100644
  
  static VkResult
 diff --git a/src/vulkan/wsi/wsi_common_private.h b/src/vulkan/wsi/wsi_common_private.h
-index 58b592a481c..26b7b1b14c4 100644
+index 58b592a481c..fdc3f370715 100644
 --- a/src/vulkan/wsi/wsi_common_private.h
 +++ b/src/vulkan/wsi/wsi_common_private.h
-@@ -118,6 +118,14 @@ struct wsi_image_info {
+@@ -118,6 +118,16 @@ struct wsi_image_info {
     /* For buffer blit images, the linear stride in bytes */
     uint32_t linear_stride;
  
@@ -308,18 +432,26 @@ index 58b592a481c..26b7b1b14c4 100644
 +    */
 +   int lender_fd;
 +   uint32_t lender_fourcc;
++   /* signaled by each present's work; its sync file goes to the compositor with the buffer */
++   VkSemaphore lender_semaphore;
 +   VkSubresourceLayout lender_layout;
 +   VkImageDrmFormatModifierExplicitCreateInfoEXT drm_mod_explicit;
 +
     /* For buffer blit images, the size of the buffer in bytes */
     uint64_t linear_size;
  
-@@ -440,6 +448,9 @@ wsi_configure_image(const struct wsi_swapchain *chain,
+@@ -440,6 +450,15 @@ wsi_configure_image(const struct wsi_swapchain *chain,
                      const VkSwapchainCreateInfoKHR *pCreateInfo,
                      VkExternalMemoryHandleTypeFlags handle_types,
                      struct wsi_image_info *info);
 +bool
 +wsi_lender_available(void);
++
++VkSemaphore
++wsi_lender_semaphore(struct wsi_swapchain *chain);
++
++bool
++wsi_lender_send_fence(struct wsi_swapchain *chain, const struct wsi_image *image);
 +
  void
  wsi_destroy_image_info(const struct wsi_swapchain *chain,

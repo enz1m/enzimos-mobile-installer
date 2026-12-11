@@ -48,6 +48,14 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   background), then offers *Restart enzUI* or, when the Android app changed, *Restart to finish*
   (installs it on Android's side and restarts the phone). Folders the installer had unpacked with
   its builder's uid (owned by the chroot's `alarm` user) are root's again.
+- **60 fps video plays at 60 fps in the browser**: frames went through WebKit, the browser and the
+  compositor one at a time, each waiting for the previous step. Three waits are gone: the browser
+  acknowledges a WebKit frame when it arrives (WebKit draws the next one meanwhile, not after the
+  browser's whole draw); an app on lent buffers hands the compositor its frame's sync file, which
+  the compositor's GPU waits for, instead of waiting for its own GPU before each present (Snapdragon);
+  and on Venus a fence WebKit's GPU process exports for every frame is no longer the CPU's wait for
+  the GPU (Mali: tools/venus/mesa-patches/0006). A page playing audio also draws past the idle frame
+  cap (`ICED_IDLE_FPS`). 1080p60: Tensor ~40 → ~57 fps, Snapdragon ~51 → 60 fps on screen.
 - **Windows go to the compositor without a copy on Snapdragon phones**: Qualcomm's Android drivers
   import no Linux dma-buf (EGL and Vulkan take only AHardwareBuffers), so every app presented
   through Mesa's software path, a whole-window copy per frame, uploaded again by the compositor. The

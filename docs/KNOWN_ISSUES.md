@@ -98,10 +98,9 @@ Android) is in [GAPS.md](GAPS.md).
   has no element yet). Qualcomm's video firmware is shared with Android: msmvidcdec follows the
   driver's rules (a session waiting for a size change is never closed), as a firmware restart drops
   every Android codec session too.
-- Browser video at 60 fps: the browser draws at most 30 frames a second while nobody touches it
-  (`ICED_IDLE_FPS`), a 60 fps video included; with the cap lifted a Tensor phone shows ~40 of 60,
-  with the window presented as a dma-buf too: the limit is before the present, between WebKit's
-  GPU process and the browser.
+- Browser: a `<canvas>` redrawn every frame runs at ~22–29 fps (the web process paints it on the CPU,
+  ~0.5 core); videos and CSS animations reach 60. Muted video draws under the idle frame cap (30 fps
+  while nobody touches the window): WebKit's only playing-media signal is audio.
 - Window presents still copy for apps with a Mesa of their own (Flatpak runtimes) and on phones
   that get the legacy Turnip: they don't know the compositor's lent buffers and present through
   `MESA_VK_WSI_DEBUG=sw` (a whole-window copy per frame).

@@ -1,0 +1,98 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: enz1m <hello@enzim.dev>
+Subject: [PATCH 6/6] venus: sync files exported without waiting over vtest
+
+Over vtest there are no sync files, and an exported one was the CPU's wait
+for the signal, then -1. That wait sat in whatever thread asked: WebKit's
+GPU-process compositor exports a fence for every frame it draws, and so
+waited for the GPU every frame instead of drawing the next one. Now the
+server's wait itself goes back: an fd that becomes readable once the payload
+signals, at once. Consumers that poll it (WebKit's) take it as a sync file;
+the WSI waits for it where the kernel can't take it.
+---
+diff --git a/src/virtio/vulkan/vn_renderer.h b/src/virtio/vulkan/vn_renderer.h
+index 5c79e05a231..8874fd05d73 100644
+--- a/src/virtio/vulkan/vn_renderer.h
++++ b/src/virtio/vulkan/vn_renderer.h
+@@ -132,6 +132,13 @@ struct vn_renderer_ops {
+     */
+    VkResult (*wait)(struct vn_renderer *renderer,
+                     const struct vn_renderer_wait *wait);
++
++   /*
++    * Optional: an fd that becomes readable (it is not a sync file) once the
++    * wait is satisfied, returned without waiting; -1 when there is none.
++    */
++   int (*wait_fd)(struct vn_renderer *renderer,
++                  const struct vn_renderer_wait *wait);
+ };
+ 
+ struct vn_renderer_shmem_ops {
+diff --git a/src/virtio/vulkan/vn_renderer_vtest.c b/src/virtio/vulkan/vn_renderer_vtest.c
+index 889712e7ec5..74d19bf40c1 100644
+--- a/src/virtio/vulkan/vn_renderer_vtest.c
++++ b/src/virtio/vulkan/vn_renderer_vtest.c
+@@ -998,6 +998,22 @@ vtest_wait(struct vn_renderer *renderer, const struct vn_renderer_wait *wait)
+    return result;
+ }
+ 
++/* the server's wait as an fd, readable once the syncs signal (it stays registered as long as
++ * the timeout allows: the longest one)
++ */
++static int
++vtest_wait_fd(struct vn_renderer *renderer, const struct vn_renderer_wait *wait)
++{
++   struct vtest *vtest = (struct vtest *)renderer;
++   const uint32_t flags = wait->wait_any ? VCMD_SYNC_WAIT_FLAG_ANY : 0;
++
++   mtx_lock(&vtest->sock_mutex);
++   const int fd = vtest_vcmd_sync_wait(vtest, flags, INT32_MAX, wait->syncs,
++                                       wait->sync_values, wait->sync_count);
++   mtx_unlock(&vtest->sock_mutex);
++   return fd;
++}
++
+ static VkResult
+ vtest_submit(struct vn_renderer *renderer,
+              const struct vn_renderer_submit_batch *batch)
+@@ -1166,6 +1182,7 @@ vtest_init(struct vtest *vtest)
+    vtest->base.ops.destroy = vtest_destroy;
+    vtest->base.ops.submit = vtest_submit;
+    vtest->base.ops.wait = vtest_wait;
++   vtest->base.ops.wait_fd = vtest_wait_fd;
+ 
+    vtest->base.shmem_ops.create = vtest_shmem_create;
+    vtest->base.shmem_ops.destroy = vtest_shmem_destroy;
+diff --git a/src/virtio/vulkan/vn_sync.c b/src/virtio/vulkan/vn_sync.c
+index 85526ac4819..7598ba0629a 100644
+--- a/src/virtio/vulkan/vn_sync.c
++++ b/src/virtio/vulkan/vn_sync.c
+@@ -841,9 +841,24 @@ vn_GetSemaphoreFdKHR(VkDevice device,
+    int fd = -1;
+    if (payload->type == VN_SYNC_TYPE_SYNC &&
+        !dev->renderer->sync_ops.export_syncobj) {
+-      /* (no sync files: wait for the signal here, and the fd is -1, already signaled) */
++      /* No sync files: the renderer's own wait fd, readable once the signal
++       * comes (what a poll() of a sync file says; consumers that only poll
++       * take it as one), returned without waiting. Without one, wait for the
++       * signal here, and the fd is -1, already signaled.
++       */
+       assert(dev->renderer->info.has_emulated_sync_fd);
+-      if (!vn_semaphore_wait_sync_fd(device, pGetFdInfo->semaphore))
++      const uint64_t sync_val = 1;
++      const struct vn_renderer_wait wait = {
++         .timeout = UINT64_MAX,
++         .syncs = &payload->sync,
++         .sync_values = &sync_val,
++         .sync_count = 1,
++      };
++      if (dev->renderer->ops.wait_fd)
++         fd = dev->renderer->ops.wait_fd(dev->renderer, &wait);
++      if (fd >= 0)
++         vn_renderer_sync_reset(dev->renderer, payload->sync);
++      else if (!vn_semaphore_wait_sync_fd(device, pGetFdInfo->semaphore))
+          return vn_error(dev->instance, VK_ERROR_DEVICE_LOST);
+    } else if (payload->type == VN_SYNC_TYPE_SYNC) {
+       assert(sem->sync_fd_export);
+-- 
+2.47.0
