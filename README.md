@@ -1,7 +1,8 @@
 # enzUI Mobile OS
 
-A Linux phone shell that runs on a rooted LineageOS / AOSP phone: Android keeps the hardware, radio and
-drivers; everything you see is a native Wayland session built with enzUI.
+A Linux phone shell that runs on a rooted LineageOS / AOSP phone. LineageOS provides only the kernel,
+drivers and basic system services, a stripped-down Android underneath; its interface is switched off
+completely. Everything you see is a native Wayland session built with enzUI.
 
 <table>
   <tr>
@@ -11,9 +12,8 @@ drivers; everything you see is a native Wayland session built with enzUI.
   </tr>
 </table>
 
-**Status:** developer pre-alpha. Developed and tested on one phone (Xiaomi Mi 10T Pro, Adreno 650,
-in a DSU slot) on **Android 15 (LineageOS 22.2)** and **Android 16 (LineageOS 23.2)**: those are the
-versions to install it on (`docs/INSTALL.md`). See `docs/KNOWN_ISSUES.md` and `docs/SECURITY.md`.
+**Status:** developer pre-alpha. Install it on **LineageOS 22 (Android 15)**, **23 (Android 16)** or
+**24 (Android 17)** (`docs/INSTALL.md`). See `docs/KNOWN_ISSUES.md` and `docs/SECURITY.md`.
 
 ## How it fits together
 
