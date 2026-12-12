@@ -12,6 +12,10 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   Android's privacy dot by drawing it clear instead of switching it off.
 - The desktop installers (`desktop/displaylink/install_desktop_*.sh`) work on any rooted phone (Magisk's su
   by its path) and add libheif, which the desktop compositor needs and a fresh install lacks.
+- Desktop mode shows the enzimOS wallpaper again (the desktop's Settings choice): the wallpaper worker is
+  installed with the shell even without the live wallpapers' scenes, and the fallback is an enzimOS still
+  instead of a retired picture. Updating the desktop shell works while it runs, and the desktop
+  compositor builds at the shell's current pins (an upstream fix already in them is no longer patched in).
 - **Store opens after the app's move to `dev.enzim.mobile`**: the session bus, PulseAudio, the
   portals and enzim-phoned outlive the shell and kept the old package's shared folder (deleted with
   it): Store, which starts through the session bus for Flatpak, found no compositor. Each shell start

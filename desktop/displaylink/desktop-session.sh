@@ -200,7 +200,7 @@ start_shell() {
         nohup $IN_CHROOT WAYLAND_DISPLAY=wayland-1 ENZUI_HYPR_RUNROOT=$RUN $AS_ALARM \
             /usr/bin/python3 $SHELL_DIR/scripts/run-wallpaper >> $LOG 2>&1 < /dev/null &
     else
-        WP=$SHELL_DIR/assets/wallpapers/enzui-aurora.jpg
+        WP=$SHELL_DIR/assets/wallpapers/enzimos-deep-field-dark.webp
         [ -f $C$WP ] || WP=-
         nohup $IN_CHROOT WAYLAND_DISPLAY=wayland-1 $AS_ALARM $SHELL_DIR/bin/enzui-wallpaper 101418 fill $WP fade \
             >> $LOG 2>&1 < /dev/null &

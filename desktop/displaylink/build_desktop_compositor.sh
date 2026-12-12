@@ -12,6 +12,8 @@
 # the phone), plus the matching gcc package's libstdc++ headers and crt files.
 # Install: desktop/displaylink/install_desktop_compositor.sh.
 set -euo pipefail
+# (the phone: ENZ_DEVICE, as the dev tools; Magisk's su by its path: not every phone has su on the PATH)
+[ -n "${ENZ_DEVICE:-}" ] && export ANDROID_SERIAL=$ENZ_DEVICE
 SHELL_SRC=${ENZ_SHELL_SRC:-$(cd "$(dirname "$0")/../../../.." && pwd)/os/enzimos-shell}
 FORKS=${ENZ_FORKS:-$HOME/Projects/enzim_all/os}
 ICED=${ENZ_ICED_SRC:-$HOME/Projects/enzim-iced}
@@ -39,7 +41,12 @@ sources() {
     # configure arriving before the compositor listens (else the monitor stays 0x0 and aborts)
     local here
     here=$(cd "$(dirname "$0")" && pwd)
+    git -C "$B/src/aquamarine" am --abort 2>/dev/null || true
     for patch in "$here"/patches/aquamarine-*.patch; do
+        # (skipped once the pinned revision has it: newer pins carry the upstream commit, found
+        # by the patch's subject)
+        subj=$(sed -n 's/^Subject: \(\[PATCH[^]]*\] \)\{0,1\}//p' "$patch" | head -1)
+        if [ -n "$subj" ] && git -C "$B/src/aquamarine" log --format=%s HEAD | grep -Fx "$subj" >/dev/null; then continue; fi
         git -C "$B/src/aquamarine" -c user.name=build -c user.email=build@localhost am -q "$patch"
     done
     for lib in hyprutils hyprgraphics hyprlang hyprcursor hyprwayland-scanner hyprwire; do
@@ -63,12 +70,12 @@ tar -cf - -T /data/local/tmp/enz-sysroot.list 2>/dev/null
 rm -f /data/local/tmp/enz-sysroot.list
 EOF
     adb push "$B/sysroot.sh" $remote >/dev/null
-    adb exec-out su -c "sh $remote" | tar -C "$S" -xf -
-    adb shell su -c "rm -f $remote"
+    adb exec-out /debug_ramdisk/su -c "sh $remote" | tar -C "$S" -xf -
+    adb shell /debug_ramdisk/su -c "rm -f $remote"
     ln -sfn usr/lib "$S/lib"
     # libstdc++ headers and crt files: the gcc package matching the phone's gcc-libs
     local url
-    url=$(adb shell su -c "chroot $CHROOT /usr/bin/pacman -Sp gcc" | tr -d '\r' | grep '/gcc-[0-9]')
+    url=$(adb shell /debug_ramdisk/su -c "chroot $CHROOT /usr/bin/pacman -Sp gcc" | tr -d '\r' | grep '/gcc-[0-9]')
     mkdir -p "$B/pkgs"
     [ -f "$B/pkgs/${url##*/}" ] || curl -sSfL -o "$B/pkgs/${url##*/}" "$url"
     tar -C "$S" -xf "$B/pkgs/${url##*/}" usr/include/c++ usr/lib/gcc

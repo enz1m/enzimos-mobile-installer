@@ -22,8 +22,10 @@ rm -f $C/usr/share/dbus-1/services/fr.emersion.mako.service
 PKG
 A push "$SCRATCH/desktop-packages.sh" /data/local/tmp/desktop-packages.sh >/dev/null
 SU "sh /data/local/tmp/desktop-packages.sh && rm /data/local/tmp/desktop-packages.sh"
-# (and the wallpaper worker with the live wallpapers' scenes, when the enzwall submodule is there)
-LIVE=; [ -d "$SRC/enzwall/scenes" ] && LIVE="scripts/run-wallpaper scripts/start-shell-platform enzwall/scenes"
+# the wallpaper worker (it shows the desktop's Settings choice, the bundled stills too), and the
+# live wallpapers' scenes when the enzwall submodule is there
+LIVE="scripts/run-wallpaper scripts/start-shell-platform"
+[ -d "$SRC/enzwall/scenes" ] && LIVE="$LIVE enzwall/scenes"
 tar -C "$SRC" -czf "$SCRATCH/enzimos-shell-data.tgz" config assets $LIVE
 A push "$SCRATCH/enzimos-shell-data.tgz" /data/local/tmp/esd.tgz >/dev/null
 A push desktop/displaylink/phone-desktop.lua /data/local/tmp/phone-desktop.lua >/dev/null
@@ -44,7 +46,8 @@ mv_cmd="mkdir -p $D/bin && cd $D && tar xzf /data/local/tmp/esd.tgz && mv /data/
 for b in enzui-shell enzui-settings enzui-shell-command enzui-desktop-frame enzui-wallpaper enzui-idle-inhibit enzui-maximize-preview enzui-lock enzwall; do
     [ -f "$BIN/$b" ] || continue
     A push "$BIN/$b" /data/local/tmp/$b >/dev/null
-    mv_cmd="$mv_cmd && mv /data/local/tmp/$b $D/bin/$b"
+    # (beside the old one, then renamed into place: a running binary can't be written over)
+    mv_cmd="$mv_cmd && mv /data/local/tmp/$b $D/bin/.$b.new && mv -f $D/bin/.$b.new $D/bin/$b"
 done
 # the shell's app catalog looks for its apps in .build/apps/bin: the phone's builds (same names)
 APPS="files-app text-app terminal-emulator task-manager-app"
