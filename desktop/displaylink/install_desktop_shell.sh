@@ -9,12 +9,13 @@ cd "$(dirname "$0")/../.."
 SRC=${1:-$DESKTOP_SHELL_DIR}
 BIN=${ENZ_DESKTOP_TARGET:-$SCRATCH/enzimos-shell-aarch64-target}/aarch64-unknown-linux-gnu/release
 D=/data/local/tmp/chrootarch/opt/enzimos-shell
-# packages: Hyprland (its libraries serve the enzimOS build too, and it is the fallback compositor),
+# packages: Hyprland (its libraries serve the enzimOS build too, and it is the fallback compositor;
+# libheif: the enzimOS build links it, Arch's Hyprland no longer pulls it in),
 # fuzzel (launcher), mako (notification banners). mako must never be started by D-Bus activation:
 # on the phone's own bus it would take org.freedesktop.Notifications from the phone shell
 cat > "$SCRATCH/desktop-packages.sh" <<'PKG'
 C=/data/local/tmp/chrootarch
-chroot $C /usr/bin/env -i PATH=/usr/bin HOME=/root pacman -S --needed --noconfirm hyprland fuzzel mako wl-clipboard grim slurp wf-recorder >/dev/null
+chroot $C /usr/bin/env -i PATH=/usr/bin HOME=/root pacman -S --needed --noconfirm hyprland libheif fuzzel mako wl-clipboard grim slurp wf-recorder >/dev/null
 chroot $C /usr/bin/env -i PATH=/usr/bin HOME=/root pacman -Scc --noconfirm >/dev/null 2>&1
 grep -q fr.emersion.mako.service $C/etc/pacman.conf || sed -i 's|^\[options\]|[options]\nNoExtract = usr/share/dbus-1/services/fr.emersion.mako.service|' $C/etc/pacman.conf
 rm -f $C/usr/share/dbus-1/services/fr.emersion.mako.service

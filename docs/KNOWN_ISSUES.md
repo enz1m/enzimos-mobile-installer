@@ -23,8 +23,9 @@ Android) is in [GAPS.md](GAPS.md).
   PulseAudio / phoned pass by privilege).
 
 ## Platform
-- Two phones tested: Mi 10T Pro (Snapdragon 865, Adreno 650, kernel 4.19) on Android 15 and 16
-  (LineageOS 22.2, 23.2), and Pixel 6 Pro (Tensor, Mali-G78, kernel 6.1) on Android 17. Other phones
+- Three phones tested: Mi 10T Pro (Snapdragon 865, Adreno 650, kernel 4.19) on Android 15 and 16
+  (LineageOS 22.2, 23.2), Pixel 6 Pro (Tensor, Mali-G78, kernel 6.1) on Android 17, and Galaxy S20 FE
+  (SM-G780G: Snapdragon 865, kernel 4.19) on Android 17 (LineageOS 24; installed, not yet used day to day). Other phones
   and Android versions aren't tested (the installer warns). The shell needs Vulkan: Adreno phones
   get Turnip, Mali phones MaliSX2 (the browser runs on Venus there, for buffers it can share); where
   no Mesa driver works, Venus (the phone's own Android driver through the Venus server) comes next.
@@ -156,7 +157,16 @@ Android) is in [GAPS.md](GAPS.md).
 - An app that is open on the phone moves to the PC window while it's open there; closing the window closes it.
 - Text the virtual key map can't type (accented letters, emoji) is skipped.
 
-## Desktop mode (DisplayLink)
+## Desktop mode (DisplayLink dock, or DisplayPort over USB-C)
+- A monitor plugged straight into a phone with DisplayPort over USB-C (the Galaxy S20 FE; not the Pixel 6
+  Pro or the Mi 10T Pro, which have none) shows the desktop. Tested with one 1440p monitor. Not yet tried:
+  a mouse and keyboard on it (they should take the dock's way: the panel's activity keeps focus and the
+  mouse), unplugging and plugging it in again, a second monitor. Frames are paced to 60 a second (the
+  dock's pace) even on a faster monitor.
+- The installer doesn't add the desktop parts yet: `desktop/displaylink/install_desktop_shell.sh` and
+  `install_desktop_compositor.sh` by hand (no DisplayLink driver needed for DisplayPort).
+- enzUI tells Android to use each monitor it takes as a desktop without asking: with desktop mode switched
+  off in Settings, Android then shows its own desktop on that monitor instead of asking.
 - The desktop shell runs on the enzimOS compositor build (`/opt/enz-hyprland`, cross-built at the shell's pins)
   in preview mode: no Enzwall (a still wallpaper instead), the shell's Apps list only its own catalog (Files,
   Text, Terminal, System Monitor, Settings; Alt+Space lists every phone app), no document portal (no

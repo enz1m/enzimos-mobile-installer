@@ -3,6 +3,15 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **Desktop mode on a monitor the phone drives itself** (DisplayPort over USB-C, as on the Galaxy S20 FE):
+  the enzimOS desktop comes up on a monitor plugged straight into the phone. Android's "Connect to external
+  display" question no longer appears: enzUI switches the monitor on itself (and Android remembers not to
+  ask for it), and draws the desktop straight into a window of its own on it, with no copy and at the
+  monitor's resolution. The phone's screen is the touchpad, as with a DisplayLink dock.
+- SystemUI no longer crashes over and over when it starts with a monitor connected: the shell hides
+  Android's privacy dot by drawing it clear instead of switching it off.
+- The desktop installers (`desktop/displaylink/install_desktop_*.sh`) work on any rooted phone (Magisk's su
+  by its path) and add libheif, which the desktop compositor needs and a fresh install lacks.
 - **Store opens after the app's move to `dev.enzim.mobile`**: the session bus, PulseAudio, the
   portals and enzim-phoned outlive the shell and kept the old package's shared folder (deleted with
   it): Store, which starts through the session bus for Flatpak, found no compositor. Each shell start
