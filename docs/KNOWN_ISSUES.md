@@ -10,8 +10,9 @@ Android) is in [GAPS.md](GAPS.md).
   own is the next step (docs/SECURITY.md).
 - **App Link's traffic is unencrypted** (the pairing code, the video and the input): keep it off on
   networks you don't trust.
-- **Browser web content is not sandboxed by WebKit**: the 4.19 kernel has no user / PID namespaces, so
-  WebKit's bubblewrap sandbox cannot run. The browser and its web processes run as the unprivileged
+- **Browser web content is not sandboxed by WebKit**: the phones' kernels (4.19 on the Mi 10T Pro,
+  Android's 6.1 on the Pixel 6 Pro) have no user / PID namespaces, so WebKit's bubblewrap sandbox
+  cannot run. The browser and its web processes run as the unprivileged
   `enzweb` user (no capabilities, no_new_privs, own session bus) instead; a WebKit exploit gets that user,
   not root, but is not confined further: it reaches the network, the Wayland socket, the GPU, PulseAudio
   and world-readable chroot files. The same kernel limits every helper sandbox: bubblewrap fails for every user (no
@@ -22,17 +23,18 @@ Android) is in [GAPS.md](GAPS.md).
   PulseAudio / phoned pass by privilege).
 
 ## Platform
-- One phone tested (Mi 10T Pro, Adreno 650, kernel 4.19), on Android 15 (LineageOS 22.2) and Android 16
-  (LineageOS 23.2). Other Android versions aren't tested (the installer warns). The shell needs Vulkan:
-  Adreno phones get Turnip; where no Mesa driver works, Venus (the phone's own Android driver through
-  the Venus server) comes next: about 85% of Turnip's frame rate in the shell on an Adreno 650, about
-  6× software rendering. Only that phone's driver has run it so far (Vulkan 1.1, 2021); software
-  rendering stays the last fallback (slow; the installer warns).
+- Two phones tested: Mi 10T Pro (Snapdragon 865, Adreno 650, kernel 4.19) on Android 15 and 16
+  (LineageOS 22.2, 23.2), and Pixel 6 Pro (Tensor, Mali-G78, kernel 6.1) on Android 17. Other phones
+  and Android versions aren't tested (the installer warns). The shell needs Vulkan: Adreno phones
+  get Turnip, Mali phones MaliSX2 (the browser runs on Venus there, for buffers it can share); where
+  no Mesa driver works, Venus (the phone's own Android driver through the Venus server) comes next.
+  Venus has run only on those two phones' drivers; software rendering stays the last fallback (slow;
+  the installer warns).
 - The scale is a whole number (Wayland's output scale): Auto takes Android's density rounded (440 dpi → 3×,
   320 → 2×, 560 → 4×), so a screen between Android's steps comes out a little larger or smaller than in
   Android (a 1440-pixel 560 dpi screen: 360 dp across at 4×, Android's 411); Settings → Display → Scale
-  picks another. Only the reference phone's 1080 × 2400 panel is tested (2× and 3×; other sizes with `wm size`), and
-  other screens' layouts haven't been looked through page by page.
+  picks another. Only the two test phones' panels are tested (1080 × 2400 at 2× and 3×, 1440 × 3120 at
+  4×; other sizes with `wm size`), and other screens' layouts haven't been looked through page by page.
 
 ## Apps and features
 - **Contacts and calendars sync, limits**: a repeating event's exceptions made elsewhere (one
@@ -57,8 +59,7 @@ Android) is in [GAPS.md](GAPS.md).
   No spell-check underlines in apps. Emoji search matches English names only. A typo that is
   itself a word ("go hone") is corrected only when the sentence makes it near-certain; otherwise
   the likelier word is offered first in the strip ("of out" → our); a word the user writes often
-  is never corrected that way. After hiding the keyboard, a tap into an empty field brings it back
-  only in apps built against enzim-iced with the IME re-enable on tap (the pins still need the bump).
+  is never corrected that way.
 - Android apps' calls: only tested with a test app built to ring the way WhatsApp / Signal do (Telecom
   self-managed calls, call notifications, a ringing screen only), not with those apps themselves.
   A call known only from its notification has no number in Recents (the caller's name stands in) and
@@ -82,30 +83,26 @@ Android) is in [GAPS.md](GAPS.md).
 - Browser, touch: no selection handles (a long press selects a word, then its
   sentence, paragraph or the whole page).
 - Browser, find in page: the current match is highlighted right, but some of the other matches' marks
-  are drawn small and shifted up from their words (WebKit's text-match markers; seen at 3× device scale). Not
-  reproduced on 2026-11-24 on a simple page (24 matches, all marks aligned, also after scrolling).
-- Browser video: the hardware decoder's frames reach the browser's GPU process as DMA-BUFs, without
-  a copy (1080p at 30 fps: ~108 % across the browser's processes and the compositor). On Adreno what
-  is left is the browser window's own present (`MESA_VK_WSI_DEBUG=sw` copies the whole window into
-  `wl_shm` at every frame; the UI process ~50 %, the compositor ~20 %), as for any client that
-  animates; on Mali the window goes to the compositor as a dma-buf (~72 % in all). A page
-  that reads frames back (a `<canvas>` drawing the video) reads uncached memory, slowly.
-  GStreamer apps with their own sink (Videos) get NV12 (1080p: ~14 %).
+  are drawn small and shifted up from their words (WebKit's text-match markers; seen at 3× device scale,
+  not on every page).
+- Browser video: the hardware decoder's frames reach WebKit's GPU process as DMA-BUFs and the window
+  reaches the compositor without a copy (lent buffers on Snapdragon, dma-bufs on Venus), but 1080p60
+  shows ~57 fps on Tensor (60 on Snapdragon), and 1080p30 still costs ~72 % of a core across the
+  browser's processes and the compositor. A page that reads frames back (a `<canvas>` drawing the
+  video) reads uncached memory, slowly. GStreamer apps with their own sink (Videos) get NV12 (1080p:
+  ~14 %).
 - Hardware video decoding covers H.264, HEVC (8-bit), VP9 (profile 0) and VP8 on Qualcomm's
   downstream msm_vidc driver (installer/media/gst-msmvidc) and Samsung's MFC on Google Tensor
   (installer/media/gst-mfc); AV1 and 10-bit play in software (Tensor's AV1 block, `/dev/bigocean`,
   has no element yet). Qualcomm's video firmware is shared with Android: msmvidcdec follows the
   driver's rules (a session waiting for a size change is never closed), as a firmware restart drops
   every Android codec session too.
-- Browser: a `<canvas>` redrawn every frame runs at ~22–29 fps (the web process paints it on the CPU,
-  ~0.5 co- Browser: a `<canvas>` is drawn with the GPU (each web process has Mesa's GL on the GBM device and
-  hands frames to the GPU process as DMA-BUFs). A full-screen canvas redrawn every frame runs at
-  ~51–60 fps on Adreno (Turnip) and ~37–40 fps on Mali (Venus, where each frame is a round
-  trip to the Venus server); it was 3–7 fps on the CPU. `WEBKIT_CANVAS_DISABLE_GBM=1` puts canvases
-  back on the CPU. CSS animations that nobody touches draw under the idle frame cap
+- Browser canvas on Mali: a full-screen `<canvas>` redrawn every frame runs at ~37–40 fps (each frame
+  is a round trip to the Venus server; ~51–60 fps on Adreno). `WEBKIT_CANVAS_DISABLE_GBM=1` puts
+  canvases back on the CPU. CSS animations that nobody touches draw under the idle frame cap
   (`ICED_IDLE_FPS`, 30 fps), as audio and playing video don't.
-e, and kept to 30 fps formats in our tests (fullscreen too); a quality picked in its menu
-  (up to 2160p60) plays and is kept.
+- Browser, YouTube: HDR and 10-bit VP9 aren't offered (no hardware decoder here outputs them), and
+  AV1 plays in software.
 - Window presents still copy for apps with a Mesa of their own (Flatpak runtimes) and on phones
   that get the legacy Turnip: they don't know the compositor's lent buffers and present through
   `MESA_VK_WSI_DEBUG=sw` (a whole-window copy per frame).
@@ -125,13 +122,12 @@ e, and kept to 30 fps formats in our tests (fullscreen too); a quality picked in
 - System: setting the date and time by hand, Android's languages, factory reset and mobile-network reset
   open Android's screens. The shell is English only. Backup is Android's (Seedvault); the Linux
   side's data is backed up weekly while charging with the screen on (and by hand: Settings → Backup
-  → Linux, an archive in Documents); a restore brings files back without removing ones made since. System update checks Linux packages but installs them
-  only in Terminal (`sudo pacman -Syu`).
+  → Linux, an archive in Documents); a restore brings files back without removing ones made since.
 - **Android's own system updates are off** (LineageOS's updater is disabled by the installer and, once
   per phone, the boot service): an update replaces the boot image and with it Magisk's root, which
   enzUI runs on. Untested; back on with `pm enable org.lineageos.updater` (as root).
 - Display: always-on display, lift to wake and the screen saver are Android's, shown only where Android
-  says the phone has them (none of them seen working with enzUI on screen yet: the reference phone has
+  says the phone has them (none of them seen working with enzUI on screen yet: the Mi 10T Pro has
   no always-on display and no lift sensor); the screen saver is picked in Android's screen.
 - Accessibility: Reduce Motion, text size, per-app display size, and Android's colour inversion,
   colour correction and Extra dim (Display → Colour); no bold text, magnification, screen reader or
@@ -192,17 +188,17 @@ e, and kept to 30 fps formats in our tests (fullscreen too); a quality picked in
 - Print is Android's (a screenshot of the phone's touchpad card): the desktop's capture is on Ctrl+Alt+P.
 - Clipboard history and screen sharing are missing on the desktop (docs/DESKTOP_MODE.md).
 
+## Calls (enzUI call screen)
+- Verified with simulated calls (`tools/dev/bridge.sh` simulate_incoming_call with label / sim / other /
+  can_hold), a root-sent missed-call broadcast and a real incoming call (rang, answered, ended
+  cleanly). Contact names on a real call, Hold / Swap / Merge on a network, call waiting and the SIM
+  pick still need real calls to confirm.
+
 ## Dev phone specifics (not product issues)
 - Standby can only be judged unplugged: on a cable the USB controller holds a kernel wakeup source
   (`a600000.ssusb`), so the phone never suspends (Android's suspend service makes no attempt).
   With the screen off and plugged in, enzUI's own processes are idle (compositor ~0.2 % of a core,
   the shell, phone service and PulseAudio ~0) and hold no wake lock; an unplugged overnight
   measurement is still to do.
-- DSU data partition is 16 GB; keep the pacman cache empty.
-- A plain reboot may boot the primary system instead of the DSU slot.
-
-## Calls (enzUI call screen, since 2026-11-24)
-- Verified with simulated calls (`tools/dev/bridge.sh` simulate_incoming_call with label / sim / other /
-  can_hold) and a root-sent missed-call broadcast; Telecom confirmed it routes missed calls to enzUI. A real call
-  is still needed to confirm contact names, Hold / Swap / Merge on a network, call waiting and the SIM pick.
-- First real call (2026-11-24, withheld number): rang on the enzUI screen, answered, 8 s, ended cleanly.
+- On a DSU slot (the Mi 10T Pro's setup) the data partition is 16 GB: keep the pacman cache empty. A
+  plain reboot may boot the primary system instead of the DSU slot.
