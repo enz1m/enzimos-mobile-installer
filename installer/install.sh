@@ -182,7 +182,7 @@ screen_locked() {
   local out; out=$("${ADB[@]}" shell "cmd lock_settings verify" 2>&1 || true)
   case $out in *"lock credential"*) return 0;; *) return 1;; esac
 }
-SCREEN_LOCK_HELP="Turn it off: on enzUI, Settings → Security → Android screen lock → Remove Android's PIN;
+SCREEN_LOCK_HELP="Turn it off: on enzUI, Settings → Security → Remove PIN;
     on stock Android, Settings → Security → Screen lock → None. Then run this again.
     (The install restarts the phone, and after a restart Android keeps adb locked out until the
     PIN is typed on the phone. You can set the PIN again when it's done.)"
@@ -1058,8 +1058,7 @@ run_all() {
     echo
     echo "enzUI is installed. The phone shows its home screen now."
     more "Swipe up from the bottom for all apps, down from the top for quick settings."
-    more "Set a screen lock again: Settings → Security (enzUI's Lock Screen PIN, and Android's PIN under"
-    more "Android screen lock if you want Android to ask for it after a restart)."
+    more "Set a PIN again: Settings → Security."
     more "Log of this install: $LOG"
   else
     echo "The install isn't complete: see the ✗ lines above, fix them, and run this again."

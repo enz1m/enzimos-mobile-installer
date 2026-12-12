@@ -387,6 +387,12 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **One PIN in Settings → Security**: the separate "Android screen lock" section is gone; the PIN
+  section sets, changes and removes the phone's one PIN (Android's too, as it already did), also
+  before an install. Its words say "PIN" only.
+- **Adding a fingerprint: a touch that doesn't count says nothing**: Android's acquired codes
+  showed as hints ("Hold it a little longer") after most touches, which misled; the next touch now
+  simply tries again.
 - **Fingerprint sensors under the screen**: Android's place for the sensor (the compositor's helper
   asks it once) puts its mark on the sensor itself: while adding a fingerprint the print and its
   progress ring sit there (the words say where the sensor is: under the screen, the back, the power

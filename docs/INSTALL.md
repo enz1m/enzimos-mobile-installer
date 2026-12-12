@@ -19,11 +19,10 @@ drivers, Android apps); enzUI becomes the home screen, dialer, SMS app and syste
   Developer options → **USB debugging** and **Rooted debugging** on. Wi-Fi connected.
 - **No screen lock** while installing: turn off the PIN, pattern or password. On stock Android:
   Settings → Security → Screen lock → *None*. Already on enzUI (an update or a reinstall): Settings →
-  Security → **Android screen lock** → *Remove Android's PIN*. The installer restarts the phone, and
-  with a screen lock Android keeps adb locked out after a restart until the PIN is typed on the
-  phone, so the install can't carry on by itself. The installer checks this and stops before
-  changing anything. Set a PIN again afterwards (Settings → Security: enzUI's Lock Screen PIN, and
-  Android's own under *Android screen lock*).
+  Security → **Remove PIN**. The installer restarts the phone, and with a screen lock Android keeps
+  adb locked out after a restart until the PIN is typed on the phone, so the install can't carry on
+  by itself. The installer checks this and stops before changing anything. Set a PIN again
+  afterwards (Settings → Security).
 - About **6 GB** free on the phone, and internet on it (it downloads the Linux packages itself).
 - A computer with `adb` (Android platform-tools), `curl`, `unzip`, `tar` and `zstd`.
 
@@ -151,8 +150,7 @@ Banners-Turnip (GPL-3.0). Development builds and deploys:
 
 - Swipe up from Home's empty area for the App Library, down from the top for Control Center, up from
   the bottom edge to go Home, from a side edge for Back.
-- Settings → Security & Lockscreen: set a PIN (enzUI's Lock Screen PIN; Android's own PIN, asked after
-  a restart, is under *Android screen lock*).
+- Settings → Security & Lockscreen: set a PIN (one PIN: the lock screen's, also asked after a restart).
 - Settings → Appearance & Home Screen → Shell style: Classic or Frame.
 
 ## 5. Remove it
