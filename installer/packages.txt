@@ -23,7 +23,7 @@ noto-fonts-emoji
 # Noto: enzUI picks its UI font from a list of those (installer/fonts/60-enzui-fonts.conf)
 ttf-croscore
 # Secret Service: oo7, as on the PC's enzimOS (Mail, Chats and the browser store their passwords;
-# encrypted, unlocked with a password in Android's PIN-protected storage: tools/dev/enzui-keyring.sh)
+# encrypted, unlocked with a password in the PIN-protected keystore: tools/dev/enzui-keyring.sh)
 oo7
 avahi
 # GPU: vulkaninfo checks a driver works (installer/gpu/select-driver.sh); Lavapipe, Mesa's CPU

@@ -79,7 +79,7 @@ mkdir -p "$FS/usr/share/icons" && cp -a installer/icon-theme/enzim "$FS/usr/shar
 install -Dm644 installer/icon-theme/20_enzim-icon-theme.gschema.override "$FS/usr/share/glib-2.0/schemas/20_enzim-icon-theme.gschema.override"
 # the launcher the apps' Exec goes through (run as the ordinary user enzui; installer/apps.tsv)
 install -Dm755 tools/dev/enzui-app-launch.sh "$FS/usr/local/bin/enzui-app-launch"
-# the Secret Service (oo7) for the apps, the browser and desktop mode, unlocked by Android's PIN
+# the Secret Service (oo7) for the apps, the browser and desktop mode, unlocked by the phone's PIN
 install -Dm755 tools/dev/enzui-keyring.sh "$FS/usr/local/bin/enzui-keyring"
 # the apps that ship as Flatpaks (installer/flatpak): the installer installs them from enzimOS Mobile's
 # Flatpak remote in place of the bundle's copies (kept for an install without the network)

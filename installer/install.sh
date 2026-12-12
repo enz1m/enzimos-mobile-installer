@@ -137,6 +137,11 @@ find_su() {
   return 1
 }
 
+# Magisk's setup done: its tools in /data/adb/magisk (what module installs need)
+magisk_ready() {
+  "${ADB[@]}" shell "$SU -c 'test -x /data/adb/magisk/busybox'" 2>/dev/null
+}
+
 # Magisk on the phone, whether or not adb's shell may use it yet: its su in the boot ramdisk, or its app
 magisk_present() {
   local out; out=$("${ADB[@]}" shell "ls /debug_ramdisk/magisk /sbin/magisk 2>/dev/null; pm list packages com.topjohnwu.magisk 2>/dev/null" 2>/dev/null || true)
@@ -271,7 +276,12 @@ step_check() {
 MAGISK_API=https://api.github.com/repos/topjohnwu/Magisk/releases/latest
 step_root() {
   title 2 "Root (Magisk)" "Patches the phone's own boot image with Magisk. Skipped when the phone is rooted."
-  if find_su; then ok "Already rooted ($SU)"; return 0; fi
+  # (root alone isn't enough: an install stopped between the restart and Magisk's setup leaves
+  # Magisk without its tools, and module installs fail with "Incomplete Magisk install")
+  if find_su; then
+    if magisk_present && ! magisk_ready; then grant_shell_root; return 0; fi
+    ok "Already rooted ($SU)"; return 0
+  fi
   # rooted already with Magisk (by the user, before the install) but adb's shell isn't allowed yet:
   # never patched again, only the shell's root is allowed
   if magisk_present; then
@@ -339,7 +349,8 @@ step_root() {
   "${ADB[@]}" shell "dd if=/data/local/tmp/magisk-patch/new-boot.img of=$dev bs=4M && sync && rm -f /data/local/tmp/magisk-patch/*boot.img" >> "$LOG" 2>&1
   q "${ADB[@]}" install -r "$apk" || warn "Install the Magisk app yourself: $apk"
   info "Restarting the phone (about a minute)"
-  "${ADB[@]}" reboot
+  # (adb can report an error when the phone drops off USB before it answers: the restart goes ahead)
+  "${ADB[@]}" reboot >> "$LOG" 2>&1 || true
   wait_boot
   grant_shell_root
 }
@@ -389,7 +400,10 @@ grant_shell_root() {
 # runs as the shell user again, and Magisk's setup (its app's "additional setup") empties its list of
 # grants. Asks for nothing on the phone with Rooted debugging on.
 ensure_root() {
-  find_su && return 0
+  if find_su; then
+    { [ $DRY = 1 ] || ! magisk_present || magisk_ready; } && return 0
+    grant_shell_root; return 0
+  fi
   [ $DRY = 1 ] && return 0
   magisk_present || return 1
   grant_shell_root
@@ -548,7 +562,7 @@ sed -i 's#"library_path": "[^"]*"#"library_path": "/opt/turnip/usr/lib/libvulkan
 # the package cache is ~1 GB; /data is small on phones (pacman -Scc --noconfirm answers "no" to
 # removing everything, so the files are removed directly)
 rm -f \$R/var/cache/pacman/pkg/*
-# Secret Service: oo7 (packages.txt), unlocked by the shell once Android's PIN has opened its
+# Secret Service: oo7 (packages.txt), unlocked by the shell once the PIN has opened its
 # storage (enzui-keyring). gnome-keyring, which an older install set up with a plain-text,
 # empty-password keyring, goes: its D-Bus activation would otherwise start it whenever oo7 isn't
 # running. oo7 moves its items over on its first start and the plain-text files are deleted then
@@ -918,7 +932,8 @@ EOF
 step_restart() {
   title 8 "Restart" "The phone restarts into enzUI (about a minute)."
   [ $DRY = 1 ] && return 0
-  "${ADB[@]}" reboot
+  # (adb can report an error when the phone drops off USB before it answers: the restart goes ahead)
+  "${ADB[@]}" reboot >> "$LOG" 2>&1 || true
   wait_boot
   ok "Phone restarted"
   # enzUI starts a little after Android (the first time, it sets itself up first)
@@ -979,7 +994,7 @@ fi
 if chroot \$R /usr/bin/pacman -Qq gnome-keyring >/dev/null 2>&1; then
   bad_ "gnome-keyring is still installed: saved passwords would be kept unencrypted (run: install.sh packages)"
 elif [ -x \$R/usr/local/bin/enzui-keyring ]; then
-  good "Saved passwords are encrypted (oo7, unlocked by Android's PIN)"
+  good "Saved passwords are encrypted (oo7, unlocked by the phone's PIN)"
 else
   bad_ "The keyring helper is missing (run: install.sh enzui)"
 fi
@@ -1009,7 +1024,7 @@ NAMES=(x check root rootfs packages gpu module enzui restart verify)
 still_done() {
   local t
   case $1 in
-    root) find_su; return;;
+    root) find_su && { ! magisk_present || magisk_ready; }; return;;
     rootfs) t="test -d $R/usr";;
     packages) t="test -f $R/opt/turnip/usr/lib/libvulkan_freedreno.so";;
     gpu) t="test -f $R/opt/enzui/gpu.env";;
@@ -1036,7 +1051,7 @@ run_all() {
     "${ADB[@]}" shell "svc power stayon true" >/dev/null 2>&1 || true
     trap restore_stayon EXIT
     # (a run after a restart: adb's root back first, so the check and the steps done before see it)
-    magisk_present && { find_su || grant_shell_root; }
+    magisk_present && { { find_su && magisk_ready; } || grant_shell_root; }
   fi
   step_check
   if [ ${#BLOCKERS[@]} -gt 0 ]; then
