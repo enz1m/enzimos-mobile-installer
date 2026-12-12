@@ -1010,6 +1010,16 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Media playback through GStreamer (good + libav plugins).
 
 ## Framework (enzUI / enzim-iced forks)
+- **Upstream fixes merged into the phone branches**: iced's enzim branch (AccessKit with expansion
+  state, value text and whole-text edits; cheaper clipped and gradient drawing), enzUI's lazily
+  parsed built-in translations, Smithay's text input that doesn't panic on unknown values, overflow-
+  safe damage areas and xdg-foreign role checks, and the Venus proxy's descriptor-count check and
+  socket shutdown on a failed reply. Apps: Files reports names it skips in a bulk rename, Mail adds
+  a Date header to sent mail and focuses search with Ctrl+F, Music reads ADTS properties at frame
+  boundaries, Photos applies EXIF time-zone offsets, Reader bounds PDF rasters for extreme pages,
+  Text's whole-word search respects punctuation, Videos toggles full screen with F11, Task Manager's
+  French plural is fixed. Every app, the shell, the Android app's App Link and the WebKit adapter pin
+  the same enzUI, iced and AccessKit.
 - **A large title after Back keeps its room**: the title bar counts the leading controls (Back) in
   the room it reserves for a phone's large title, so "Documents" isn't cut; actions fold into ⋮ first.
 - **Large titles and number avatars**: a title bar's `phone_large_title` (the large title, which
