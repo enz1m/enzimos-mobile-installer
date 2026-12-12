@@ -3,6 +3,8 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- **Wake without restarting the shell** for notification and lock screen tests with
+  `tools/dev/wake.sh --keep-session`. The phone stays locked until you unlock it.
 - **Store opens after the app's move to `dev.enzim.mobile`**: the session bus, PulseAudio, the
   portals and enzim-phoned outlive the shell and kept the old package's shared folder (deleted with
   it): Store, which starts through the session bus for Flatpak, found no compositor. Each shell start

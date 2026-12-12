@@ -48,9 +48,9 @@ Android) is in [GAPS.md](GAPS.md).
   Share set to "Everyone" (this phone has no Google account, so "Contacts" can't match it) and
   Bluetooth on here, for the signal that wakes it. Tested between two copies of the service; not
   yet with an Android phone.
-- **The "System update available" notification can go missing**: the shell's background check finds
-  the updates and posts it (seen in its log), but posted while the phone was asleep it didn't show
-  in the notification center in testing; one posted while awake (a screenshot's) did.
+- **Restarting the shell clears Linux notifications**, including “System update available”. They
+  live in memory. Both the lock screen and notification center kept them across sleep and wake
+  in a repeat test. For a wake without a restart use `tools/dev/wake.sh --keep-session`.
 - Keyboard: suggestions and autocorrect only in apps that report their field's text (text-input
   with surrounding text; Android apps in the frame use Android's own keyboard). The shell's own
   search field (App Library) shows them from the first letter on (no prediction before it).

@@ -67,7 +67,8 @@ with a release build (a different signature) and by `tools/release/*` (`check_ap
 | Script | Does |
 | --- | --- |
 | `tools/dev/awake.sh` | exits 1 unless the screen is on (run before any scripted tap) |
-| `tools/dev/wake.sh` | wakes the screen and restarts phone-shell (which starts unlocked) — **dev only** |
+| `tools/dev/wake.sh` | wakes the screen and restarts phone-shell (starts unlocked, clears Linux notifications) — **dev only** |
+| `tools/dev/wake.sh --keep-session` | wakes the screen only. Unlock by hand to check the same notifications in Control Center |
 | `tools/dev/in.sh <input args>` | `adb shell input …` only while the screen is on (refuses otherwise) |
 | `tools/dev/browser.sh [url]` | restarts the sandboxed browser through its launcher on `url`, waits until it is up (log: chroot `/tmp/browser.log`) |
 | `tools/dev/shot.sh NAME` | screenshot → `build/shots/NAME.png` (+ a 1/3-size copy) |
