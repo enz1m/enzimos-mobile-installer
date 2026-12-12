@@ -3,8 +3,6 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
-- **Wake without restarting the shell** for notification and lock screen tests with
-  `tools/dev/wake.sh --keep-session`. The phone stays locked until you unlock it.
 - **Store opens after the app's move to `dev.enzim.mobile`**: the session bus, PulseAudio, the
   portals and enzim-phoned outlive the shell and kept the old package's shared folder (deleted with
   it): Store, which starts through the session bus for Flatpak, found no compositor. Each shell start
@@ -389,6 +387,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Linux notifications survive a shell restart.** Pending alerts, including “System update
+  available”, return to the notification center and the lock screen. Dismissed alerts stay gone.
 - **One PIN in Settings → Security**: the separate "Android screen lock" section is gone; the PIN
   section sets, changes and removes the phone's one PIN (Android's too, as it already did), also
   before an install. Its words say "PIN" only.

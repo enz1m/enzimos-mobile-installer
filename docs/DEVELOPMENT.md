@@ -67,7 +67,7 @@ with a release build (a different signature) and by `tools/release/*` (`check_ap
 | Script | Does |
 | --- | --- |
 | `tools/dev/awake.sh` | exits 1 unless the screen is on (run before any scripted tap) |
-| `tools/dev/wake.sh` | wakes the screen and restarts phone-shell (starts unlocked, clears Linux notifications) — **dev only** |
+| `tools/dev/wake.sh` | wakes the screen and restarts phone-shell (starts unlocked, keeps pending Linux notifications) — **dev only** |
 | `tools/dev/wake.sh --keep-session` | wakes the screen only. Unlock by hand to check the same notifications in Control Center |
 | `tools/dev/in.sh <input args>` | `adb shell input …` only while the screen is on (refuses otherwise) |
 | `tools/dev/browser.sh [url]` | restarts the sandboxed browser through its launcher on `url`, waits until it is up (log: chroot `/tmp/browser.log`) |
@@ -84,6 +84,13 @@ with a release build (a different signature) and by `tools/release/*` (`check_ap
 | `touch /data/local/tmp/enz-frame-probe` | (on the phone) Home's frame intervals per animation burst in logcat: `FrameProbe: N frames, median / p90 / max` (frame_probe.rs); remove the file when done |
 | `desktop/displaylink/monitor_shot.sh NAME [scale]` | what desktop mode sends to the dock's monitor → `build/shots/NAME.png` |
 | `tools/dev/device/*.sh` | run *on the phone* as root: `gdb.sh` (shell backtraces), `thr.sh PID` (threads' wait states), `notify.sh` (test notification), `mpris.sh` / `killmpris.sh` (fake media player), `soak.sh` (gesture soak loop) |
+
+### Testing notification restarts
+
+The shell saves up to 24 active Linux notifications in `$XDG_STATE_HOME/enzui-mobile/notifications.json`
+(by default `/root/.local/state/enzui-mobile/notifications.json` in the chroot, mode 0600). Allow the
+150 ms write delay before restarting. Transient and expired cards stay out of the restored list.
+Android supplies its own notifications again. The optional notification history is separate.
 
 ### Unit tests
 
