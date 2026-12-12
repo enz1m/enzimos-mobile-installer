@@ -3,6 +3,14 @@
 A Linux phone shell that runs on a rooted LineageOS / AOSP phone: Android keeps the hardware, radio and
 drivers; everything you see is a native Wayland session built with enzUI.
 
+<table>
+  <tr>
+    <td align="center"><a href="docs/screenshots/home.webp"><img src="docs/screenshots/home.webp" width="200" alt="Home in a light theme with an edge-to-edge sunset wallpaper and a glass dock"></a><br><sub>Home</sub></td>
+    <td align="center"><a href="docs/screenshots/chats.webp"><img src="docs/screenshots/chats.webp" width="200" alt="A Chats conversation with a reply being typed on the on-screen keyboard"></a><br><sub>Chats</sub></td>
+    <td align="center"><a href="docs/screenshots/settings.webp"><img src="docs/screenshots/settings.webp" width="200" alt="Settings with connectivity, Phone Link and appearance sections"></a><br><sub>Settings</sub></td>
+  </tr>
+</table>
+
 **Status:** developer pre-alpha. Developed and tested on one phone (Xiaomi Mi 10T Pro, Adreno 650,
 in a DSU slot) on **Android 15 (LineageOS 22.2)** and **Android 16 (LineageOS 23.2)**: those are the
 versions to install it on (`docs/INSTALL.md`). See `docs/KNOWN_ISSUES.md` and `docs/SECURITY.md`.
