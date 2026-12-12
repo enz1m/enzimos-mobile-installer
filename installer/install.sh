@@ -283,7 +283,7 @@ step_root() {
   [ "$("${ADB[@]}" shell getprop ro.lineage.version 2>/dev/null | tr -d '\r')" ] || \
     warn "Not LineageOS: without Rooted debugging, root the phone with the Magisk app (docs/INSTALL.md) and run this again"
   [ $DRY = 1 ] || "${ADB[@]}" root >/dev/null 2>&1 || true
-  sleep 2; "${ADB[@]}" wait-for-device
+  sleep 2; wait_adb
   if [ "$("${ADB[@]}" shell id -u 2>/dev/null | tr -d '\r')" != 0 ] && [ $DRY = 0 ]; then
     die "adb can't run as root. On the phone: Settings → System → Developer options → turn on \"Rooted debugging\", then run this again."
   fi
@@ -353,8 +353,7 @@ grant_shell_root() {
   "${ADB[@]}" root >/dev/null 2>&1 || true
   sleep 3
   # (adb root restarts adb on the phone: over Wi-Fi the connection has to be made again)
-  case $SERIAL in *:*) adb connect "$SERIAL" >/dev/null 2>&1 || true;; esac
-  "${ADB[@]}" wait-for-device
+  wait_adb
   if [ "$("${ADB[@]}" shell id -u 2>/dev/null | tr -d '\r')" = 0 ]; then
     local j=0
     until "${ADB[@]}" shell "$MAGISK -v" >/dev/null 2>&1; do j=$((j + 1)); [ $j -gt 30 ] && break; sleep 2; done
@@ -407,17 +406,32 @@ revoke_adb_root() {
   if [ "$("${ADB[@]}" shell id -u 2>/dev/null | tr -d '\r')" = 0 ]; then
     "${ADB[@]}" unroot >> "$LOG" 2>&1 || true
     sleep 3
-    case $SERIAL in *:*) adb connect "$SERIAL" >/dev/null 2>&1 || true;; esac
-    "${ADB[@]}" wait-for-device >/dev/null 2>&1 || true
+    wait_adb
   fi
   ok "adb's root for the install is taken back"
   more "(running the installer again asks Magisk for it again; turn off Developer options →"
   more "Rooted debugging and USB debugging when you don't need them)"
 }
 
+# wait until the phone is back on adb (after adb root / unroot or a restart). adb's own
+# wait-for-device waits forever: a phone that doesn't reconnect over USB (it happens on some
+# cables and ports after adbd restarts) gets a hint to replug, and the wait ends after 15 minutes
+wait_adb() {
+  local t=0 hinted=0
+  until { case $SERIAL in *:*) adb connect "$SERIAL" >/dev/null 2>&1 || true;; esac
+          timeout 20 "${ADB[@]}" wait-for-device >/dev/null 2>&1; }; do
+    t=$((t + 20))
+    if [ $hinted = 0 ] && [ $t -ge 60 ]; then
+      hinted=1
+      warn "The phone isn't back on adb yet: unplug and replug its USB cable (and answer an \"Allow USB debugging\" prompt on the phone if one shows). Waiting…"
+    fi
+    [ $t -ge 900 ] && die "The phone didn't come back on adb in 15 minutes. Replug it, check \"adb devices\" lists it, then run the installer again: it continues where it stopped."
+  done
+}
+
 # wait until the phone has started (after a restart)
 wait_boot() {
-  "${ADB[@]}" wait-for-device
+  wait_adb
   until [ "$("${ADB[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 3; done
   sleep 5
 }
