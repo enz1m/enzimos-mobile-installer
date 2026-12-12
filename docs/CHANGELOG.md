@@ -387,6 +387,19 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- **Fingerprint sensors under the screen**: Android's place for the sensor (the compositor's helper
+  asks it once) puts its mark on the sensor itself: while adding a fingerprint the print and its
+  progress ring sit there (the words say where the sensor is: under the screen, the back, the power
+  or home key), and the lock screen marks it while a finger can unlock, with its notifications kept
+  above it. A finger on the mark is told to Android (finger down, then ready; finger up), as its
+  own system UI does: the sensor only reads while it knows a finger is there. Before, the steps
+  always pointed at a power key on the side.
+- **Brightness with auto brightness on**: dragging the slider kept switching the auto button off,
+  and Android's next report switched it on again (it flashed while dragging). Auto brightness now
+  stays on: Android takes the drag as an adjustment of its curve, as its own slider does.
+- **Notification banners and Control Center cards**: an accent-coloured outline around them is
+  gone; one faint neutral edge, rounder corners, a shadow that fits the banner's window and a
+  lighter close button.
 - **A new call screen**: the caller's initials in a large circle, their name large with the number
   and the call's time under it; the controls are big round buttons in a grid of three (solid white
   while on: muted, speaker), End call a wide red pill. The keypad no longer squeezes everything:
