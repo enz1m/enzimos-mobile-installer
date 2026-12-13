@@ -159,9 +159,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - **Notification controls**: a long press on a notification (lock screen, notification center, Home)
   opens its options, as on Android / iOS: Mute for 1 hour or for today (no banner, off the lock screen,
   still listed), keep it off the lock screen, turn off its category (Android's channel), turn off the
-  whole app, or open its settings. A tap on one with nothing to open (an Android system notice) opens
-  the same options instead of doing nothing; Android's own notices that do open something (screen lock,
-  wireless debugging) now open. Settings → Notifications lists every app that has sent one, each with
+  whole app, or open its settings. Android's own notices with an action (screen lock, wireless debugging)
+  now open. Settings → Notifications lists every app that has sent one, each with
   its own page: allowed, lock screen, banners, the mute, and its categories. Turning an Android app
   off also takes its notification permission in Android (no sound or vibration either). The lock
   screen shows what Android's does: silent and minimised notifications stay off it (a switch brings
@@ -409,6 +408,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Tap a notification in Control Center, on Home or on the lock screen to open it. Only a long press shows options, even for notices with no action.
 - **Linux notifications survive a shell restart.** Pending alerts, including “System update
   available”, return to the notification center and the lock screen. Dismissed alerts stay gone.
 - **One PIN in Settings → Security**: the separate "Android screen lock" section is gone; the PIN
