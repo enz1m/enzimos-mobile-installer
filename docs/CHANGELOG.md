@@ -3,6 +3,7 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- Android apps and unlocked-device keys follow the shell lock screen. Android verifies the shared PIN on unlock and listens for fingerprints under the shell’s keyguard identity.
 - USB access and debugging prompts offer one-time approval. The early boot hook routes Android’s requests to the host when SystemUI is absent.
 - Android apps ask before sharing the screen. Cancel returns no token, and sharing grants no permanent access.
 - Hold Power for the emergency keypad, lock, restart or power off. Restart and power off ask again.

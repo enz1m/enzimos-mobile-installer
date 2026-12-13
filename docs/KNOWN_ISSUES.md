@@ -4,6 +4,7 @@ Open problems, roughly by importance. What's missing altogether (against the des
 Android) is in [GAPS.md](GAPS.md).
 
 ## Security
+- Physical fingerprint matching still needs a sensor test. Android starts the authentication session on wake and ends it on PIN unlock. Reboot after installing the keyguard overlay or force-stopping the host package so WindowManager binds the service.
 - USB app permissions and wireless network approval still need a connected peripheral and a network test. Computer key approval and cancellation were checked over TCP.
 - SIM unlock needs testing with a locked card. The keypad was checked with a simulated PUK request.
 - **The shell runs as root** (and chroot root is real root on the phone), with phoned, PulseAudio and the
