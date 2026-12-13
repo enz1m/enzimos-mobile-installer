@@ -4,6 +4,7 @@ Open problems, roughly by importance. What's missing altogether (against the des
 Android) is in [GAPS.md](GAPS.md).
 
 ## Security
+- USB app permissions and wireless network approval still need a connected peripheral and a network test. Computer key approval and cancellation were checked over TCP.
 - SIM unlock needs testing with a locked card. The keypad was checked with a simulated PUK request.
 - **The shell runs as root** (and chroot root is real root on the phone), with phoned, PulseAudio and the
   session bus. The enzim apps run as the ordinary user `enzui` (one user for all of them: no per-app

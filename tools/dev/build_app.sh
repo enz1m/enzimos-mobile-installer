@@ -23,3 +23,5 @@ if ! ./gradlew assembleRelease -q >"$log" 2>&1; then
 fi
 rm -f "$log"
 ls -la "$HOST_DIR/android/build/outputs/apk/release/app-release.apk"
+install -Dm644 framework-overlay/build/outputs/apk/release/framework-overlay-release.apk \
+    magisk_module/system/etc/EnzFramework.apk

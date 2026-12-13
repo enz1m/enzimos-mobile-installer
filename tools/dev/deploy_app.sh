@@ -39,3 +39,6 @@ for f in post-fs-data.sh service.sh uninstall.sh; do
     fi
 done
 echo deployed app
+# The early boot hook mounts the framework overlay only when it hides SystemUI.
+A push "$HOST_DIR/magisk_module/system/etc/EnzFramework.apk" /data/local/tmp/EnzFramework.apk >/dev/null
+A shell '/debug_ramdisk/su -c "chmod 644 /data/local/tmp/EnzFramework.apk && mv /data/local/tmp/EnzFramework.apk /data/adb/modules/enzui-mobile-os/system/etc/EnzFramework.apk && chown 0:0 /data/adb/modules/enzui-mobile-os/system/etc/EnzFramework.apk"'
