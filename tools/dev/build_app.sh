@@ -25,3 +25,5 @@ rm -f "$log"
 ls -la "$HOST_DIR/android/build/outputs/apk/release/app-release.apk"
 install -Dm644 framework-overlay/build/outputs/apk/release/framework-overlay-release.apk \
     magisk_module/system/etc/EnzFramework.apk
+install -Dm644 keyguard/build/outputs/apk/release/keyguard-release.apk \
+    magisk_module/system/app/EnzKeyguard/EnzKeyguard.apk

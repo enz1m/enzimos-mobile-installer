@@ -1,9 +1,12 @@
 #!/bin/bash
 # Install APK live + into magisk module path, update zip, restart
 . "$(dirname "$0")/env.sh"
-# Restart just the host process. A package force-stop discards WindowManager's keyguard
-# binding until reboot, leaving Android stuck at its last reported lock state.
 APK=$HOST_DIR/android/build/outputs/apk/release/app-release.apk
+RELAY=$HOST_DIR/magisk_module/system/app/EnzKeyguard/EnzKeyguard.apk
+OVERLAY=$HOST_DIR/magisk_module/system/etc/EnzFramework.apk
+for apk in "$APK" "$RELAY" "$OVERLAY"; do
+    [ -s "$apk" ] || { echo "Run build_app.sh before deploying" >&2; exit 1; }
+done
 mkdir -p "$ROOT/build" "$HOST_DIR/magisk_module/system/priv-app/CompositorApp"
 cp "$APK" "$HOST_DIR/magisk_module/system/priv-app/CompositorApp/CompositorApp.apk"
 (cd "$HOST_DIR/magisk_module" && rm -f "$ROOT/build/enzui-mobile-os.zip" && zip -qr "$ROOT/build/enzui-mobile-os.zip" .)
@@ -40,10 +43,22 @@ for f in post-fs-data.sh service.sh uninstall.sh; do
         echo "deploy_app: module $f updated (takes effect at the next boot)"
     fi
 done
-# The early boot hook mounts the framework overlay only when it hides SystemUI.
-A push "$HOST_DIR/magisk_module/system/etc/EnzFramework.apk" /data/local/tmp/EnzFramework.apk >/dev/null
-A shell '/debug_ramdisk/su -c "chmod 644 /data/local/tmp/EnzFramework.apk && mv /data/local/tmp/EnzFramework.apk /data/adb/modules/enzui-mobile-os/system/etc/EnzFramework.apk && chown 0:0 /data/adb/modules/enzui-mobile-os/system/etc/EnzFramework.apk"'
+# Replace staged system files by rename. The mounted copy stays live until the next boot.
+for relative in app/EnzKeyguard/EnzKeyguard.apk etc/EnzFramework.apk; do
+    src=$HOST_DIR/magisk_module/system/$relative
+    dst=/data/adb/modules/enzui-mobile-os/system/$relative
+    if [ "$(SU "sha256sum $dst 2>/dev/null" | cut -d' ' -f1)" != "$(sha256sum "$src" | cut -d' ' -f1)" ]; then
+        tmp=/data/local/tmp/${relative##*/}
+        A push "$src" "$tmp" >/dev/null || exit 1
+        SU "mkdir -p ${dst%/*} && chown 0:0 $tmp && chmod 644 $tmp && mv -f $tmp $dst" || exit 1
+    fi
+done
 if ! A shell pm path com.android.systemui 2>/dev/null | grep -q '^package:'; then
-    echo "deploy_app: reboot to load the framework overlay and rebind Android's keyguard after replacing the APK"
+    for pair in "$RELAY:/system/app/EnzKeyguard/EnzKeyguard.apk" "$OVERLAY:/product/overlay/EnzFramework.apk"; do
+        if [ "$(SU "sha256sum ${pair#*:} 2>/dev/null" | cut -d' ' -f1)" != "$(sha256sum "${pair%:*}" | cut -d' ' -f1)" ]; then
+            echo "deploy_app: reboot to activate the updated keyguard relay and framework overlay"
+            break
+        fi
+    done
 fi
 echo deployed app

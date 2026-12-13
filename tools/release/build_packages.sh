@@ -34,7 +34,11 @@ STAMP=$(date -u +%Y%m%d%H%M)
 
 die() { echo "error: $*" >&2; exit 1; }
 for f in "$APK" "$SHELL_BIN" "$PHONED" "$WPE"; do [ -f "$f" ] || die "missing $f (build it first)"; done
-tools/release/check_apk_signer.sh "$APK" || die "the Android app must be signed with the release key"
+for apk in "$APK" "$HOST_DIR/magisk_module/system/etc/EnzFramework.apk" \
+           "$HOST_DIR/magisk_module/system/app/EnzKeyguard/EnzKeyguard.apk"; do
+  [ -s "$apk" ] || die "missing $apk (run tools/dev/build_app.sh)"
+  tools/release/check_apk_signer.sh "$apk" || die "all Android components must be signed with the release key"
+done
 [ -f "$GPU/enz-vkprobe" ] || die "missing $GPU/enz-vkprobe (tools/gpu-probe/build.sh)"
 # a release is built from committed sources only
 for d in "$ROOT" "$SHELL_DIR" "$HOST_DIR" "$FORKS_DIR"/enzui "$FORKS_DIR"/enzim-iced "$FORKS_DIR"/enzim-webkit-rs "$APPS_DIR"/*; do
