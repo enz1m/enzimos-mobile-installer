@@ -858,6 +858,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- In Access Point Names, tap a data profile to make it preferred. A check marks the current choice. Tap the pencil to edit a profile without selecting it. Read-only profiles have no pencil.
 - Settings → SIMs & mobile network → a SIM → Access Point Names shows the preferred data APN and lets you add, edit, select, delete or restore carrier profiles.
 - **No "Discover Trust"**: LineageOS's Trust notices (its onboarding and warnings, which open Android's
   Settings) are hidden and dismissed; the module marks the onboarding as seen.
