@@ -3,6 +3,7 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- Press both volume keys together to capture the screen without changing volume. Android app frames close when their last task disappears, including after a crash.
 - Android apps and unlocked-device keys follow the shell lock screen. Android verifies the shared PIN on unlock and listens for fingerprints under the shell’s keyguard identity.
 - USB access and debugging prompts offer one-time approval. The early boot hook routes Android’s requests to the host when SystemUI is absent.
 - Android apps ask before sharing the screen. Cancel returns no token, and sharing grants no permanent access.
