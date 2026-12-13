@@ -28,4 +28,14 @@ if [ "$(A shell "/debug_ramdisk/su -c 'sha1sum $MOD_PERMS'" | cut -d' ' -f1)" !=
     A shell "/debug_ramdisk/su -c 'cp /data/local/tmp/privapp.xml $MOD_PERMS && chmod 644 $MOD_PERMS && rm /data/local/tmp/privapp.xml && rm -rf /data/system/package_cache/*'"
     echo "deploy_app: privileged permissions changed - reboot the phone for them (adb reboot)"
 fi
+# the module's boot scripts (they run at the next boot)
+for f in post-fs-data.sh service.sh uninstall.sh; do
+    [ -f "$HOST_DIR/magisk_module/$f" ] || continue
+    M=/data/adb/modules/enzui-mobile-os/$f
+    if [ "$(A shell "/debug_ramdisk/su -c 'sha1sum $M 2>/dev/null'" | cut -d' ' -f1)" != "$(sha1sum "$HOST_DIR/magisk_module/$f" | cut -d' ' -f1)" ]; then
+        A push "$HOST_DIR/magisk_module/$f" /data/local/tmp/enzui-$f >/dev/null
+        A shell "/debug_ramdisk/su -c 'cp /data/local/tmp/enzui-$f $M && chmod 755 $M && rm /data/local/tmp/enzui-$f'"
+        echo "deploy_app: module $f updated (takes effect at the next boot)"
+    fi
+done
 echo deployed app
