@@ -4,6 +4,7 @@ Open problems, roughly by importance. What's missing altogether (against the des
 Android) is in [GAPS.md](GAPS.md).
 
 ## Security
+- Android 15 and 16 keep SystemUI pending [device validation](SYSTEMUI.md). The boot check covers initial registration only. A reboot before registration also triggers recovery, which stays active until an administrator clears the pending file.
 - Physical fingerprint matching still needs a sensor test. The enrollment challenge completed with no prints enrolled. A live host replacement preserved swipe lock reporting, but unlock with a credential and access to locked keystore keys still need checking with the separate keyguard relay.
 - USB permission needs a real peripheral for a successful grant. A simulated device returned a denial when absent, including after “Allow once”. Wireless debugging approval was exercised with a synthetic network. An actual unknown network still needs testing. Computer key approval and cancellation were checked over TCP.
 - SIM unlock needs testing with a locked card. The keypad was checked with a simulated PUK request.

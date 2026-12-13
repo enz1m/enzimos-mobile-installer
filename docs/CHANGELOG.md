@@ -3,6 +3,7 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- SystemUI stays installed outside Android 17. If status bar or keyguard registration fails, the next boot restores SystemUI and records the fallback in the boot log.
 - Android keeps following the shell lock screen when the host app is replaced. Consent dialogs stay visible after unlock, and screen sharing cannot start from a locked prompt.
 - USB requests report a denial if the device disconnects or Android cannot grant access.
 - A restarted status bar helper clears abandoned prompts. A delayed biometric result cannot dismiss a newer request.
