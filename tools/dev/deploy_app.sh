@@ -1,6 +1,8 @@
 #!/bin/bash
 # Install APK live + into magisk module path, update zip, restart
 . "$(dirname "$0")/env.sh"
+# Restart just the host process. A package force-stop discards WindowManager's keyguard
+# binding until reboot, leaving Android stuck at its last reported lock state.
 APK=$HOST_DIR/android/build/outputs/apk/release/app-release.apk
 mkdir -p "$ROOT/build" "$HOST_DIR/magisk_module/system/priv-app/CompositorApp"
 cp "$APK" "$HOST_DIR/magisk_module/system/priv-app/CompositorApp/CompositorApp.apk"
@@ -18,7 +20,7 @@ if ! grep -q '^Success' <<<"$out"; then
 fi
 echo Success
 A push "$APK" /data/local/tmp/CompositorApp.apk >/dev/null
-A shell '/debug_ramdisk/su -c "cp /data/local/tmp/CompositorApp.apk /data/adb/modules/enzui-mobile-os/system/priv-app/CompositorApp/CompositorApp.apk && chmod 644 /data/adb/modules/enzui-mobile-os/system/priv-app/CompositorApp/CompositorApp.apk; am force-stop dev.enzim.mobile; killall -9 phone-shell 2>/dev/null; sleep 0.5; am start -n dev.enzim.mobile/.CompositorActivity >/dev/null"'
+A shell '/debug_ramdisk/su -c "cp /data/local/tmp/CompositorApp.apk /data/adb/modules/enzui-mobile-os/system/priv-app/CompositorApp/CompositorApp.apk && chmod 644 /data/adb/modules/enzui-mobile-os/system/priv-app/CompositorApp/CompositorApp.apk; kill -9 \$(pidof dev.enzim.mobile) 2>/dev/null; killall -9 phone-shell 2>/dev/null; sleep 0.5; am start -n dev.enzim.mobile/.CompositorActivity >/dev/null"'
 # the module's privileged-permission list: a change takes a reboot, with Android's package cache
 # cleared (else the installed update keeps the grants it got from the old system copy)
 PERMS=$HOST_DIR/magisk_module/system/etc/permissions/privapp-permissions-enzim-mobile.xml
@@ -38,7 +40,10 @@ for f in post-fs-data.sh service.sh uninstall.sh; do
         echo "deploy_app: module $f updated (takes effect at the next boot)"
     fi
 done
-echo deployed app
 # The early boot hook mounts the framework overlay only when it hides SystemUI.
 A push "$HOST_DIR/magisk_module/system/etc/EnzFramework.apk" /data/local/tmp/EnzFramework.apk >/dev/null
 A shell '/debug_ramdisk/su -c "chmod 644 /data/local/tmp/EnzFramework.apk && mv /data/local/tmp/EnzFramework.apk /data/adb/modules/enzui-mobile-os/system/etc/EnzFramework.apk && chown 0:0 /data/adb/modules/enzui-mobile-os/system/etc/EnzFramework.apk"'
+if ! A shell pm path com.android.systemui 2>/dev/null | grep -q '^package:'; then
+    echo "deploy_app: reboot to load the framework overlay and rebind Android's keyguard after replacing the APK"
+fi
+echo deployed app

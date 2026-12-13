@@ -28,6 +28,8 @@ adb's only device), `ENZ_WORKSPACE=<folder>` and `SCRATCH=<folder>`.
 
 ## Build and deploy
 
+The host build also stages a signed framework overlay. The module mounts it at boot only when it hides SystemUI. Reboot after deploying the host APK to load its overlay and reconnect the Android keyguard. A live APK replacement can leave Android reporting stale lock state until then. Check `dumpsys window policy` and `dumpsys trust` after unlocking.
+
 The Android app (`dev.enzim.mobile`) is a release build signed with enzimOS Mobile's release key:
 `ENZ_ANDROID_SIGNING` names a properties file outside the repositories (`storeFile`, `storePassword`,
 `keyAlias`, `keyPassword`; default `~/.config/enzim/android-signing.properties`). Without it the build

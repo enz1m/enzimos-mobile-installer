@@ -1,7 +1,9 @@
 #!/bin/bash
-# Push phone-shell into the chroot and restart it; the compositor is restarted too (am force-stop / start),
+# Push phone-shell into the chroot and restart it; the compositor is restarted too (process restart),
 # so a desktop-mode session reconnects (and the apps on the phone, Wayland clients, are closed)
 . "$(dirname "$0")/env.sh"
+# Restart just the host process. A package force-stop discards WindowManager's keyguard
+# binding until reboot, leaving Android stuck at its last reported lock state.
 A push "${ENZ_SHELL_TARGET:-$SCRATCH/enzui-aarch64-target}/aarch64-unknown-linux-gnu/release/phone-shell" /data/local/tmp/phone-shell.new >/dev/null || exit 1
 # the portals it serves (file chooser window, the portal files xdg-desktop-portal reads)
 A push "${ENZ_SHELL_TARGET:-$SCRATCH/enzui-aarch64-target}/aarch64-unknown-linux-gnu/release/enzui-file-chooser" /data/local/tmp/enzui-file-chooser.new >/dev/null || exit 1
@@ -42,7 +44,7 @@ A shell '/debug_ramdisk/su -c "
   cp -f /data/local/tmp/enzui-keyboard/*.dict \$K/ && chmod 644 \$K/*.dict && chown 0:0 \$K/*.dict
   mkdir -p /data/local/tmp/chrootarch/usr/local/share/enzim-icons
   for i in '"$SHELL_ICONS"'; do mv -f /data/local/tmp/\$i.svg /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg; chmod 644 /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg && chown 0:0 /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg; done
-  am force-stop dev.enzim.mobile; sleep 0.5
+  kill -9 \$(pidof dev.enzim.mobile) 2>/dev/null; sleep 0.5
   am start -n dev.enzim.mobile/.CompositorActivity >/dev/null
 "'
 echo deployed shell
