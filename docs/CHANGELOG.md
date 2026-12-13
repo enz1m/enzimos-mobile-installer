@@ -12,6 +12,9 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   Android's privacy dot by drawing it clear instead of switching it off.
 - The desktop installers (`desktop/displaylink/install_desktop_*.sh`) work on any rooted phone (Magisk's su
   by its path) and add libheif, which the desktop compositor needs and a fresh install lacks.
+- Desktop mode: apps opened on the desktop show there again. Apps that draw into the buffers the compositor lends
+  them (all of enzUI's, since lent buffers came) never reached the desktop: their frames are now read from those
+  buffers once the app's GPU has finished drawing them.
 - Desktop mode shows the enzimOS wallpaper again (the desktop's Settings choice): the wallpaper worker is
   installed with the shell even without the live wallpapers' scenes, and the fallback is an enzimOS still
   instead of a retired picture. Updating the desktop shell works while it runs, and the desktop

@@ -186,7 +186,7 @@ Android) is in [GAPS.md](GAPS.md).
 - Android apps on the desktop: up to four at once (a fifth replaces the shell's current one), frames read back
   at ≤ 30 fps, the mouse as touch (no hover), a right click is Back. Opening one again raises its window
   (it is reopened, so it comes back at its default place and size).
-- Forwarded app windows: SHM apps only (all of ours under MESA_VK_WSI_DEBUG=sw), the changed rows copied per
+- Forwarded app windows: SHM apps and apps drawing into the compositor's lent buffers (all of ours), the changed rows copied per
   commit; clipboard is text only (images and files stay in their app), no drag-and-drop across, no subsurfaces.
 - Each frame is read back from the GPU (8 MB at 1080p, at most 60 a second) and copied by the shim.
 - enzUI apps without a RoundedClip in their tree don't switch to their desktop layout on the desktop (the live
