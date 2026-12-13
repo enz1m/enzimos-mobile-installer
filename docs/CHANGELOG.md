@@ -3,6 +3,7 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- The browser's PDF tools, Photos' external decoders and Chats' incoming video decoder now run without network or session sockets. They stop if confinement fails.
 - Power → Emergency opens the empty keypad on a locked phone, including swipe-only locks.
 - Settings → Notifications → Emergency alert history opens Android’s saved wireless alerts even when shell notification history is off.
 - Android fingerprint prompts stay open for another try when the sensor misses. Lifting a finger inside the sheet no longer triggers Cancel.

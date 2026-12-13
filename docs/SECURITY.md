@@ -83,6 +83,48 @@ at the switch.
   (only sandboxed Flatpaks get keys of their own there, through the Secret portal). The browser has
   its own, as `enzweb`.
 
+## External decoders
+
+The installer ships `enzui-confine` in the phone service package and inside the Photos and
+Chats Flatpaks. It has no privileges, refuses root, keeps the caller's uid and resource limits,
+closes inherited descriptors above stderr and replaces the environment. There is no opt-out.
+Setup errors go to stderr and stop the operation. Never retry by invoking the tool directly.
+
+| Call site | Input and output |
+| --- | --- |
+| Browser `src/pdf.rs`, as enzweb | `prlimit` then `pdfinfo` or `pdftoppm` via the launcher when bubblewrap is unavailable. The browser opens the page file as stdout. The WebKit adapter does not launch these tools. |
+| Photos `services/formats.rs`, as enzui | Bounded process transport and `prlimit` for ImageMagick, LibRaw's dcraw_emu, FFmpeg and FFprobe. Private input copy, ImageMagick policy directory, stdout. |
+| Photos `services/video.rs`, as enzui | Same transport and limits for FFprobe, frame extraction and FFmpeg export. Export gets one exclusive new file on fd 3. MP4 faststart is disabled because it reopens the file. The app still publishes the finished copy. |
+| Chats `messages-media/src/process.rs`, as enzui | Tokio pipes incoming H.264 to FFmpeg and reads PNG frames. Camera, microphone and PCM playback need device or PulseAudio access and use separate commands. |
+
+Files and Reader use library calls for previews and PDF pages. Music reads embedded art with
+Lofty and decodes it through enzUI. Video uses GStreamer. Mail does not start a separate
+attachment decoder. These paths, Photos' in-process image decoding (including JPEG and libheif)
+and playback, and the WebKit engine do not go through this launcher.
+
+**Enforcement.** The filter in `tools/confine/filter.h` is a syscall allowlist under
+`no_new_privs`. It allows threads, read-only opens, memory management and ordinary descriptor
+I/O. It excludes socket creation (including Unix sockets), device ioctls, writable opens,
+filesystem mutation, process control, mounting, kernel keys, BPF, perf and io_uring.
+The native launcher uses a short ptrace handshake. The supervisor detaches at the first
+seccomp exec stop, before the decoder starts. Subsequent execve calls have no tracer and
+return ENOSYS. Execveat is denied. Killing the supervisor also terminates its decoder.
+
+Flatpak blocks tracing. Its read-only /app instead holds private copies of the decoder programs
+with an absolute DT_NEEDED entry for `/app/libexec/enzui-guard.so`. The loader requires that
+library, whose constructor installs the same filter with no exec exception before main.
+The launcher never searches PATH or loads a user-supplied codec directory. Update the private
+tools and libraries when rebuilding the Flatpaks after security updates.
+
+**Filesystem limits.** The launcher probes the Landlock ABI on each launch. ENOSYS and
+EOPNOTSUPP mean seccomp alone. Other setup failures stop the decoder. Where enabled, Landlock
+limits reads to the input, policy, runtime (/usr and Flatpak /app), loader and font configuration,
+font cache and /dev/null. Open output descriptors remain usable. On the tested 4.19 kernel,
+CONFIG_SECCOMP_FILTER is enabled, user and PID namespaces and System V IPC are disabled,
+and the Landlock probe returned ENOSYS. Seccomp alone cannot restrict read paths. A decoder
+can read other files accessible to its uid and return data through its output. Neither scheme
+validates decoded pixels or isolates the calling app from malformed output.
+
 ## Network exposure (measured)
 
 | Port | Who | Notes |

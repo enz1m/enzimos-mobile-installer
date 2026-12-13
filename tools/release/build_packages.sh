@@ -176,6 +176,7 @@ package enzui-mobile-shell "$(crate_version "$SHELL_DIR/Cargo.toml")" aarch64 "e
 # ── the phone service, the ordinary user's sudo, links for Android apps
 R=$(stage enzim-phone)
 install -Dm755 "$PHONED" "$R/usr/local/bin/enzim-phoned"
+install -Dm755 "$(dirname "$PHONED")/enzui-confine" "$R/usr/local/bin/enzui-confine"
 install -Dm755 "$(dirname "$PHONED")/enzui-sudo" "$R/usr/local/bin/enzui-sudo" && ln -sfn enzui-sudo "$R/usr/local/bin/sudo"
 # Phone Link with enzimOS computers (the shell starts it)
 install -Dm755 "$(dirname "$PHONED")/enzui-link" "$R/usr/local/bin/enzui-link"
@@ -188,7 +189,7 @@ install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/org.enzim.Phone.service" "$
 install -Dm755 "$SHELL_DIR/services/enzim-phone/data/enzui-android-open" "$R/usr/local/bin/enzui-android-open"
 install -Dm644 "$SHELL_DIR/services/enzim-phone/data/org.enzim.AndroidApps.desktop" "$R/usr/share/applications/org.enzim.AndroidApps.desktop"
 package enzim-phone "$(crate_version "$SHELL_DIR/services/enzim-phone/Cargo.toml")" aarch64 "enzUI Mobile: calls, messages and the phone's Android side" \
-  enzui-mobile-shell
+  enzui-mobile-shell libseccomp
 
 # ── the Android side: the app and its Magisk module (with the app inside), applied by enzui-update
 R=$(stage enzui-mobile-android)
@@ -337,7 +338,7 @@ while IFS=$'\t' read -r APP BIN ID NAME ICON CAT C EXEC; do
     install -Dm755 "$G" "$R/usr/local/lib/enzim-browser/wpe-extensions/libenzui_credential_guard.so"
     install -Dm755 tools/dev/enzim-browser-launch.sh "$R/usr/local/bin/enzim-browser-launch"
     cp installer/release/browser.install "$WORK/$P/install"
-    DEPS+=(enzim-wpewebkit)
+    DEPS+=(enzim-wpewebkit enzim-phone poppler)
   fi
   # (the apps' group: Settings tells them from the system's packages; they move to Flatpak, Store)
   echo "group = enzimos-mobile-apps" > "$WORK/$P/meta"

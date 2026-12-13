@@ -8,14 +8,14 @@ os/enzimos-shell	https://github.com/enz1m/enzimos-shell.git	enzimos-mobile	8b62c
 enzui/enzui	https://github.com/enz1m/enzui.git	enzimos-mobile	ae578d3af9d840535ba66ea2d58da392c70ba4b4
 enzui/enzim-iced	https://github.com/enz1m/enzim-iced.git	enzimos-mobile	0832a95be1c9686a7af490ab1091804b44368777
 enzui/enzim-webkit-rs	https://github.com/enz1m/enzim-webkit-rs.git	enzimos-mobile	cd0029a439043fae485e1f947485f147dff87420
-apps/browser	https://github.com/enz1m/enzim-browser.git	enzimos-mobile	d2522eb9675cc72d378b6967746beb7c33539cc4
+apps/browser	https://github.com/enz1m/enzim-browser.git	enzimos-mobile	5cd473dd1e752982142dd6411aa99733b89457e6
 apps/calculator	https://github.com/enz1m/calculator.git	enzimos-mobile	4cf707db1a8f24d66c1951263e49fbd37d7c07a6
 apps/calendar	https://github.com/enz1m/calendar.git	enzimos-mobile	6a5cc64a78381535f95d8c070d586950bb118612
 apps/files	https://github.com/enz1m/files.git	enzimos-mobile	170a16d9cf0cdadeaacf7870c79889e3fa44ccae
 apps/mail	https://github.com/enz1m/mail.git	enzimos-mobile	ae738ffff71d6663319b77e0f6fe375c5abf598f
-apps/messages	https://github.com/enz1m/messages.git	enzimos-mobile	a97c0d86f086eb9675eff6cf9ead01c80e436728
+apps/messages	https://github.com/enz1m/messages.git	enzimos-mobile	6655d4fb506f7338ae224eddb0c71b767e296b4b
 apps/music	https://github.com/enz1m/music.git	enzimos-mobile	8f3f42b6ba9abb6e077f0b81597c878ef9d43e45
-apps/photos	https://github.com/enz1m/photos.git	enzimos-mobile	90428b19039a69b3fc171999cf4f6f7d31b508eb
+apps/photos	https://github.com/enz1m/photos.git	enzimos-mobile	5f927ae90b0b53479f16b9c73ca6004234275b3d
 apps/reader	https://github.com/enz1m/reader.git	enzimos-mobile	5415d872c1ce24e27b85d7301714bf7566aafbd1
 apps/remote	https://github.com/enz1m/remote.git	enzimos-mobile	37c31e153c39e52ffb7884421d4085f56cf23f71
 apps/store	https://github.com/enz1m/store.git	enzimos-mobile	416161d7496837397eca792b1ff39a214aac299d

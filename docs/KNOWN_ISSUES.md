@@ -20,10 +20,12 @@ Android) is in [GAPS.md](GAPS.md).
   cannot run. The browser and its web processes run as the unprivileged
   `enzweb` user (no capabilities, no_new_privs, own session bus) instead; a WebKit exploit gets that user,
   not root, but is not confined further: it reaches the network, the Wayland socket, the GPU, PulseAudio
-  and world-readable chroot files. The same kernel limits every helper sandbox: bubblewrap fails for every user (no
-  PID / IPC / user namespaces, and the chroot's `/` is no mount point), so the browser's PDF renderer
-  (poppler, as `enzweb`) and Photos' decoders (ffmpeg, ImageMagick, LibRaw, as `enzui`) run unsandboxed under
-  their prlimit limits. Files refuses third-party extensions (they need the sandbox). The compositor bridge socket refuses it (only root and the app's own
+  and world-readable chroot files.
+- [External decoder confinement](SECURITY.md#external-decoders) blocks network and local sockets,
+  writable file opens and further execs. On kernels without Landlock, a compromised decoder can
+  still read files available to its uid, including other app data. In-process parsers and WebKit
+  are outside this filter. Landlock availability on the 6.1 phone needs a runtime check.
+- Files refuses third-party extensions (they need the sandbox). The compositor bridge socket refuses it (only root and the app's own
   uid), and the camera socket and audio / microphone FIFOs are owner-only (0600: the app; root's
   PulseAudio / phoned pass by privilege).
 

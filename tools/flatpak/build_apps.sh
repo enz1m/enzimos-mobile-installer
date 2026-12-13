@@ -66,6 +66,7 @@ while IFS=$'\t' read -r APP ID FOLDERS PERMS; do
   flatpak build-init --arch=aarch64 "$D" "$ID" org.freedesktop.Sdk "$RUNTIME" "$BRANCH_RT" >/dev/null
   F=$D/files
   install -Dm755 "$APPS/$BIN" "$F/bin/$BIN"
+  case $APP in photos|messages) tools/flatpak/confine.sh "$RT" "$F" "$APP";; esac
   # the libraries the runtime doesn't have
   libs=$(python3 tools/flatpak/bundle_libs.py "$RT" "$SYS" "$F" "$F/bin/$BIN") || die "$APP: libraries"
   case $PERMS in *GST_PLUGIN_PATH*)

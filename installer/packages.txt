@@ -44,6 +44,12 @@ libmanette
 libxslt
 # - Files and Reader (PDF previews and pages)
 poppler-glib
+# External media decoders and their syscall filter
+libseccomp
+ffmpeg
+imagemagick
+libraw
+libheif
 # - Remote (SPICE)
 spice-gtk
 

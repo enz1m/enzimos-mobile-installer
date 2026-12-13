@@ -976,10 +976,10 @@ if grep -q '^\[$MOBILE_REPO\]' \$R/etc/pacman.conf && chroot \$R /usr/bin/pacman
 else
   say "! enzUI isn't from the $MOBILE_REPO repository: Settings can't update it (run: install.sh repo, then enzui)"
 fi
-ok_bins=1; for b in phone-shell enzim-phoned; do [ -x \$R/usr/local/bin/\$b ] || ok_bins=0; done
+ok_bins=1; for b in phone-shell enzim-phoned enzui-confine; do [ -x \$R/usr/local/bin/\$b ] || ok_bins=0; done
 [ -f \$R/usr/share/dbus-1/services/org.enzim.Phone.service ] || ok_bins=0
 apps=\$(ls \$R/usr/share/applications/ | grep -cE '^(io.github.enzui|org.enzim)')
-[ \$ok_bins = 1 ] && [ "\$apps" -gt 0 ] && good "Shell, phone service and \$apps enzim apps" || bad_ "Shell or apps missing (run: install.sh enzui)"
+[ \$ok_bins = 1 ] && [ "\$apps" -gt 0 ] && good "Shell, phone service and \$apps enzim apps" || bad_ "Shell, decoder launcher or apps missing (run: install.sh enzui)"
 # the apps run as the ordinary user (enzui-app-launch; without it or the user they run as root)
 if [ -x \$R/usr/local/bin/enzui-app-launch ] && grep -q '^enzui:' \$R/etc/passwd; then
   [ -e \$R/etc/enzui/apps-as-root ] && say "! The apps run as root (/etc/enzui/apps-as-root is set)" || good "The apps run as the ordinary user enzui"

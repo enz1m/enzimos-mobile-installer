@@ -2,6 +2,7 @@
 # Cross-compile the phone services (enzim-phoned, enzui-sudo; enzui-link, Phone Link; enzui-quickshare,
 # Quick Share: GPL-3.0, a program of its own; enzui-dav, contacts and calendars sync) for aarch64
 . "$(dirname "$0")/env.sh"
+bash "$ROOT/tools/dev/build_confine.sh" || exit 1
 cd "$SHELL_DIR/services/enzim-phone"
 CARGO_TARGET_DIR="$SCRATCH/enzim-services-target" \
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$SCRATCH/aarch64-cc.sh" \

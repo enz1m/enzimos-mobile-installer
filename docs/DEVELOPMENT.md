@@ -139,7 +139,20 @@ are Flatpaks from its Flatpak channel (`enzimos-mobile`, `https://mobile-flatpak
 `alpha`) and update in Store; the system's own apps (Files, Terminal, Task Manager, Store, the
 browser) stay packages. Apps from elsewhere come from Flathub through Store.
 
+**Decoder confinement.** Build and deploy with the services, or use
+`tools/dev/build_confine.sh` and `tools/dev/deploy_confine.sh` alone. Run
+`tools/dev/test_confine.sh` with ENZ_DEVICE set for a disposable negative test as enzui.
+Add `--flatpak` to test the guard and missing-library failure with the installed Photos runtime.
+The test-only executable is never in the release allowlist.
+
 **The enzim apps as Flatpaks:**
+Photos and Messages require the service build and host `patchelf`. Photos also needs
+ImageMagick and LibRaw in the build phone's chroot. Run `tools/dev/setup_toolchain.sh`
+after installing them. Refresh the sysroot and rebuild the Flatpak when updating those
+packages. The two private image tools use their own matching Arch loader and libraries
+under /app/libexec/photo-codecs because the runtime libc can be older. Only those tools
+use this directory. The app itself and FFmpeg still use the platform runtime.
+
 1. Build them for the phone (`tools/dev/build_enzui_app.sh <app>`), then
    `tools/flatpak/build_apps.sh [app…]` → `build/flatpak-apps/repo` (unsigned, aarch64, `alpha`).
    Nothing compiles in a Flatpak SDK: the phone build (glibc 2.38) goes on

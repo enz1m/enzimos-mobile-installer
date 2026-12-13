@@ -32,5 +32,6 @@ PKG_CONFIG_SYSROOT_DIR="$SCRATCH/aarch64-sysroot" \
 PKG_CONFIG_LIBDIR="$SCRATCH/aarch64-sysroot/usr/lib/pkgconfig:$SCRATCH/aarch64-sysroot/usr/share/pkgconfig" \
 AARCH64_UNKNOWN_LINUX_GNU_OPENSSL_LIB_DIR="$SCRATCH/aarch64-sysroot/usr/lib" \
 AARCH64_UNKNOWN_LINUX_GNU_OPENSSL_INCLUDE_DIR="$SCRATCH/aarch64-sysroot/usr/include" \
+ENZ_MOBILE_BUILD=1 \
 cargo build --release --target aarch64-unknown-linux-gnu "${CFG[@]}" "$@"
 echo "$TARGET/aarch64-unknown-linux-gnu/release"

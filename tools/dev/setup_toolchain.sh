@@ -88,6 +88,18 @@ else
   ok "sysroot ($(du -sh "$SYS" | cut -f1))"
 fi
 
+# Private command-line decoders for Photos' Flatpak. Refresh their library
+# dependencies together with the sysroot after a distribution upgrade.
+if [ ! -x "$SYS/usr/bin/magick" ] || [ ! -x "$SYS/usr/bin/dcraw_emu" ]; then
+  if [ "$CHECK" = check ]; then
+    miss "Photos codec tools (imagemagick and libraw)"
+  else
+    A exec-out "/debug_ramdisk/su -c 'cd /data/local/tmp/chrootarch/usr && tar -cf - bin/magick bin/dcraw_emu lib/ImageMagick-* lib/libMagick* lib/libraw.so* lib/liblqr* lib/libraqm* share/licenses/imagemagick'" \
+      | tar -C "$SYS/usr" -xf -
+    [ -x "$SYS/usr/bin/magick" ] && [ -x "$SYS/usr/bin/dcraw_emu" ] || miss "install imagemagick and libraw in the chroot"
+  fi
+fi
+
 # 3b. packages only the cross-builds need (not part of the phone's install): in the chroot, and their
 #     files in the sysroot (the Turnip build reads wayland-protocols' version from it)
 BUILD_PKGS="wayland-protocols"

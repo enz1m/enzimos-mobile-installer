@@ -68,6 +68,7 @@ install -Dm644 "$SHELL_DIR/data/portal/enzui-phone.portal" "$FS/usr/share/xdg-de
 install -Dm644 "$SHELL_DIR/data/portal/enzui-phone-portals.conf" "$FS/usr/share/xdg-desktop-portal/enzui-phone-portals.conf"
 install -Dm755 "$PHONED" "$FS/usr/local/bin/enzim-phoned"
 # the ordinary user's `sudo` (asked on screen; services/enzim-phone/src/phoned/admin.rs)
+install -Dm755 "$(dirname "$PHONED")/enzui-confine" "$FS/usr/local/bin/enzui-confine"
 install -Dm755 "$(dirname "$PHONED")/enzui-sudo" "$FS/usr/local/bin/enzui-sudo" && ln -sfn enzui-sudo "$FS/usr/local/bin/sudo"
 install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/org.enzim.Phone.service" "$FS/usr/share/dbus-1/services/org.enzim.Phone.service"
 # links Linux apps can't open, for the Android app that takes them (org.enzim.Phone1.AndroidApps)
