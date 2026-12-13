@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build CompositorApp APK (Rust + Java): the workspace's enzimos-mobile-host
 . "$(dirname "$0")/env.sh"
-cd "$HOST_DIR"
+cd "$HOST_DIR" || exit 1
 # the Rust part builds against the workspace's Smithay (ENZ_LOCAL_FORKS); the lockfile is restored
 # (gradle runs cargo: the patch goes in a cargo config next to the crate, removed afterwards)
 LOCK=android/src/main/rust/Cargo.lock; CFG=android/src/main/rust/.cargo/config.toml
@@ -24,6 +24,6 @@ fi
 rm -f "$log"
 ls -la "$HOST_DIR/android/build/outputs/apk/release/app-release.apk"
 install -Dm644 framework-overlay/build/outputs/apk/release/framework-overlay-release.apk \
-    magisk_module/system/etc/EnzFramework.apk
+    magisk_module/system/etc/EnzFramework.apk || exit 1
 install -Dm644 keyguard/build/outputs/apk/release/keyguard-release.apk \
     magisk_module/system/app/EnzKeyguard/EnzKeyguard.apk
