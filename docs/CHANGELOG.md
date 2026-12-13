@@ -856,6 +856,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Phone app (calls, recents, contacts, dual SIM), Clock app (alarms, world clock, timer, stopwatch).
 
 ## Phone integration
+- Settings → SIMs & mobile network → a SIM → Access Point Names shows the preferred data APN and lets you add, edit, select, delete or restore carrier profiles.
 - **No "Discover Trust"**: LineageOS's Trust notices (its onboarding and warnings, which open Android's
   Settings) are hidden and dismissed; the module marks the onboarding as seen.
 - **A fingerprint that doesn't count vibrates lightly**: an unknown finger, a partial or too-fast
@@ -934,6 +935,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- Browser address lookup failures show a retry page with connection or spelling advice. Destination restrictions still apply.
 - **The enzim apps are Flatpaks**: Text, Mail, Chats, Videos, Music, Photos, Calculator, Calendar,
   Reader and Remote come from enzimOS Mobile's Flatpak channel (`enzimos-mobile`, alpha) and update
   in Store, which lists them under enzim Apps; Files, Terminal, Task Manager, Store and the browser

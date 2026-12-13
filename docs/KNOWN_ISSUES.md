@@ -122,6 +122,7 @@ Android) is in [GAPS.md](GAPS.md).
 - The audible alarm ringtone hasn't been heard in a test (silent test alarms only).
 
 ## Settings gaps against Android 15
+- Some networks have no internet profile in the system APN list. Under SIMs & mobile network, choose the SIM, open Access Point Names, add the provider’s settings and select the new profile. Reset to default removes custom profiles. Live SIM matching, preferred APN changes, reset and automatic data reconnection still need verification.
 - Network: the Wi-Fi hotspot has an enzUI card (its switch is untested: switching it on can turn
   Wi-Fi off on this phone, which the dev setup's adb runs over); USB / Bluetooth tethering, VPN and
   Cast open Android's own screens. No Linux-side VPN (WireGuard in the chroot).

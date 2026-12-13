@@ -10,3 +10,12 @@ For Flatpaks use tools/flatpak/confine.sh from build_apps.sh. A preload can be i
 keep the guard as a required ELF dependency. Test both launch paths as ordinary app users
 with disposable files, including tools/dev/test_confine.sh and a missing-guard check.
 See [development](docs/DEVELOPMENT.md) for the sysroot and packaging steps.
+
+# Access point names
+
+Settings uses the existing bridge service request with op `apn`. The host passes JSON to
+`ApnRoot` on stdin. Keep credentials out of arguments, logs, replies and screenshots. Use
+Android’s SIM-filtered carrier query for MVNO matching and the subscription-specific
+preferred and restore URIs. Before a device test, privately export the carrier rows and
+preferred APN. Compare both exports after cleanup. Without an active SIM, limit provider
+tests to disposable rows and leave selection, reset and data reconnection for a live SIM.
