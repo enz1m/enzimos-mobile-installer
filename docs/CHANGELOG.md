@@ -419,6 +419,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Media keeps playing in the background: an app whose media player is playing (a YouTube video in the browser) isn't suspended, and stays running five minutes after it stops; a page's other sounds don't count. Play from the Control Center or the lock screen resumes a suspended player's app.
+- The Control Center and lock screen media cards keep the title and the artist to one line each ("…"), with the source after the artist; the Control Center card puts its controls on their own row.
 - Shell windows use smaller icon textures, and the shell returns unused heap pages after startup and locking. Desktop helpers wait for a session and browser discovery skips repeated scans while the screen sleeps.
 - Tap a notification in Control Center, on Home or on the lock screen to open it. Only a long press shows options, even for notices with no action.
 - **Linux notifications survive a shell restart.** Pending alerts, including “System update
