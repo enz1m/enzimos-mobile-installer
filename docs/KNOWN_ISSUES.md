@@ -167,6 +167,9 @@ Android) is in [GAPS.md](GAPS.md).
   `install_desktop_compositor.sh` by hand (no DisplayLink driver needed for DisplayPort).
 - enzUI tells Android to use each monitor it takes as a desktop without asking: with desktop mode switched
   off in Settings, Android then shows its own desktop on that monitor instead of asking.
+- Plugging in a monitor enzUI has taken before, Android switches it on by itself and its own desktop (status
+  bar, wallpaper) can show for a moment before enzUI's window covers it: Android 17 has no way left to
+  keep its decorations off one display.
 - The desktop shell runs on the enzimOS compositor build (`/opt/enz-hyprland`, cross-built at the shell's pins)
   in preview mode: no Enzwall (a still wallpaper instead), the shell's Apps list only its own catalog (Files,
   Text, Terminal, System Monitor, Settings; Alt+Space lists every phone app), no document portal (no
