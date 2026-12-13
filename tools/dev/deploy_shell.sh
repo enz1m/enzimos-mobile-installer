@@ -23,7 +23,9 @@ A push "$ROOT/tools/dev/enzui-keyring.sh" /data/local/tmp/enzui-keyring >/dev/nu
 UNLOCK="touch /data/local/tmp/chrootarch/tmp/enzui-dev-unlock"
 [ "${ENZ_INSTALLER:-0}" = 1 ] && UNLOCK=true
 A shell '/debug_ramdisk/su -c "
-  '"$UNLOCK"'
+  # The supervisor checks this file before every relaunch. Let it retire
+  # instead of starting another shell before the new compositor takes over.
+  rm -f /data/local/tmp/enzui-shell-supervisor.pid
   killall -9 phone-shell 2>/dev/null; sleep 0.3
   mv -f /data/local/tmp/phone-shell.new /data/local/tmp/chrootarch/usr/local/bin/phone-shell
   chmod 755 /data/local/tmp/chrootarch/usr/local/bin/phone-shell && chown 0:0 /data/local/tmp/chrootarch/usr/local/bin/phone-shell
@@ -43,6 +45,7 @@ A shell '/debug_ramdisk/su -c "
   cp -f /data/local/tmp/enzui-keyboard/*.dict \$K/ && chmod 644 \$K/*.dict && chown 0:0 \$K/*.dict
   mkdir -p /data/local/tmp/chrootarch/usr/local/share/enzim-icons
   for i in '"$SHELL_ICONS"'; do mv -f /data/local/tmp/\$i.svg /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg; chmod 644 /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg && chown 0:0 /data/local/tmp/chrootarch/usr/local/share/enzim-icons/\$i.svg; done
+  '"$UNLOCK"'
   kill -9 \$(pidof dev.enzim.mobile) 2>/dev/null; sleep 0.5
   am start -n dev.enzim.mobile/.CompositorActivity >/dev/null
 "'
