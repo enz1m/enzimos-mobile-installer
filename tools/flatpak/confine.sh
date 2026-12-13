@@ -12,7 +12,7 @@ mkdir -p "$files/libexec"
     -L"$SCRATCH/aarch64-sysroot/usr/lib" -lseccomp -o "$files/libexec/enzui-guard.so"
 tools=(ffmpeg ffprobe)
 if [ "$3" = photos ]; then
-    python3 "$ROOT/tools/flatpak/photo_codecs.py" "$SCRATCH/aarch64-sysroot" "$files"
+    python3 "$ROOT/tools/flatpak/photo_codecs.py" "$rt" "$SCRATCH/aarch64-sysroot" "$files"
     tools+=(magick dcraw_emu)
 fi
 for name in "${tools[@]}"; do

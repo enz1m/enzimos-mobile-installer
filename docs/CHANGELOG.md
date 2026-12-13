@@ -938,6 +938,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- Photos saves about 42 MiB of installed space by sharing XML, ICU and AV1 libraries with its Flatpak runtime.
 - Browser address lookup failures show a retry page with connection or spelling advice. Destination restrictions still apply.
 - **The enzim apps are Flatpaks**: Text, Mail, Chats, Videos, Music, Photos, Calculator, Calendar,
   Reader and Remote come from enzimOS Mobile's Flatpak channel (`enzimos-mobile`, alpha) and update

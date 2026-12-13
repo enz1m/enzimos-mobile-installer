@@ -151,7 +151,23 @@ ImageMagick and LibRaw in the build phone's chroot. Run `tools/dev/setup_toolcha
 after installing them. Refresh the sysroot and rebuild the Flatpak when updating those
 packages. The two private image tools use their own matching Arch loader and libraries
 under /app/libexec/photo-codecs because the runtime libc can be older. Only those tools
-use this directory. The app itself and FFmpeg still use the platform runtime.
+use this directory. For libxml2 and libaom the packager reuses matching platform SONAMEs,
+so libxml2 loads the platform's ICU data. Keep the Arch libheif and libde265 for HEVC.
+The app itself and FFmpeg still use the platform runtime.
+
+After a runtime or sysroot refresh, test the installed Photos Flatpak with a scratch library.
+Check both thumbnails and full views for JPEG, HEIC, camera RAW and video. Exercise the
+ImageMagick fallback separately because an in-process decoder may handle the same input.
+For example, with a disposable HEIC in a readable directory, run as the apps user:
+
+```sh
+flatpak run --user --nofilesystem=host:reset --filesystem="$samples:ro" \
+  --command=/app/bin/enzui-confine io.github.enzui.Photos \
+  "$samples/test.heic" - - /usr/bin/magick "HEIC:$samples/test.heic[0]" \
+  -thumbnail 128x128 -depth 8 PNG:- > "$samples/thumb.png"
+```
+
+Check the output PNG and repeat with AVIF, JXL, PSD, PSB and TGA inputs.
 
 1. Build them for the phone (`tools/dev/build_enzui_app.sh <app>`), then
    `tools/flatpak/build_apps.sh [app…]` → `build/flatpak-apps/repo` (unsigned, aarch64, `alpha`).

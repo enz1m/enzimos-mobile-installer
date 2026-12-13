@@ -114,7 +114,9 @@ Flatpak blocks tracing. Its read-only /app instead holds private copies of the d
 with an absolute DT_NEEDED entry for `/app/libexec/enzui-guard.so`. The loader requires that
 library, whose constructor installs the same filter with no exec exception before main.
 The launcher never searches PATH or loads a user-supplied codec directory. Update the private
-tools and libraries when rebuilding the Flatpaks after security updates.
+tools and libraries when rebuilding the Flatpaks after security updates. The guarded image tools
+search the read-only private directory first and the platform's aarch64 library directory second.
+Keep the platform updated as well, including libxml2, ICU and libaom.
 
 **Filesystem limits.** The launcher probes the Landlock ABI on each launch. ENOSYS and
 EOPNOTSUPP mean seccomp alone. Other setup failures stop the decoder. Where enabled, Landlock

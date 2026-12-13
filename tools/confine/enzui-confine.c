@@ -137,7 +137,7 @@ int main(int argc, char **argv) {
         int photo = !strcmp(argv[4], "/usr/bin/magick") || !strcmp(argv[4], "/usr/bin/dcraw_emu");
         if (!strcmp(argv[4], "/usr/bin/magick") && setenv("MAGICK_CODER_MODULE_PATH", "/app/libexec/photo-codecs", 1))
             fail("Flatpak coder path");
-        if (setenv("LD_LIBRARY_PATH", photo ? "/app/libexec/photo-codecs" :
+        if (setenv("LD_LIBRARY_PATH", photo ? "/app/libexec/photo-codecs:/usr/lib/aarch64-linux-gnu" :
                    "/usr/lib/aarch64-linux-gnu/codecs-extra/lib:/app/lib", 1))
             fail("Flatpak codec path");
         char path[128];

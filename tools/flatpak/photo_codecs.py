@@ -9,7 +9,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-sysroot, files = map(Path, sys.argv[1:])
+runtime, sysroot, files = map(Path, sys.argv[1:])
+platform = runtime / "lib/aarch64-linux-gnu"
+# Reuse matching platform SONAMEs for XML (including its ICU data) and AV1.
+# Keep Arch libheif: the platform build lacks the HEVC decoder we need.
+shared = {"libxml2.so.16", "libaom.so.3"}
 lib = sysroot / "usr/lib"
 dest = files / "libexec/photo-codecs"
 dest.mkdir(parents=True, exist_ok=True)
@@ -41,5 +45,7 @@ while queue:
         if Path(name).name != name:
             raise ValueError(f"unexpected dependency {name}")
         seen.add(name)
+        if name in shared and (platform / name).is_file():
+            continue
         shutil.copy2(lib / name, dest / name)
         queue.append(dest / name)
