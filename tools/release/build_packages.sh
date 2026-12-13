@@ -196,7 +196,7 @@ AVER=$( (sha256sum "$APK"; cd "$HOST_DIR/magisk_module" && find . -type f ! -pat
 sed -i "s/^version=.*/version=$AVER/" "$M/module.prop"
 # (fixed timestamps and order: the same inputs make the same zip)
 find "$M" -exec touch -h -d '2000-01-01 00:00:00 UTC' {} +
-(cd "$M" && find module.prop system.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system -print | LC_ALL=C sort | zip -qX9 -@ "$WORK/enzui-mobile-os.zip")
+(cd "$M" && find module.prop system.prop post-fs-data.sh service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system -print | LC_ALL=C sort | zip -qX9 -@ "$WORK/enzui-mobile-os.zip")
 unzip -l "$WORK/enzui-mobile-os.zip" | grep -q -E 'wifi-adb|service\.d/' && die "the module zip contains dev-only files"
 install -Dm644 "$APK" "$R/opt/enzui/android/CompositorApp.apk"
 install -Dm644 "$WORK/enzui-mobile-os.zip" "$R/opt/enzui/android/enzui-mobile-os.zip"

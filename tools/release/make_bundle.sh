@@ -50,7 +50,7 @@ cp -a "$HOST_DIR/magisk_module/." "$M/"
 rm -rf "$M/system/etc/init.d" "$M/service.d" 2>/dev/null || true
 mkdir -p "$M/system/priv-app/CompositorApp" && cp "$APK" "$M/system/priv-app/CompositorApp/CompositorApp.apk"
 sed -i "s/^version=.*/version=$VER/" "$M/module.prop"
-(cd "$M" && zip -qr9 "$OUT/payload/android/enzui-mobile-os.zip" module.prop system.prop service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system/)
+(cd "$M" && zip -qr9 "$OUT/payload/android/enzui-mobile-os.zip" module.prop system.prop post-fs-data.sh service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system/)
 rm -rf "$M"
 if unzip -l "$OUT/payload/android/enzui-mobile-os.zip" | grep -q -E 'wifi-adb|service\.d/'; then die "the module zip contains dev-only files"; fi
 
