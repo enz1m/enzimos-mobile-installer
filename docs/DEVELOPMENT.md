@@ -28,7 +28,17 @@ adb's only device), `ENZ_WORKSPACE=<folder>` and `SCRATCH=<folder>`.
 
 ## Build and deploy
 
-The host build also stages a signed framework overlay. The module mounts it at boot only when it hides SystemUI. Reboot after deploying the host APK to load its overlay and reconnect the Android keyguard. A live APK replacement can leave Android reporting stale lock state until then. Check `dumpsys window policy` and `dumpsys trust` after unlocking.
+The host build stages two other signed APKs. The framework overlay selects the consent activities and
+the keyguard service when the module hides SystemUI. WindowManager binds once at boot, so the service
+lives in a separate package (dev.enzim.mobile.keyguard) that retains the callback across host updates.
+Reboot once to activate a new relay or overlay. Later host-only deployments can run live. Never
+force-stop the relay to restart the shell.
+
+After a host deployment, lock and unlock again. Check the active service with
+`dumpsys activity services dev.enzim.mobile.keyguard`. The `showing` field under KeyguardServiceDelegate
+in `dumpsys window policy` and `mKeyguardShowing` in `dumpsys activity activities` should both change.
+Check `dumpsys trust` on a phone with a credential. Without one, Android's `isDeviceLocked()` stays
+false even when `isKeyguardLocked()` reports the swipe screen.
 
 The Android app (`dev.enzim.mobile`) is a release build signed with enzimOS Mobile's release key:
 `ENZ_ANDROID_SIGNING` names a properties file outside the repositories (`storeFile`, `storePassword`,

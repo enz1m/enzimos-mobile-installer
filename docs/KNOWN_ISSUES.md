@@ -4,8 +4,8 @@ Open problems, roughly by importance. What's missing altogether (against the des
 Android) is in [GAPS.md](GAPS.md).
 
 ## Security
-- Physical fingerprint matching still needs a sensor test. Android starts the authentication session on wake and ends it on PIN unlock. Replacing the host APK or force-stopping the package can break WindowManager’s keyguard binding until reboot. Reboot after deploying the APK to test lock state. The development shell deploy restarts the process without force-stopping the package.
-- USB app permissions and wireless network approval still need a connected peripheral and a network test. Computer key approval and cancellation were checked over TCP.
+- Physical fingerprint matching still needs a sensor test. The enrollment challenge completed with no prints enrolled. A live host replacement preserved swipe lock reporting, but unlock with a credential and access to locked keystore keys still need checking with the separate keyguard relay.
+- USB permission needs a real peripheral for a successful grant. A simulated device returned a denial when absent, including after “Allow once”. Wireless debugging approval was exercised with a synthetic network. An actual unknown network still needs testing. Computer key approval and cancellation were checked over TCP.
 - SIM unlock needs testing with a locked card. The keypad was checked with a simulated PUK request.
 - **The shell runs as root** (and chroot root is real root on the phone), with phoned, PulseAudio and the
   session bus. The enzim apps run as the ordinary user `enzui` (one user for all of them: no per-app

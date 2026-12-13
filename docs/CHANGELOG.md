@@ -3,6 +3,9 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- Android keeps following the shell lock screen when the host app is replaced. Consent dialogs stay visible after unlock, and screen sharing cannot start from a locked prompt.
+- USB requests report a denial if the device disconnects or Android cannot grant access.
+- A restarted status bar helper clears abandoned prompts. A delayed biometric result cannot dismiss a newer request.
 - The status bar, fingerprint listener and privacy indicators share one Android runtime. Idle frame callbacks no longer repaint an unchanged phone screen, and hardware updates wake the bridge as they arrive.
 - Press both volume keys together to capture the screen without changing volume. Android app frames close when their last task disappears, including after a crash.
 - Android apps and unlocked-device keys follow the shell lock screen. Android verifies the shared PIN on unlock and listens for fingerprints under the shell’s keyguard identity.

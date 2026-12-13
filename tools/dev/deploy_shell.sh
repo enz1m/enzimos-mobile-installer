@@ -2,8 +2,7 @@
 # Push phone-shell into the chroot and restart it; the compositor is restarted too (process restart),
 # so a desktop-mode session reconnects (and the apps on the phone, Wayland clients, are closed)
 . "$(dirname "$0")/env.sh"
-# Restart just the host process. A package force-stop discards WindowManager's keyguard
-# binding until reboot, leaving Android stuck at its last reported lock state.
+# Preserve service bindings on phones still using the in-host keyguard.
 A push "${ENZ_SHELL_TARGET:-$SCRATCH/enzui-aarch64-target}/aarch64-unknown-linux-gnu/release/phone-shell" /data/local/tmp/phone-shell.new >/dev/null || exit 1
 # the portals it serves (file chooser window, the portal files xdg-desktop-portal reads)
 A push "${ENZ_SHELL_TARGET:-$SCRATCH/enzui-aarch64-target}/aarch64-unknown-linux-gnu/release/enzui-file-chooser" /data/local/tmp/enzui-file-chooser.new >/dev/null || exit 1
