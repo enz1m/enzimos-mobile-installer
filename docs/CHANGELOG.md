@@ -3,6 +3,7 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- With the screen off, the compositor waits for screen, call, USB and Wayland events. The audio bridge sleeps until audio resumes.
 - The browser's PDF tools, Photos' external decoders and Chats' incoming video decoder now run without network or session sockets. They stop if confinement fails.
 - Power → Emergency opens the empty keypad on a locked phone, including swipe-only locks.
 - Settings → Notifications → Emergency alert history opens Android’s saved wireless alerts even when shell notification history is off.
@@ -418,6 +419,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Shell windows use smaller icon textures, and the shell returns unused heap pages after startup and locking. Desktop helpers wait for a session and browser discovery skips repeated scans while the screen sleeps.
 - Tap a notification in Control Center, on Home or on the lock screen to open it. Only a long press shows options, even for notices with no action.
 - **Linux notifications survive a shell restart.** Pending alerts, including “System update
   available”, return to the notification center and the lock screen. Dismissed alerts stay gone.

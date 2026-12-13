@@ -30,6 +30,7 @@ Android) is in [GAPS.md](GAPS.md).
   PulseAudio / phoned pass by privilege).
 
 ## Platform
+- On MaliSX2, the shell’s Vulkan mappings contribute to `VmRSS` but can show zero resident pages in `smaps`. Lock screen effects can raise that counter until the driver recycles buffers. Compare `smaps_rollup` PSS, anonymous memory and DMA buffer sizes alongside RSS when checking for leaks.
 - Three phones tested: Mi 10T Pro (Snapdragon 865, Adreno 650, kernel 4.19) on Android 15 and 16
   (LineageOS 22.2, 23.2), Pixel 6 Pro (Tensor, Mali-G78, kernel 6.1) on Android 17, and Galaxy S20 FE
   (SM-G780G: Snapdragon 865, kernel 4.19) on Android 17 (LineageOS 24; installed, not yet used day to day). Other phones
