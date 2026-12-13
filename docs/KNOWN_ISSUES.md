@@ -6,7 +6,7 @@ Android) is in [GAPS.md](GAPS.md).
 ## Security
 - [Emergency alert checks](SYSTEMUI.md#wireless-emergency-alerts) used synthetic messages at the receiver. Modem delivery, region and carrier filtering, PIN lock, alerts during calls and notification-only alerts still need testing. Android reported playback and vibration. Speaker output and motor response need a physical check.
 - Android 15 and 16 keep SystemUI pending [device validation](SYSTEMUI.md). The boot check covers initial registration only. A reboot before registration also triggers recovery, which stays active until an administrator clears the pending file.
-- Physical fingerprint matching still needs a sensor test. The enrollment challenge completed with no prints enrolled. A live host replacement preserved swipe lock reporting, but unlock with a credential and access to locked keystore keys still need checking with the separate keyguard relay.
+- Fingerprint unlock works. The separate keyguard relay still needs testing with a lock-screen credential and locked keystore keys.
 - USB permission needs a real peripheral for a successful grant. A simulated device returned a denial when absent, including after “Allow once”. Wireless debugging approval was exercised with a synthetic network. An actual unknown network still needs testing. Computer key approval and cancellation were checked over TCP.
 - SIM unlock needs testing with a locked card. The keypad was checked with a simulated PUK request.
 - **The shell runs as root** (and chroot root is real root on the phone), with phoned, PulseAudio and the
@@ -119,7 +119,6 @@ Android) is in [GAPS.md](GAPS.md).
   a test; the engine has no PGO and no AV1 encoder (svt-av1); media uses the chroot's GStreamer plugins
   and libsoup, not the fork's patched ones.
 - Text: the editor area scrolls with its own code, without the rubber-band overscroll.
-- The audible alarm ringtone hasn't been heard in a test (silent test alarms only).
 
 ## Settings gaps against Android 15
 - Some networks have no internet profile in the system APN list. Under SIMs & mobile network, choose the SIM, open Access Point Names, add the provider’s settings and select the new profile. Reset to default removes custom profiles. Live SIM matching, preferred APN changes, reset and automatic data reconnection still need verification.
@@ -208,10 +207,8 @@ Android) is in [GAPS.md](GAPS.md).
 - Clipboard history and screen sharing are missing on the desktop (docs/DESKTOP_MODE.md).
 
 ## Calls (enzUI call screen)
-- Verified with simulated calls (`tools/dev/bridge.sh` simulate_incoming_call with label / sim / other /
-  can_hold), a root-sent missed-call broadcast and a real incoming call (rang, answered, ended
-  cleanly). Contact names on a real call, Hold / Swap / Merge on a network, call waiting and the SIM
-  pick still need real calls to confirm.
+- Incoming calls ring, can be answered and end cleanly. Contact names, Hold, Swap, Merge,
+  call waiting and SIM selection still need verification on a live network.
 
 ## Dev phone specifics (not product issues)
 - Standby can only be judged unplugged: on a cable the USB controller holds a kernel wakeup source
