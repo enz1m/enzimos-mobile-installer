@@ -50,15 +50,23 @@ for relative in app/EnzKeyguard/EnzKeyguard.apk etc/EnzFramework.apk; do
     if [ "$(SU "sha256sum $dst 2>/dev/null" | cut -d' ' -f1)" != "$(sha256sum "$src" | cut -d' ' -f1)" ]; then
         tmp=/data/local/tmp/${relative##*/}
         A push "$src" "$tmp" >/dev/null || exit 1
-        SU "mkdir -p ${dst%/*} && chown 0:0 $tmp && chmod 644 $tmp && mv -f $tmp $dst" || exit 1
+        # A rename from adb's staging directory would keep shell_data_file. PackageManager
+        # can only read the mounted APK with its system file context.
+        SU "mkdir -p ${dst%/*} && cp $tmp $dst.new && chmod 644 $dst.new && chcon u:object_r:system_file:s0 $dst.new && mv -f $dst.new $dst && rm -f $tmp" || exit 1
+    else
+        SU "chcon u:object_r:system_file:s0 $dst" || exit 1
     fi
 done
 if ! A shell pm path com.android.systemui 2>/dev/null | grep -q '^package:'; then
-    for pair in "$RELAY:/system/app/EnzKeyguard/EnzKeyguard.apk" "$OVERLAY:/product/overlay/EnzFramework.apk"; do
-        if [ "$(SU "sha256sum ${pair#*:} 2>/dev/null" | cut -d' ' -f1)" != "$(sha256sum "${pair%:*}" | cut -d' ' -f1)" ]; then
-            echo "deploy_app: reboot to activate the updated keyguard relay and framework overlay"
-            break
-        fi
-    done
+    if ! A shell pm path dev.enzim.mobile.keyguard | grep -q '^package:'; then
+        echo "deploy_app: reboot to activate the keyguard relay"
+    else
+        for pair in "$RELAY:/system/app/EnzKeyguard/EnzKeyguard.apk" "$OVERLAY:/product/overlay/EnzFramework.apk"; do
+            if [ "$(SU "sha256sum ${pair#*:} 2>/dev/null" | cut -d' ' -f1)" != "$(sha256sum "${pair%:*}" | cut -d' ' -f1)" ]; then
+                echo "deploy_app: reboot to activate the updated keyguard relay and framework overlay"
+                break
+            fi
+        done
+    fi
 fi
 echo deployed app
