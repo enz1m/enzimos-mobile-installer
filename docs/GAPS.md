@@ -66,8 +66,8 @@ phone; **P3** later or depends on hardware.
 - **Find my phone** (not planned for now): iOS Find My, Android's Find Hub (both work offline through other phones).
   Ours: none, and Find Hub needs Play services. Minimum: ring, locate and lock from the user's
   enzimOS PC (Phone Link) or a web page, then a lost-mode lock screen with a message.
-- **Emergency alerts** (P1, check: Android shows its own alert over enzUI; a test alert still to be sent): Android's cell broadcast receiver is stock; check that a test
-  alert shows over enzUI (and on the lock screen) and makes its sound.
+- **Emergency alerts** (receiver verified on Android 17): [local alert tests](SYSTEMUI.md#wireless-emergency-alerts)
+  passed unlocked, at swipe lock and asleep without SystemUI. Carrier delivery and secure lock still need testing.
 - **Theft protection** (P3): Stolen Device Protection (iOS), theft detection lock and identity check
   (Android): the PIN alone can't turn off security in unfamiliar places.
 - **Passwords** (done: the Passwords app and the keyboard's key button; filling a web page's form by itself not yet): iOS Passwords, Google Password Manager, both filling in apps and the browser.

@@ -89,3 +89,42 @@ Exercise denial and cancellation too. Withhold the relay for one boot, verify
 the pending file survives and reboot with the normal hook. Confirm the SystemUI
 process and stock keyguard and consent resources, then clear the pending file,
 reboot and verify the replacement acknowledges registration again.
+
+## Wireless emergency alerts
+
+On LineageOS 24 the [CellBroadcast module](https://source.android.com/docs/core/ota/modular-system/cellbroadcast)
+handles reception. After decoding and filtering, CellBroadcastService delivers an
+emergency broadcast to CellBroadcastReceiver. Its
+[alert service](https://github.com/LineageOS/android_packages_apps_CellBroadcastReceiver/blob/lineage-24.0/src/com/android/cellbroadcastreceiver/CellBroadcastAlertService.java)
+starts CellBroadcastAlertAudio and launches
+[CellBroadcastAlertDialog](https://github.com/LineageOS/android_packages_apps_CellBroadcastReceiver/blob/lineage-24.0/src/com/android/cellbroadcastreceiver/CellBroadcastAlertDialog.java)
+directly. The dialog requests SHOW_WHEN_LOCKED and TURN_SCREEN_ON. The shell
+should leave both presentation and acknowledgement to the receiver.
+
+Stock heads-up banners and notification full-screen intent launches normally
+depend on SystemUI. The tested emergency path needs neither. The receiver uses
+broadcastMessages for notifications accompanying the dialog and
+broadcastMessagesHighPriority for high-priority emergency notifications.
+In-call and non-emergency notifications have separate channels. Carrier settings
+can change which alerts get a dialog.
+
+For a local receiver check on an isolated test phone, deliver a clearly labelled
+synthetic SmsCbMessage as the parcelable extra `message` of
+`android.provider.action.SMS_EMERGENCY_CB_RECEIVED` to the module's explicit
+CellBroadcastReceiver as root. Use distinct serials and matching CMAS classes.
+This starts downstream of the modem and CellBroadcastService. Expect loud alarms.
+
+| 3GPP category | Unlocked | Swipe lock | Asleep |
+| --- | --- | --- | --- |
+| 4370 Presidential | Pass | Pass | Woke and passed |
+| 4371 Extreme | Pass | Pass | Woke and passed |
+| 4375 Severe | Pass | Pass | Woke and passed |
+| 4379 AMBER | Pass | Pass | Woke and passed |
+
+Each pass required the visible dialog, an unmuted receiver alarm player in
+`dumpsys audio`, an active receiver alarm effect in `dumpsys vibrator_manager`
+and successful dismissal. Check the screen is awake before tapping OK. A
+first-use prompt may ask whether to continue receiving alerts. Keep alerts
+enabled. Check Settings → Notifications → Emergency alert history independently
+of the shell's notification history switch. For the lock-screen emergency
+shortcut, stop at the empty keypad.

@@ -4,6 +4,7 @@ Open problems, roughly by importance. What's missing altogether (against the des
 Android) is in [GAPS.md](GAPS.md).
 
 ## Security
+- [Emergency alert checks](SYSTEMUI.md#wireless-emergency-alerts) used synthetic messages at the receiver. Modem delivery, region and carrier filtering, PIN lock, alerts during calls and notification-only alerts still need testing. Android reported playback and vibration. Speaker output and motor response need a physical check.
 - Android 15 and 16 keep SystemUI pending [device validation](SYSTEMUI.md). The boot check covers initial registration only. A reboot before registration also triggers recovery, which stays active until an administrator clears the pending file.
 - Physical fingerprint matching still needs a sensor test. The enrollment challenge completed with no prints enrolled. A live host replacement preserved swipe lock reporting, but unlock with a credential and access to locked keystore keys still need checking with the separate keyguard relay.
 - USB permission needs a real peripheral for a successful grant. A simulated device returned a denial when absent, including after “Allow once”. Wireless debugging approval was exercised with a synthetic network. An actual unknown network still needs testing. Computer key approval and cancellation were checked over TCP.

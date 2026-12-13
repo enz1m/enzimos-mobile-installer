@@ -3,6 +3,8 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- Power → Emergency opens the empty keypad on a locked phone, including swipe-only locks.
+- Settings → Notifications → Emergency alert history opens Android’s saved wireless alerts even when shell notification history is off.
 - Android fingerprint prompts stay open for another try when the sensor misses. Lifting a finger inside the sheet no longer triggers Cancel.
 - The compositor wakes less often on a still screen and reuses the dock watcher when Android recreates the activity.
 - SystemUI stays installed outside Android 17. If status bar or keyguard registration fails, the next boot restores SystemUI and records the fallback in the boot log.
