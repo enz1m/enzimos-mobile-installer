@@ -2,11 +2,11 @@
 # Push phone-shell into the chroot and restart it; the compositor is restarted too (am force-stop / start),
 # so a desktop-mode session reconnects (and the apps on the phone, Wayland clients, are closed)
 . "$(dirname "$0")/env.sh"
-A push "$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/phone-shell" /data/local/tmp/phone-shell.new >/dev/null || exit 1
+A push "${ENZ_SHELL_TARGET:-$SCRATCH/enzui-aarch64-target}/aarch64-unknown-linux-gnu/release/phone-shell" /data/local/tmp/phone-shell.new >/dev/null || exit 1
 # the portals it serves (file chooser window, the portal files xdg-desktop-portal reads)
-A push "$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/enzui-file-chooser" /data/local/tmp/enzui-file-chooser.new >/dev/null || exit 1
+A push "${ENZ_SHELL_TARGET:-$SCRATCH/enzui-aarch64-target}/aarch64-unknown-linux-gnu/release/enzui-file-chooser" /data/local/tmp/enzui-file-chooser.new >/dev/null || exit 1
 # the browser's ScreenSaver relay (keeps the screen on while a page plays a video)
-A push "$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/enzui-screensaver-relay" /data/local/tmp/enzui-screensaver-relay.new >/dev/null || exit 1
+A push "${ENZ_SHELL_TARGET:-$SCRATCH/enzui-aarch64-target}/aarch64-unknown-linux-gnu/release/enzui-screensaver-relay" /data/local/tmp/enzui-screensaver-relay.new >/dev/null || exit 1
 A push "$SHELL_DIR/data/portal/enzui-phone.portal" /data/local/tmp/enzui-phone.portal >/dev/null || exit 1
 A push "$SHELL_DIR/data/portal/enzui-phone-portals.conf" /data/local/tmp/enzui-phone-portals.conf >/dev/null || exit 1
 # the shell's own app icons (Clock, Settings, Phone) next to the enzim icons the apps use

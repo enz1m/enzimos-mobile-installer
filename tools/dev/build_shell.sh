@@ -4,7 +4,7 @@
 . "$(dirname "$0")/env.sh"
 cd "$SHELL_DIR"
 cp Cargo.lock "$SCRATCH/phone-shell-Cargo.lock.orig"; trap 'cp "$SCRATCH/phone-shell-Cargo.lock.orig" Cargo.lock' EXIT
-CARGO_TARGET_DIR="$SCRATCH/enzui-aarch64-target" \
+CARGO_TARGET_DIR="${ENZ_SHELL_TARGET:-$SCRATCH/enzui-aarch64-target}" \
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$SCRATCH/aarch64-cc.sh" \
 CC_aarch64_unknown_linux_gnu="$SCRATCH/aarch64-cc.sh" \
 AR_aarch64_unknown_linux_gnu="$SCRATCH/aarch64-ar.sh" \

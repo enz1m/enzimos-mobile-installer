@@ -18,7 +18,7 @@
 #                    signed with the debug key, which phones running a release build won't take
 export ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 export WS=${ENZ_WORKSPACE:-$(cd "$ROOT/../.." && pwd)}
-export SHELL_DIR=$WS/os/enzimos-mobile-shell
+export SHELL_DIR=${SHELL_DIR:-$WS/os/enzimos-mobile-shell}
 export HOST_DIR=$WS/os/enzimos-mobile-host
 export DESKTOP_SHELL_DIR=$WS/os/enzimos-shell
 export APPS_DIR=$WS/apps
