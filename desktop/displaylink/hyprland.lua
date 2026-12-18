@@ -40,8 +40,8 @@ hl.monitor({
 ---------------------
 
 -- Set programs that you use
-local terminal    = "terminal-emulator"
-local fileManager = "files-app"
+local terminal    = "enzim-terminal"
+local fileManager = "enzim-files"
 local menu        = "hyprlauncher"
 
 

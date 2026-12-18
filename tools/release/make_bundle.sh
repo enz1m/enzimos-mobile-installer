@@ -59,8 +59,8 @@ install -Dm755 "$SHELL_BIN" "$FS/usr/local/bin/phone-shell"
 # the shell's portals: its file chooser window and the files xdg-desktop-portal reads
 install -Dm755 "${SHELL_BIN%/*}/enzui-file-chooser" "$FS/usr/local/bin/enzui-file-chooser"
 install -Dm755 "${SHELL_BIN%/*}/enzui-screensaver-relay" "$FS/usr/local/bin/enzui-screensaver-relay"
-# the keyboard's dictionaries (crates/enz-keyboard/data)
-for d in "$SHELL_DIR"/crates/enz-keyboard/data/*.dict; do install -Dm644 "$d" "$FS/usr/local/share/enzui-keyboard/${d##*/}"; done
+# the keyboard's dictionaries (crates/shell-keyboard/data)
+for d in "$SHELL_DIR"/crates/shell-keyboard/data/*.dict; do install -Dm644 "$d" "$FS/usr/local/share/enzui-keyboard/${d##*/}"; done
 # hardware video decoding for GStreamer (installer/media/gst-msmvidc; the browser, Videos)
 sh installer/media/gst-msmvidc/build.sh && install -Dm755 installer/media/gst-msmvidc/libgstmsmvidc.so "$FS/usr/lib/gstreamer-1.0/libgstmsmvidc.so"
 sh installer/media/gst-mfc/build.sh && install -Dm755 installer/media/gst-mfc/libgstmfc.so "$FS/usr/lib/gstreamer-1.0/libgstmfc.so"
@@ -70,10 +70,10 @@ install -Dm755 "$PHONED" "$FS/usr/local/bin/enzim-phoned"
 # the ordinary user's `sudo` (asked on screen; services/enzim-phone/src/phoned/admin.rs)
 install -Dm755 "$(dirname "$PHONED")/enzui-confine" "$FS/usr/local/bin/enzui-confine"
 install -Dm755 "$(dirname "$PHONED")/enzui-sudo" "$FS/usr/local/bin/enzui-sudo" && ln -sfn enzui-sudo "$FS/usr/local/bin/sudo"
-install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/org.enzim.Phone.service" "$FS/usr/share/dbus-1/services/org.enzim.Phone.service"
-# links Linux apps can't open, for the Android app that takes them (org.enzim.Phone1.AndroidApps)
+install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/dev.enzim.Phone1.service" "$FS/usr/share/dbus-1/services/dev.enzim.Phone1.service"
+# links Linux apps can't open, for the Android app that takes them (dev.enzim.Phone1.AndroidApps)
 install -Dm755 "$SHELL_DIR/services/enzim-phone/data/enzui-android-open" "$FS/usr/local/bin/enzui-android-open"
-install -Dm644 "$SHELL_DIR/services/enzim-phone/data/org.enzim.AndroidApps.desktop" "$FS/usr/share/applications/org.enzim.AndroidApps.desktop"
+install -Dm644 "$SHELL_DIR/services/enzim-phone/data/dev.enzim.AndroidApps.desktop" "$FS/usr/share/applications/dev.enzim.AndroidApps.desktop"
 for i in clock settings phone; do install -Dm644 "$SHELL_DIR/assets/icons/$i.svg" "$FS/usr/local/share/enzim-icons/$i.svg"; done
 # the enzim icon theme (installer/icon-theme), the default icon theme: Files' file and folder icons
 mkdir -p "$FS/usr/share/icons" && cp -a installer/icon-theme/enzim "$FS/usr/share/icons/enzim"

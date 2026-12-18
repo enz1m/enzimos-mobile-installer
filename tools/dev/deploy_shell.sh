@@ -13,9 +13,9 @@ A push "$SHELL_DIR/data/portal/enzui-phone-portals.conf" /data/local/tmp/enzui-p
 # the shell's own app icons (Clock, Settings, Phone) next to the enzim icons the apps use
 SHELL_ICONS="clock settings phone"
 for i in $SHELL_ICONS; do A push "$SHELL_DIR/assets/icons/$i.svg" /data/local/tmp/$i.svg >/dev/null; done
-# the keyboard's dictionaries (crates/enz-keyboard/data; unchanged ones are skipped)
+# the keyboard's dictionaries (crates/shell-keyboard/data; unchanged ones are skipped)
 A shell "mkdir -p /data/local/tmp/enzui-keyboard" >/dev/null
-A push --sync "$SHELL_DIR"/crates/enz-keyboard/data/*.dict /data/local/tmp/enzui-keyboard/ >/dev/null || exit 1
+A push --sync "$SHELL_DIR"/crates/shell-keyboard/data/*.dict /data/local/tmp/enzui-keyboard/ >/dev/null || exit 1
 # the apps' Secret Service helper the shell starts (oo7; tools/dev/enzui-keyring.sh)
 A push "$ROOT/tools/dev/enzui-keyring.sh" /data/local/tmp/enzui-keyring >/dev/null || exit 1
 # (dev only: the shell starts unlocked once after the deploy; not for the installer, whose first

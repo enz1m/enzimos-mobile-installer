@@ -35,5 +35,5 @@ off)
 esac
 # cached lists: phoned (its own lists) and Messages (its snapshot) start over; the shell restarts
 # (its Linux notifications are in memory) unlocked once, like wake.sh
-SU "killall enzim-phoned enz-messages 2>/dev/null; touch $CH/tmp/enzui-dev-unlock; killall -9 phone-shell" ; sleep 5
+SU "killall enzim-phoned enzim-messages 2>/dev/null; touch $CH/tmp/enzui-dev-unlock; killall -9 phone-shell" ; sleep 5
 echo "demo mode $1${2:+ ($2)}"

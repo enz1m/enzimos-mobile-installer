@@ -178,10 +178,10 @@ Android) is in [GAPS.md](GAPS.md).
 - Plugging in a monitor enzUI has taken before, Android switches it on by itself and its own desktop (status
   bar, wallpaper) can show for a moment before enzUI's window covers it: Android 17 has no way left to
   keep its decorations off one display.
-- The desktop shell runs on the enzimOS compositor build (`/opt/enz-hyprland`, cross-built at the shell's pins)
+- The desktop shell runs on the enzimOS compositor build (`/opt/enzimos-hyprland`, cross-built at the shell's pins)
   in preview mode: no Enzwall (a still wallpaper instead), the shell's Apps list only its own catalog (Files,
   Text, Terminal, System Monitor, Settings; Alt+Space lists every phone app), no document portal (no
-  /dev/fuse), no PipeWire (screen sharing). Without `/opt/enz-hyprland` the session falls back to Arch's
+  /dev/fuse), no PipeWire (screen sharing). Without `/opt/enzimos-hyprland` the session falls back to Arch's
   Hyprland, where the shell's fork-only calls fail.
 - Desktop notifications are mako banners: a click opens the notification (as a tap on the phone's banner), but there
   are no other actions or replies and no history on the desktop (the phone keeps it); the desktop shell's own

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cross-build the enzimOS desktop shell (enzimos-shell, `enzui-shell` and helpers) for the phone's
+# Cross-build the enzimOS desktop shell (enzimos-shell: `enzimos-shell` and helpers) for the phone's
 # Arch chroot (aarch64) at its own pinned enzUI / iced revisions: desktop mode runs it inside the
 # nested Hyprland (desktop/displaylink/hyprland-nested.sh).
 #   desktop/displaylink/build_desktop_shell.sh [shell checkout] [cargo args]   → prints the target dir
@@ -40,7 +40,7 @@ xcargo() {
   PKG_CONFIG_LIBDIR="$SCRATCH/aarch64-sysroot/usr/lib/pkgconfig:$SCRATCH/aarch64-sysroot/usr/share/pkgconfig" \
   cargo "$@"
 }
-xcargo build --release --locked --target aarch64-unknown-linux-gnu -p enzui-shell -p enzui-lock "$@"
+xcargo build --release --locked --target aarch64-unknown-linux-gnu -p enzimos-shell -p enzimos-lock "$@"
 # the live wallpaper renderer, Enzwall (its own workspace; the submodule, initialised from a local
 # checkout: forks stay local)
 if [ -f enzwall/Cargo.toml ]; then

@@ -7,10 +7,10 @@
 set -euo pipefail
 app=${1:-}
 case "$app" in
-files-app) id=io.github.enzui.Files.desktop ;;
-text-app) id=io.github.enzui.Text.desktop ;;
-terminal-emulator) id=io.github.enzui.Terminal.desktop ;;
-task-manager-app) id=io.github.enzui.TaskManager.desktop ;;
+enzim-files) id=dev.enzim.Files.desktop ;;
+enzim-text) id=dev.enzim.Text.desktop ;;
+enzim-terminal) id=dev.enzim.Terminal.desktop ;;
+enzim-task-manager) id=dev.enzim.TaskManager.desktop ;;
 # the desktop shell's Search (phone mode) and its other launches: a desktop-entry id
 *.desktop) id=$app ;;
 *) echo 'Unknown app' >&2; exit 2 ;;
@@ -22,7 +22,7 @@ if [ -p "$fifo" ] && timeout 2 sh -c 'printf "%s\n" "$1" > "$2"' _ "$id" "$fifo"
   exit 0
 fi
 : "${WAYLAND_DISPLAY:?Launch from the nested desktop}"
-logs=$XDG_RUNTIME_DIR/enzui-desktop/apps
+logs=$XDG_RUNTIME_DIR/enzimos-desktop/apps
 mkdir -p "$logs"
 [ -S /tmp/phone-shell-dbus.sock ] && export DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/phone-shell-dbus.sock
 unset DISPLAY ENZ_FORM_FACTOR MESA_LOADER_DRIVER_OVERRIDE ENZUI_TEST_FRAME

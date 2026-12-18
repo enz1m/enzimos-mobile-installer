@@ -1,6 +1,6 @@
 # Desktop mode: what works, what's missing for a full desktop
 
-The phone on a DisplayLink dock runs the enzimOS desktop: the enzimOS compositor build (`/opt/enz-hyprland`)
+The phone on a DisplayLink dock runs the enzimOS desktop: the enzimOS compositor build (`/opt/enzimos-hyprland`)
 nested in the phone compositor, the enzimOS desktop shell (`/opt/enzimos-shell`, user `alarm`) on it, and the
 phone's own apps (root, the user's data) as its windows through window forwarding. This is the catalog of
 what a PC's enzimOS desktop has and the phone's doesn't yet, why, and what it takes. Status as of 2026-11-25
@@ -32,9 +32,9 @@ Legend: **done** works on the phone · **partial** · **missing** · *(blocker)*
 | Quick Search | done | the shell fork's phone mode (`ENZUI_PHONE_DESKTOP`): Alt+Space (Android keeps Super); Alt+D opens a menu of every phone app |
 | Notification center, its banners and actions | done | the shell's own server in phone mode (the phone shell accepted as a sender); mako only if it doesn't start |
 | Clipboard history plugin | missing *(kernel)* | its plugin sandbox needs user namespaces and cgroup controllers the phone's kernel lacks; run unsandboxed it would hold every copied secret in a plugin: left off. The clipboard itself is shared with the phone |
-| Shell settings persisted / Settings app pages | done | the session's receipts (desktop-session.sh) let the shell keep its settings (`/home/alarm/.config/enzui-shell`) |
+| Shell settings persisted / Settings app pages | done | the session's receipts (desktop-session.sh) let the shell keep its settings (`/home/alarm/.config/enzimos-shell`) |
 | Enzwall live wallpaper | done | the shell's wallpaper worker follows Settings → Wallpaper, live scenes too (Enzwall cross-built). Costly: any full-screen animation keeps the compositor's monitor readback busy (~1.6 cores), so it's opt-in; Auto motion stays at the scene's 20–30 fps |
-| Lock screen on the desktop | done | `enzui-lock`, unlocked with the phone's PIN (checked by the phone shell, same lock-out); locking the phone locks it; Ctrl+Alt+L; the monitor keeps showing it while the phone's screen is off. No idle lock yet |
+| Lock screen on the desktop | done | `enzimos-lock`, unlocked with the phone's PIN (checked by the phone shell, same lock-out); locking the phone locks it; Ctrl+Alt+L; the monitor keeps showing it while the phone's screen is off. No idle lock yet |
 | Screenshots / recording | done | the shell's capture tool (Ctrl+Alt+P; whole screen Ctrl+Alt+Shift+P, record Ctrl+Alt+Shift+R): into the phone's Pictures/Screenshots and Videos/Screencasts. Print stays Android's |
 | Screen sharing | missing | needs xdg-desktop-portal-hyprland + PipeWire on the phone apps' session bus (the apps run on the phone's bus, the portal would be the desktop's); the portal's share picker pulls in Qt, on a /data that is 94 % full |
 | Document portal (file chooser for sandboxed apps) | missing | no /dev/fuse for it |

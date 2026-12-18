@@ -84,17 +84,17 @@ desktop/displaylink/install_desktop_shell.sh    # → /opt/enzimos-shell in the 
 and the compositor it is built for, the enzim-hyprland fork with the shell's scene plugin:
 
 ```sh
-desktop/displaylink/build_desktop_compositor.sh  # cross-build enz-hyprland + its libraries + the plugin (aarch64)
-desktop/displaylink/install_desktop_compositor.sh  # → /opt/enz-hyprland in the chroot (bin, lib, RPATH)
+desktop/displaylink/build_desktop_compositor.sh  # cross-build enzimos-hyprland + its libraries + the plugin (aarch64)
+desktop/displaylink/install_desktop_compositor.sh  # → /opt/enzimos-hyprland in the chroot (bin, lib, RPATH)
 ```
 
 The build takes the revisions the shell pins (its `vendor/` gitlinks; the forks come from
 `~/Projects/enzim_all/os`), compiles with clang against a sysroot streamed from the phone's
 chroot (Arch packages carry their headers; plus the matching gcc package for libstdc++), and
 applies `patches/` on top (a nested-output fix from upstream aquamarine). Everything installs
-under `/opt/enz-hyprland`, so Arch's own Hyprland stack stays untouched. The session uses it when
+under `/opt/enzimos-hyprland`, so Arch's own Hyprland stack stays untouched. The session uses it when
 it is there, loads the plugin (`enzui-pointer-events.so`; it needs `ENZUI_DESKTOP_SESSION` in the
-compositor's environment) and gives the shell `enz-hyprctl`. The shell's Apps run
+compositor's environment) and gives the shell `enzimos-hyprctl`. The shell's Apps run
 `scripts/launch-desktop-app`; the phone installs its own (`launch-desktop-app` here), which starts
 the phone's builds of those apps with the user's own config and the phone's session bus.
 

@@ -73,7 +73,7 @@ phone's fast cores at low priority, unloads idle models and refuses work when me
 
 ## Not yet
 
-- The `org.enzimos.AI1` D-Bus API for apps (the desktop's broker, consent and quotas): apps can't
+- The `dev.enzim.AI1` D-Bus API for apps (the desktop's broker, consent and quotas): apps can't
   ask the service themselves yet; only the shell does.
 - Text features with a small language model (summaries, smart replies): `llama-server` is
   installed and works (`enzimos-inference-models add <file.gguf>`), but no model ships (see the

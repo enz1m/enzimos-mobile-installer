@@ -27,7 +27,7 @@ if [ "${1:-}" = --flatpak ]; then
     A push "$files" "$stage" >/dev/null
     SU "mv $stage $chroot_dir$remote/app && chmod -R a+rX $chroot_dir$remote/app"
     run_guard() {
-        SU "chroot $chroot_dir /usr/bin/env PATH=/usr/bin /usr/bin/runuser -u enzui -- /usr/bin/env XDG_RUNTIME_DIR=/run/user/5900 flatpak run --user --app-path=$remote/app --command=sh --nofilesystem=host:reset io.github.enzui.Photos -ec 'CONFINE_LEAK=1 /app/bin/enzui-confine - - - /usr/bin/ffprobe 9</dev/null'"
+        SU "chroot $chroot_dir /usr/bin/env PATH=/usr/bin /usr/bin/runuser -u enzui -- /usr/bin/env XDG_RUNTIME_DIR=/run/user/5900 flatpak run --user --app-path=$remote/app --command=sh --nofilesystem=host:reset dev.enzim.Photos -ec 'CONFINE_LEAK=1 /app/bin/enzui-confine - - - /usr/bin/ffprobe 9</dev/null'"
     }
     run_guard
     SU "rm $chroot_dir$remote/app/libexec/enzui-guard.so"

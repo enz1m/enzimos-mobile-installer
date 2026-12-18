@@ -5,7 +5,7 @@
 #   desktop-session.sh auto | start [hyprland args] | shell | run <app> | stop | status
 # Installed as /data/local/tmp/chrootarch/opt/displaylink/desktop-session.sh by install.sh.
 #
-# The compositor is the enzimOS build (/opt/enz-hyprland: enz-hyprland with the shell's scene plugin,
+# The compositor is the enzimOS build (/opt/enzimos-hyprland: enzimos-hyprland with the shell's scene plugin,
 # desktop/displaylink/build_desktop_compositor.sh) when installed, else Arch's Hyprland.
 #
 # Hyprland connects to the compositor's `wayland-nested` socket (linux-dmabuf v4, a full-screen
@@ -27,9 +27,15 @@ if grep -q "^ENZ_GPU_DRIVER=venus$" $C/opt/enzui/gpu.env 2>/dev/null; then
 fi
 LOG=/data/local/tmp/desktop-session.log
 AS_ALARM="setpriv --reuid=1000 --regid=1000 --init-groups"
-ENZ=/opt/enz-hyprland
-if [ -x $C$ENZ/bin/enz-hyprland ]; then
-    HYPR=$ENZ/bin/enz-hyprland; HYPR_NAME=enz-hyprland; HYPRCTL=$ENZ/bin/enz-hyprctl
+# (the desktop shell knows the compositor by the name enzimos-hyprland in the build root below; a
+# compositor installed before it took that name is /opt/enz-hyprland)
+ENZ=/opt/enzimos-hyprland
+if [ -x $C$ENZ/bin/enzimos-hyprland ]; then
+    HYPR=$ENZ/bin/enzimos-hyprland; HYPR_NAME=enzimos-hyprland; HYPRCTL=$ENZ/bin/enzimos-hyprctl
+    PLUGIN=$ENZ/lib/enzui-pointer-events.so
+elif [ -x $C/opt/enz-hyprland/bin/enz-hyprland ]; then
+    ENZ=/opt/enz-hyprland
+    HYPR=$ENZ/bin/enz-hyprland; HYPR_NAME=enzimos-hyprland; HYPRCTL=$ENZ/bin/enz-hyprctl
     PLUGIN=$ENZ/lib/enzui-pointer-events.so
 else
     HYPR=/usr/bin/Hyprland; HYPR_NAME=Hyprland; HYPRCTL=/usr/bin/hyprctl; PLUGIN=
@@ -46,7 +52,7 @@ fi
 # compositor events: its lock, window switcher and other bindings did nothing)
 X=$R/x
 XC=/androidcache/hypr-run/x
-BUILD=/opt/enz-hyprland/phone-build
+BUILD=$ENZ/phone-build
 RECEIPTS="/system/bin/chroot $C /usr/bin/python3 /opt/displaylink/phone-session-receipts"
 BUS_ADDRESS=unix:path=/androidcache/hypr-run/bus
 
@@ -79,7 +85,7 @@ start_hyprland() {
     B=$C$BUILD/hyprland-current-build
     [ -L $B ] && rm $B
     mkdir -p $B/hyprctl && ln -sfn $HYPR $B/$HYPR_NAME && ln -sfn $HYPRCTL $B/hyprctl/${HYPRCTL##*/}
-    $RECEIPTS launch $RUN $XC $UNIT $BUILD $SHELL_DIR/bin /home/alarm/.config/enzui-shell/settings.json
+    $RECEIPTS launch $RUN $XC $UNIT $BUILD $SHELL_DIR/bin /home/alarm/.config/enzimos-shell/settings.json
     # (ENZUI_*: the shell's scene plugin runs only under an enzUI desktop launcher, and nested it
     # recovers modifiers from the parent display)
     nohup $IN_CHROOT WAYLAND_DISPLAY=/androidcache/wayland-nested MESA_LOADER_DRIVER_OVERRIDE=zink \
@@ -162,7 +168,7 @@ mount_pulse() {
 }
 
 start_shell() {
-    if pidof enzui-shell >/dev/null; then echo 'desktop shell already running'; return 0; fi
+    if pidof enzimos-shell >/dev/null; then echo 'desktop shell already running'; return 0; fi
     mount_media
     mount_pulse
     SIG=$(ls $X/hypr/ 2>/dev/null | head -1)
@@ -175,13 +181,13 @@ start_shell() {
     nohup $IN_CHROOT WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=$SIG WGPU_BACKEND=vulkan MESA_VK_WSI_DEBUG=sw \
         ENZUI_HYPR_RUNROOT=$RUN ENZUI_HYPR_BUILDROOT=$BUILD ENZUI_PLUGIN_ISOLATION=delegated \
         ENZUI_HYPR_CONTROL_BIN=$HYPRCTL ENZUI_DESKTOP_ROOT=$SHELL_DIR ENZUI_SHELL_BIN_DIR=$SHELL_DIR/bin \
-        ENZUI_DESKTOP_SESSION=preview ENZUI_PHONE_DESKTOP=1 ENZUI_TERMINAL=terminal-emulator XDG_CURRENT_DESKTOP=enzUI:Hyprland \
+        ENZUI_DESKTOP_SESSION=preview ENZUI_PHONE_DESKTOP=1 ENZUI_TERMINAL=enzim-terminal XDG_CURRENT_DESKTOP=enzUI:Hyprland \
         XDG_DATA_DIRS=/androidcache/hypr-run/share:/usr/local/share:/usr/share \
         DBUS_SESSION_BUS_ADDRESS=$BUS_ADDRESS \
-        $AS_ALARM $SHELL_DIR/bin/enzui-shell >> $LOG 2>&1 < /dev/null &
+        $AS_ALARM $SHELL_DIR/bin/enzimos-shell >> $LOG 2>&1 < /dev/null &
     i=0
-    while [ $i -lt 30 ] && ! pidof enzui-shell >/dev/null; do sleep 0.1; i=$((i + 1)); done
-    $RECEIPTS shell $RUN $(pidof enzui-shell)
+    while [ $i -lt 30 ] && ! pidof enzimos-shell >/dev/null; do sleep 0.1; i=$((i + 1)); done
+    $RECEIPTS shell $RUN $(pidof enzimos-shell)
     # the desktop shell's notification server shows the phone's notifications (desktop_notify.rs in the
     # phone shell posts them on this bus); mako only if it didn't take the name
     i=0
@@ -202,22 +208,22 @@ start_shell() {
     else
         WP=$SHELL_DIR/assets/wallpapers/enzimos-deep-field-dark.webp
         [ -f $C$WP ] || WP=-
-        nohup $IN_CHROOT WAYLAND_DISPLAY=wayland-1 $AS_ALARM $SHELL_DIR/bin/enzui-wallpaper 101418 fill $WP fade \
+        nohup $IN_CHROOT WAYLAND_DISPLAY=wayland-1 $AS_ALARM $SHELL_DIR/bin/enzimos-wallpaper 101418 fill $WP fade \
             >> $LOG 2>&1 < /dev/null &
     fi
     sleep 3
-    pidof enzui-shell >/dev/null && echo 'desktop shell running' || { echo 'desktop shell failed'; tail -20 $LOG; return 1; }
+    pidof enzimos-shell >/dev/null && echo 'desktop shell running' || { echo 'desktop shell failed'; tail -20 $LOG; return 1; }
 }
 
 stop_all() {
-    for p in mako enzui-wallpaper enzui-shell enz-hyprland Hyprland; do P=$(pidof $p); [ -n "$P" ] && kill $P; done
+    for p in mako enzimos-wallpaper enzimos-shell enzimos-hyprland enz-hyprland Hyprland; do P=$(pidof $p); [ -n "$P" ] && kill $P; done
     [ -s $R/bus.pid ] && kill $(cat $R/bus.pid) 2>/dev/null; rm -f $R/bus.pid
     # everything else the old session started (its cgroup)
     for g in /sys/fs/cgroup/enzui-platform-phone-*.service; do
         [ -d $g/supervisor ] && for p in $(cat $g/supervisor/cgroup.procs); do [ $p != $$ ] && kill $p 2>/dev/null; done
     done
     sleep 1
-    for p in enz-hyprland Hyprland; do P=$(pidof $p); [ -n "$P" ] && kill -9 $P; done
+    for p in enzimos-hyprland enz-hyprland Hyprland; do P=$(pidof $p); [ -n "$P" ] && kill -9 $P; done
     for g in /sys/fs/cgroup/enzui-platform-phone-*.service; do
         [ -d $g/supervisor ] && for p in $(cat $g/supervisor/cgroup.procs); do [ $p != $$ ] && kill -9 $p 2>/dev/null; done
         rmdir $g/supervisor $g 2>/dev/null
@@ -255,7 +261,7 @@ auto)
     # a fresh session: one left from before a compositor restart is attached to a dead parent
     stop_all
     : > $LOG
-    if [ -x $C$SHELL_DIR/bin/enzui-shell ]; then
+    if [ -x $C$SHELL_DIR/bin/enzimos-shell ]; then
         start_hyprland --config $SHELL_DIR/config/phone-desktop.lua && start_shell
     else
         start_hyprland
@@ -272,6 +278,6 @@ stop)
     echo stopped
     ;;
 status) pidof $HYPR_NAME >/dev/null && echo "$HYPR_NAME running" || echo "$HYPR_NAME not running"
-        pidof enzui-shell >/dev/null && echo "desktop shell running" ;;
+        pidof enzimos-shell >/dev/null && echo "desktop shell running" ;;
 *) echo "usage: $0 auto | start [args] | shell | run <app> | stop | status"; exit 2 ;;
 esac

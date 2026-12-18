@@ -3,6 +3,8 @@
 What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- The apps, services and windows use the project's dev.enzim names (`dev.enzim.Files`, the phone service `dev.enzim.Phone1`, the shell's `dev.enzim.Shell1` and `dev.enzim.Share1`), and the apps' programs are `enzim-<app>`. The next system update moves each app's Flatpak, data folders and settings to the new names and removes the old Flatpak.
+- Desktop mode follows the desktop's names: `enzimos-shell`, `enzimos-lock` (PAM service `enzimos-lock`) and the compositor in `/opt/enzimos-hyprland`. A compositor installed under the old path keeps working until it is reinstalled.
 - With the screen off, the compositor waits for screen, call, USB and Wayland events. The audio bridge sleeps until audio resumes.
 - The browser's PDF tools, Photos' external decoders and Chats' incoming video decoder now run without network or session sockets. They stop if confinement fails.
 - Power → Emergency opens the empty keypad on a locked phone, including swipe-only locks.
@@ -451,7 +453,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   their letters, the tones sent above them, and Hide beside End call. Incoming calls and "Call
   ended" have the same look.
 - **enzUI's theme for sandboxed apps**: the Settings portal serves the shell's theme
-  (`org.enzimos.theme`), which enzUI apps in a Flatpak read only there.
+  (`dev.enzim.theme`), which enzUI apps in a Flatpak read only there.
 - **phoned knows Flatpak apps**: a caller in a Flatpak sandbox is its app id (and the remote it came
   from), so the built-in grants of Chats and Calendar hold for their Flatpaks from enzimOS Mobile's
   remote and for no app of that id from elsewhere.
@@ -590,7 +592,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   and stops it, as do the tile and the ongoing notification; the MP4 lands in Videos › Screen
   recordings (Android's gallery shows it too) and its notification opens, shares or deletes it.
 - **Share from Linux apps**: Photos (viewer menu) and Files (a file's menu) have *Share…*, and the
-  browser *Share page*, which open the share sheet. Any app can do the same through `org.enzui.Share1.ShareFiles(files, text)`
+  browser *Share page*, which open the share sheet. Any app can do the same through `dev.enzim.Share1.ShareFiles(files, text)`
   on the session bus: regular files in the user's folders or the shared folder, nothing else of
   the system.
 - **Share sheet**: Share on a screenshot or recording, or *enzUI* in an Android app's share menu,
@@ -864,8 +866,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   Settings) are hidden and dismissed; the module marks the onboarding as seen.
 - **A fingerprint that doesn't count vibrates lightly**: an unknown finger, a partial or too-fast
   read, or the sensor locking out after too many tries plays two light ticks (once per touch).
-- **Phone services 1.9**: `org.enzim.Phone1.TextsLater` (texts the phone sends at a time, from an
-  exact alarm, whether or not the app still runs) and `org.enzim.Phone1.Blocking` (Android's blocked
+- **Phone services 1.9**: `dev.enzim.Phone1.TextsLater` (texts the phone sends at a time, from an
+  exact alarm, whether or not the app still runs) and `dev.enzim.Phone1.Blocking` (Android's blocked
   numbers), both behind the "messages" permission.
 - **Send a text later** (Messages: the clock beside Send): in an hour, tonight or tomorrow morning;
   an exact alarm sends it even with the phone asleep (and after a reboot). Scheduled texts show at
@@ -912,7 +914,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   them) over the shell's link socket, `/tmp/enzui-open-link.sock` (it runs on its own bus); its call,
   text and mail links go there too, to Phone, Messages and Mail. Other apps use `enzui-android-open`
   (also the desktop entry for `intent:` / `market:`) or the phone service's
-  `org.enzim.Phone1.AndroidApps` (API 1.6). Tested with an Android app's sign-in round trip.
+  `dev.enzim.Phone1.AndroidApps` (API 1.6). Tested with an Android app's sign-in round trip.
 - **Android apps open things in the Linux apps**: enzUI is the default for what Android apps open:
   web links (Browser; enzUI holds the browser role), mail links (Mail), images, video, audio, PDF and
   EPUB (Photos, Music, Reader: a file in the shared folders opens in place, anything else is copied
@@ -931,13 +933,14 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   to the GPU (DMA-BUF, no copies; CPU fallback); touch,
   scroll, Back, keyboard and text; pairing code with lockout, LAN discovery.
 - Calls, SMS (default SMS app, dual SIM, MMS receive), contacts, call log through Android.
-- `enzim-phoned` (org.enzim.Phone, API 1.5): texts, calls, contacts, SIMs, location, sensors, camera,
+- `enzim-phoned` (dev.enzim.Phone1, API 1.5): texts, calls, contacts, SIMs, location, sensors, camera,
   microphone, recording, for Linux apps, with per-app consent (Chats has a system grant for texts).
 - Android apps: install (F-Droid / Aurora / files), manage, open inside the shell's frame; their
   notifications mirrored.
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- The apps include the desktop's changes up to their current releases: translated strings, screen reader support, printing from Files and Photos, AVIF photos, cover sidecars and ReplayGain in Music, encoded mail headers, emptying the Trash after 30 days, and Store's finer install progress.
 - Photos saves about 42 MiB of installed space by sharing XML, ICU and AV1 libraries with its Flatpak runtime.
 - Browser address lookup failures show a retry page with connection or spelling advice. Destination restrictions still apply.
 - **The enzim apps are Flatpaks**: Text, Mail, Chats, Videos, Music, Photos, Calculator, Calendar,

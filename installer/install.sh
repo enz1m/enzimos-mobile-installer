@@ -84,7 +84,7 @@ MOBILE_KEY_FPR=E3F30813AD75A570560223CFD7043C9CAA482C68
 # computer): taken over by the packages
 ADOPT=(--overwrite '/usr/local/*' --overwrite '/opt/*' --overwrite '/usr/lib/gstreamer-1.0/libgstmsmvidc.so' --overwrite '/usr/lib/gstreamer-1.0/libgstmfc.so'
   --overwrite '/etc/ld.so.conf.d/usr-local.conf' --overwrite '/usr/share/applications/*'
-  --overwrite '/usr/share/dbus-1/services/org.enzim.Phone.service' --overwrite '/usr/share/xdg-desktop-portal/*')
+  --overwrite '/usr/share/dbus-1/services/dev.enzim.Phone1.service' --overwrite '/usr/share/xdg-desktop-portal/*')
 ALARM_URL=http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz
 CACHE=$ROOT/build/cache
 LOGDIR=$ROOT/build/logs
@@ -977,7 +977,7 @@ else
   say "! enzUI isn't from the $MOBILE_REPO repository: Settings can't update it (run: install.sh repo, then enzui)"
 fi
 ok_bins=1; for b in phone-shell enzim-phoned enzui-confine; do [ -x \$R/usr/local/bin/\$b ] || ok_bins=0; done
-[ -f \$R/usr/share/dbus-1/services/org.enzim.Phone.service ] || ok_bins=0
+[ -f \$R/usr/share/dbus-1/services/dev.enzim.Phone1.service ] || ok_bins=0
 apps=\$(ls \$R/usr/share/applications/ | grep -cE '^(io.github.enzui|org.enzim)')
 [ \$ok_bins = 1 ] && [ "\$apps" -gt 0 ] && good "Shell, phone service and \$apps enzim apps" || bad_ "Shell, decoder launcher or apps missing (run: install.sh enzui)"
 # the apps run as the ordinary user (enzui-app-launch; without it or the user they run as root)

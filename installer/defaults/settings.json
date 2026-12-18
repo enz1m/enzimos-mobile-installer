@@ -13,9 +13,9 @@
   ],
   "dock_ids": [
     "builtin:phone",
-    "io.github.enzui.Messages.desktop",
-    "org.enzim.Browser.desktop",
-    "io.github.enzui.Photos.desktop"
+    "dev.enzim.Messages.desktop",
+    "dev.enzim.Browser.desktop",
+    "dev.enzim.Photos.desktop"
   ],
   "lockscreen_enabled": true,
   "fingerprint_unlock": true,
@@ -58,11 +58,11 @@
       },
       {
         "type": "app",
-        "id": "io.github.enzui.Messages.desktop"
+        "id": "dev.enzim.Messages.desktop"
       },
       {
         "type": "app",
-        "id": "io.github.enzui.TaskManager.desktop"
+        "id": "dev.enzim.TaskManager.desktop"
       },
       {
         "type": "app",
@@ -70,23 +70,23 @@
       },
       {
         "type": "app",
-        "id": "io.github.enzui.Calendar.desktop"
+        "id": "dev.enzim.Calendar.desktop"
       },
       {
         "type": "app",
-        "id": "io.github.enzui.Files.desktop"
+        "id": "dev.enzim.Files.desktop"
       },
       {
         "type": "app",
-        "id": "io.github.enzui.Music.desktop"
+        "id": "dev.enzim.Music.desktop"
       },
       {
         "type": "app",
-        "id": "io.github.enzui.Video.desktop"
+        "id": "dev.enzim.Video.desktop"
       },
       {
         "type": "app",
-        "id": "org.enzimos.Calculator.desktop"
+        "id": "dev.enzim.Calculator.desktop"
       },
       {
         "type": "app",
@@ -94,12 +94,12 @@
       },
       {
         "type": "app",
-        "id": "io.github.enzui.Terminal.desktop"
+        "id": "dev.enzim.Terminal.desktop"
       }
     ]
   ],
   "home_cells": {
-    "io.github.enzui.Messages.desktop": [
+    "dev.enzim.Messages.desktop": [
       4,
       6
     ],
@@ -107,15 +107,15 @@
       0,
       5
     ],
-    "io.github.enzui.Video.desktop": [
+    "dev.enzim.Video.desktop": [
       1,
       5
     ],
-    "io.github.enzui.Music.desktop": [
+    "dev.enzim.Music.desktop": [
       3,
       6
     ],
-    "org.enzimos.Calculator.desktop": [
+    "dev.enzim.Calculator.desktop": [
       2,
       5
     ],
@@ -123,11 +123,11 @@
       0,
       0
     ],
-    "io.github.enzui.Files.desktop": [
+    "dev.enzim.Files.desktop": [
       4,
       5
     ],
-    "io.github.enzui.Calendar.desktop": [
+    "dev.enzim.Calendar.desktop": [
       0,
       6
     ],
@@ -135,11 +135,11 @@
       1,
       6
     ],
-    "io.github.enzui.TaskManager.desktop": [
+    "dev.enzim.TaskManager.desktop": [
       2,
       6
     ],
-    "io.github.enzui.Terminal.desktop": [
+    "dev.enzim.Terminal.desktop": [
       3,
       5
     ]

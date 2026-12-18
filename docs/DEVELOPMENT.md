@@ -55,7 +55,7 @@ with a release build (a different signature) and by `tools/release/*` (`check_ap
 | the enzim icon theme | `tools/sync_icon_theme.sh <enzimos-icons checkout>` (copies its last commit into `installer/icon-theme`) | `tools/dev/deploy_icon_theme.sh` |
 | Venus server and client (Linux apps on the phone's own GPU driver; the client is Mesa with `tools/venus/mesa-patches`; `ENZ_GPU_SKIP="<turnip builds>"` tests it on an Adreno) | `tools/venus/build.sh` | `installer/install.sh gpu` |
 | WPE WebKit engine (the browser's) | `tools/wpe-cross/` (hours: on a big VM, see below) | `tools/dev/install_wpe.sh` |
-| Desktop mode: the enzimOS compositor (enz-hyprland + libraries + the shell's scene plugin) | `desktop/displaylink/build_desktop_compositor.sh` (~15 min from scratch; sysroot from the phone) | `desktop/displaylink/install_desktop_compositor.sh` |
+| Desktop mode: the enzimOS compositor (enzimos-hyprland + libraries + the shell's scene plugin) | `desktop/displaylink/build_desktop_compositor.sh` (~15 min from scratch; sysroot from the phone) | `desktop/displaylink/install_desktop_compositor.sh` |
 | Desktop mode: the enzimOS desktop shell, its config, launcher scripts, packages | `desktop/displaylink/build_desktop_shell.sh` | `desktop/displaylink/install_desktop_shell.sh` |
 | Desktop mode: the session script | (none) | `desktop/displaylink/hyprland-nested.sh auto` (installs and restarts it) |
 
@@ -162,7 +162,7 @@ For example, with a disposable HEIC in a readable directory, run as the apps use
 
 ```sh
 flatpak run --user --nofilesystem=host:reset --filesystem="$samples:ro" \
-  --command=/app/bin/enzui-confine io.github.enzui.Photos \
+  --command=/app/bin/enzui-confine dev.enzim.Photos \
   "$samples/test.heic" - - /usr/bin/magick "HEIC:$samples/test.heic[0]" \
   -thumbnail 128x128 -depth 8 PNG:- > "$samples/thumb.png"
 ```

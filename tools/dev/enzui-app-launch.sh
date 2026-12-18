@@ -35,7 +35,7 @@ fi
 # start from separate root sessions, and a mount in the chroot doesn't travel between them): Flatpak
 # runs in the bus's namespace (its own copy of it, below)
 case ${1##*/} in
-  flatpak|store-app)
+  flatpak|enzim-store)
     if [ -z "$ENZUI_BUS_NS" ]; then
       b=$(pgrep -o -f '^dbus-daemon --session --address=unix:path=/tmp/phone-shell-dbus.sock')
       if [ -n "$b" ] && [ "$(readlink /proc/$b/ns/mnt)" != "$(readlink /proc/self/ns/mnt)" ] \
@@ -106,7 +106,7 @@ fi
     .local/share/calendar-app .local/share/enz-calculator .local/share/enz-messages
     .local/share/enzui-remote .local/share/enzui-video .local/share/music-app
     .local/share/reader-app .local/share/text-app .local/share/Trash
-    .local/state/enz-photos .local/state/io.github.enzui.Calendar .local/state/mail-app
+    .local/state/enz-photos .local/state/dev.enzim.Calendar .local/state/mail-app
     .local/state/reader-app .local/state/task-manager-app
     .cache/enz-photos .cache/music-app .cache/thumbnails"
   # (an older marker without the list: those folders were copied)
@@ -121,6 +121,16 @@ fi
     echo "$d" >> "$M"
   done
   chown $U:$U "$M"
+  # the folders the apps renamed with their programs (enzim-<app>): moved, never over one there
+  for pair in files-app=enzim-files store-app=enzim-store task-manager-app=enzim-task-manager \
+      terminal-emulator=enzim-terminal text-app=enzim-text mail-app=enzim-mail \
+      enz-messages=enzim-messages music-app=enzim-music enz-photos=enzim-photos \
+      enz-calculator=enzim-calculator calendar-app=enzim-calendar reader-app=enzim-reader \
+      io.github.enzui.Calendar=dev.enzim.Calendar; do
+    for d in .config .local/share .local/state .cache; do
+      [ -e "$H/$d/${pair%%=*}" ] && [ ! -e "$H/$d/${pair#*=}" ] && mv "$H/$d/${pair%%=*}" "$H/$d/${pair#*=}"
+    done
+  done
   # sound: PulseAudio (root, anonymous clients allowed) keeps its socket in a root-only /tmp/pulse;
   # the socket is bound into the runtime folder (again each launch: a restarted PulseAudio makes a
   # new socket; apps already running keep their connection)
@@ -132,7 +142,7 @@ fi
 ) 9>/run/enzui-app-launch.lock
 # Store installs into the user's own Flatpak installation: the first time, it gets root's
 # per-user repositories (name, address and signing key)
-if [ "${1##*/}" = store-app ] && ! grep -qxF flatpak-remotes "$H/.local/state/enzui-migrated" 2>/dev/null; then
+if [ "${1##*/}" = enzim-store ] && ! grep -qxF flatpak-remotes "$H/.local/state/enzui-migrated" 2>/dev/null; then
   flatpak remotes --user --columns=name,url 2>/dev/null | while read -r name url; do
     key=/root/.local/share/flatpak/repo/$name.trustedkeys.gpg
     [ -n "$url" ] || continue
@@ -150,7 +160,7 @@ fi
 # Flatpak installs with an app's runtime and mounts in its sandbox
 G=""
 case ${1##*/} in
-  flatpak|store-app)
+  flatpak|enzim-store)
     if ! grep -qxF enzimos-mobile-remote "$H/.local/state/enzui-migrated" 2>/dev/null \
         && [ -f /usr/local/share/enzui/enzimos-mobile.flatpakrepo ]; then
       setpriv --reuid=$U --regid=$U --init-groups env -i HOME=$H PATH=/usr/bin \
@@ -185,7 +195,7 @@ umask 002
 # the kernel has no user namespaces): they keep the right to gain privileges and the capability
 # bounding set; bubblewrap gives the app itself neither. Every other app: no_new_privs, no bounding set
 STRICT="--no-new-privs --bounding-set=-all"
-case ${1##*/} in flatpak|store-app) STRICT="";; esac
+case ${1##*/} in flatpak|enzim-store) STRICT="";; esac
 # shellcheck disable=SC2086
 exec setpriv --reuid=$U --regid=$U --init-groups $STRICT --inh-caps=-all \
   env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u ENZUI_APP_NS \

@@ -65,6 +65,7 @@ A shell "/debug_ramdisk/su -c '
   mv -f /data/local/tmp/enzui-app-launch $D/usr/local/bin/enzui-app-launch; chmod 755 $D/usr/local/bin/enzui-app-launch && chown 0:0 $D/usr/local/bin/enzui-app-launch
   mkdir -p $D/usr/local/share/enzim-icons
   mv -f /data/local/tmp/$BIN.new $D/usr/local/bin/$BIN; chmod 755 $D/usr/local/bin/$BIN && chown 0:0 $D/usr/local/bin/$BIN
+  rm -f $D/usr/share/applications/io.github.enz*.${ID#dev.enzim.}.desktop $D/usr/share/applications/org.enzim*.${ID#dev.enzim.}.desktop  # (its ID before dev.enzim)
   mv -f /data/local/tmp/$ID.desktop $D/usr/share/applications/$ID.desktop; chmod 644 $D/usr/share/applications/$ID.desktop && chown 0:0 $D/usr/share/applications/$ID.desktop
   mv -f /data/local/tmp/$ICON.svg $D/usr/local/share/enzim-icons/$ICON.svg; chmod 644 $D/usr/local/share/enzim-icons/$ICON.svg && chown 0:0 $D/usr/local/share/enzim-icons/$ICON.svg
   pkill -9 -x ${BIN:0:15} 2>/dev/null; true'"

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Cross-build the enzimOS desktop compositor for the phone's Arch chroot (aarch64): the
-# enzim-hyprland fork (`enz-hyprland`, `enz-hyprctl`) at the revisions the desktop shell pins,
+# enzim-hyprland fork (installed as `enzimos-hyprland`, `enzimos-hyprctl`) at the revisions the desktop shell pins,
 # its own aquamarine fork and Hypr libraries, and the shell's scene plugin
 # (`enzui-pointer-events.so`, which also carries the material / glass renderer).
 #
 #   desktop/displaylink/build_desktop_compositor.sh [sysroot|libs|hyprland|plugin|stage|all]
 #
-# Everything installs under /opt/enz-hyprland (RPATH), apart from Arch's own Hyprland stack.
+# Everything installs under /opt/enzimos-hyprland (RPATH), apart from Arch's own Hyprland stack.
 # The sysroot is the phone's chroot itself (Arch packages carry their headers): /usr/include,
 # pkg-config / cmake files and the top-level libraries, streamed over adb (nothing is staged on
 # the phone), plus the matching gcc package's libstdc++ headers and crt files.
@@ -19,7 +19,7 @@ FORKS=${ENZ_FORKS:-$HOME/Projects/enzim_all/os}
 ICED=${ENZ_ICED_SRC:-$HOME/Projects/enzim-iced}
 B=${ENZ_HYPR_BUILD:-${XDG_CACHE_HOME:-$HOME/.cache}/enzui-mobile-build/hypr}
 S=$B/sysroot
-P=/opt/enz-hyprland
+P=/opt/enzimos-hyprland
 CHROOT=/data/local/tmp/chrootarch
 JOBS=${JOBS:-$(($(nproc) - 2))}
 step=${1:-all}
@@ -182,7 +182,9 @@ PYTHON
 stage() {
     local st=$B/stage$P
     rm -rf "$B/stage" && mkdir -p "$st/bin" "$st/lib"
-    cp "$B/build/Hyprland/enz-hyprland" "$B/build/Hyprland/hyprctl/enz-hyprctl" "$st/bin/"
+    # (the fork builds them as enz-hyprland and enz-hyprctl; installed under the desktop's names)
+    cp "$B/build/Hyprland/enz-hyprland" "$st/bin/enzimos-hyprland"
+    cp "$B/build/Hyprland/hyprctl/enz-hyprctl" "$st/bin/enzimos-hyprctl"
     cp -P "$S$P"/lib/*.so* "$st/lib/"
     cp "$B/plugin/enzui-pointer-events.so" "$st/lib/"
     find "$st" -type f -exec llvm-strip --strip-unneeded {} +

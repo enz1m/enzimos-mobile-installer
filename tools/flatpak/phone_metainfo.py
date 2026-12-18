@@ -3,7 +3,7 @@
 
   phone_metainfo.py <metainfo.xml> <id> <name> <summary>  → stdout
 
-The desktop app's metainfo may use another id (org.enzimos.Photos, io.enz.Messages) and name
+The desktop app's metainfo may use another id (dev.enzim.Photos, dev.enzim.Messages) and name
 ("Messages"); on the phone the app is the one its desktop entry names ("Chats"), so the id, the
 desktop launchable and the untranslated name are replaced, and the summary when it has none.
 """

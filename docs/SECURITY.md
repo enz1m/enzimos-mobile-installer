@@ -59,7 +59,7 @@ unless marked as read from the code.
 
 `phoned` trusts the system UI (`/usr/local/bin/phone-shell`) only when that process is root:
 an app could start the shell's executable itself. For the same reason it asks the user only when the
-bus name its prompts go to (`org.enzim.Shell`) is owned by that root shell: an app could take the name
+bus name its prompts go to (`dev.enzim.Shell1`) is owned by that root shell: an app could take the name
 while the shell restarts and answer "allow" itself.
 
 The dev deploy scripts `chown 0:0` the binaries they install: left owned by uid 2000 (`adb push`),

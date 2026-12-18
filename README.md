@@ -23,7 +23,7 @@ completely. Everything you see is a native Wayland session built with enzUI.
  │ CompositorApp (APK, priv-app)        │  Wayland   │ phone-shell   Home, App Library, Control    │
  │  Rust/Smithay compositor + GLES      │◀──────────▶│               Center, lock screen, keyboard, │
  │  Java: telephony, SMS, notifications,│  socket    │               Settings / Phone / Clock apps  │
- │  Wi-Fi, BT, audio, alarms, camera …  │            │ enzim-phoned  org.enzim.Phone (D-Bus): texts,│
+ │  Wi-Fi, BT, audio, alarms, camera …  │            │ enzim-phoned  dev.enzim.Phone1 (D-Bus): texts,│
  │  hardware bridge (JSON over a unix   │◀── bridge ─│               calls, contacts, SIMs for apps │
  │  socket) to the shell                │            │ enzim apps    Files, Text, Mail, Chats, …    │
  └──────────────────────────────────────┘            │ any Wayland app (Firefox, GTK, Qt, …)        │

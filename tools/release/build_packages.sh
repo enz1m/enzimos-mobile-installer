@@ -155,7 +155,7 @@ R=$(stage enzui-mobile-shell)
 install -Dm755 "$SHELL_BIN" "$R/usr/local/bin/phone-shell"
 install -Dm755 "${SHELL_BIN%/*}/enzui-file-chooser" "$R/usr/local/bin/enzui-file-chooser"
 install -Dm755 "${SHELL_BIN%/*}/enzui-screensaver-relay" "$R/usr/local/bin/enzui-screensaver-relay"
-for d in "$SHELL_DIR"/crates/enz-keyboard/data/*.dict; do install -Dm644 "$d" "$R/usr/local/share/enzui-keyboard/${d##*/}"; done
+for d in "$SHELL_DIR"/crates/shell-keyboard/data/*.dict; do install -Dm644 "$d" "$R/usr/local/share/enzui-keyboard/${d##*/}"; done
 install -Dm644 "$SHELL_DIR/data/portal/enzui-phone.portal" "$R/usr/share/xdg-desktop-portal/portals/enzui-phone.portal"
 install -Dm644 "$SHELL_DIR/data/portal/enzui-phone-portals.conf" "$R/usr/share/xdg-desktop-portal/enzui-phone-portals.conf"
 for i in clock settings phone; do install -Dm644 "$SHELL_DIR/assets/icons/$i.svg" "$R/usr/local/share/enzim-icons/$i.svg"; done
@@ -185,9 +185,9 @@ install -Dm755 "$(dirname "$PHONED")/enzui-dav" "$R/usr/local/bin/enzui-dav"
 # Quick Share with Android phones (the shell starts it; GPL-3.0, its licence beside it)
 install -Dm755 "$(dirname "$PHONED")/enzui-quickshare" "$R/usr/local/bin/enzui-quickshare"
 install -Dm644 "$SHELL_DIR/services/enzui-quickshare/LICENSE" "$R/usr/share/licenses/enzui-quickshare/LICENSE"
-install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/org.enzim.Phone.service" "$R/usr/share/dbus-1/services/org.enzim.Phone.service"
+install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/dev.enzim.Phone1.service" "$R/usr/share/dbus-1/services/dev.enzim.Phone1.service"
 install -Dm755 "$SHELL_DIR/services/enzim-phone/data/enzui-android-open" "$R/usr/local/bin/enzui-android-open"
-install -Dm644 "$SHELL_DIR/services/enzim-phone/data/org.enzim.AndroidApps.desktop" "$R/usr/share/applications/org.enzim.AndroidApps.desktop"
+install -Dm644 "$SHELL_DIR/services/enzim-phone/data/dev.enzim.AndroidApps.desktop" "$R/usr/share/applications/dev.enzim.AndroidApps.desktop"
 package enzim-phone "$(crate_version "$SHELL_DIR/services/enzim-phone/Cargo.toml")" aarch64 "enzUI Mobile: calls, messages and the phone's Android side" \
   enzui-mobile-shell libseccomp
 
