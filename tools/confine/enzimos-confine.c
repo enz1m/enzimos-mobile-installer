@@ -17,7 +17,7 @@
 #include <unistd.h>
 
 static void fail(const char *what) {
-    fprintf(stderr, "enzui-confine: %s: %s\n", what, strerror(errno));
+    fprintf(stderr, "enzimos-confine: %s: %s\n", what, strerror(errno));
     _exit(125);
 }
 
@@ -83,13 +83,13 @@ static void landlock(const char *input, const char *policy) {
 static int supervise(pid_t child) {
     int status;
     if (waitpid(child, &status, 0) != child || !WIFSTOPPED(status) || WSTOPSIG(status) != SIGSTOP) {
-        fputs("enzui-confine: decoder setup failed before tracing\n", stderr);
+        fputs("enzimos-confine: decoder setup failed before tracing\n", stderr);
         return 125;
     }
     if (ptrace(PTRACE_SETOPTIONS, child, 0, PTRACE_O_TRACESECCOMP | PTRACE_O_EXITKILL) ||
         ptrace(PTRACE_CONT, child, 0, 0)) fail("enable exec tracing");
     if (waitpid(child, &status, 0) != child || (status >> 16) != PTRACE_EVENT_SECCOMP) {
-        fputs("enzui-confine: decoder did not reach filtered exec\n", stderr);
+        fputs("enzimos-confine: decoder did not reach filtered exec\n", stderr);
         return 125;
     }
     if (ptrace(PTRACE_DETACH, child, 0, 0)) fail("release decoder");
@@ -99,7 +99,7 @@ static int supervise(pid_t child) {
 
 int main(int argc, char **argv) {
     if (argc < 5 || !getuid() || !geteuid()) {
-        fputs("enzui-confine: expected non-root user and input|- output-file|- policy|- tool [args]\n", stderr);
+        fputs("enzimos-confine: expected non-root user and input|- output-file|- policy|- tool [args]\n", stderr);
         return 125;
     }
     const char *tools[] = { "/usr/bin/ffmpeg", "/usr/bin/ffprobe", "/usr/bin/pdfinfo",
@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
     while (tools[i] && strcmp(argv[4], tools[i])) ++i;
     if (!tools[i] || (present(argv[2]) && strcmp(argv[4], "/usr/bin/ffmpeg")) ||
         (present(argv[3]) && strcmp(argv[4], "/usr/bin/magick"))) {
-        fputs("enzui-confine: invalid decoder profile\n", stderr);
+        fputs("enzimos-confine: invalid decoder profile\n", stderr);
         return 125;
     }
     close_fds();

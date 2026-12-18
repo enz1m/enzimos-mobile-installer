@@ -1,20 +1,20 @@
 # The enzim apps: installed by installer/install.sh (bundle) and tools/dev/deploy_enzim_app.sh.
 # Tab-separated: app, binary, desktop id, name, icon (the shell repo's assets/icons), categories, comment, exec (empty: /usr/local/bin/<binary>)
-# exec enzui-app-launch …: the app runs as the ordinary user enzui (docs/SECURITY.md); every app does,
-# but the browser (its own launcher drops to enzweb). Terminal's administrator commands go through
-# `sudo` (enzui-sudo: asked on the phone's screen); Store installs into the user's Flatpak installation.
-task-manager	enzim-task-manager	dev.enzim.TaskManager	Task Manager	taskmanager	System;Monitor;	Apps, processes and system performance	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-task-manager
-text	enzim-text	dev.enzim.Text	Text	text	Utility;TextEditor;	Text editor	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-text
-files	enzim-files	dev.enzim.Files	Files	files	System;FileManager;	Browse your files	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-files
-mail	enzim-mail	dev.enzim.Mail	Mail	mail	Network;Email;	Email	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-mail
-messages	enzim-messages	dev.enzim.Messages	Chats	messages	Network;Chat;	Texts, Signal, Matrix and WhatsApp	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-messages
-video	enzim-video	dev.enzim.Video	Videos	video	AudioVideo;Video;Player;	Video player	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-video
-music	enzim-music	dev.enzim.Music	Music	music	AudioVideo;Audio;Player;	Music, radio and podcasts	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-music
-photos	enzim-photos	dev.enzim.Photos	Photos	photos	Graphics;Viewer;	Your photos and videos	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-photos
-store	enzim-store	dev.enzim.Store	Store	store	System;PackageManager;	Install and update apps	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-store
-calculator	enzim-calculator	dev.enzim.Calculator	Calculator	calculator	Utility;Calculator;	Calculator, unit conversion and history	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-calculator
-calendar	enzim-calendar	dev.enzim.Calendar	Calendar	calendar	Office;Calendar;	Events and reminders	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-calendar
-reader	enzim-reader	dev.enzim.Reader	Reader	reader	Office;Viewer;	PDF, EPUB and comic books	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-reader
-terminal	enzim-terminal	dev.enzim.Terminal	Terminal	terminal	System;TerminalEmulator;	Local shells and SSH	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-terminal
+# exec enzimos-app-launch …: the app runs as the ordinary user enzimos (docs/SECURITY.md); every app does,
+# but the browser (its own launcher drops to enzimweb). Terminal's administrator commands go through
+# `sudo` (enzimos-sudo: asked on the phone's screen); Store installs into the user's Flatpak installation.
+task-manager	enzim-task-manager	dev.enzim.TaskManager	Task Manager	taskmanager	System;Monitor;	Apps, processes and system performance	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-task-manager
+text	enzim-text	dev.enzim.Text	Text	text	Utility;TextEditor;	Text editor	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-text
+files	enzim-files	dev.enzim.Files	Files	files	System;FileManager;	Browse your files	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-files
+mail	enzim-mail	dev.enzim.Mail	Mail	mail	Network;Email;	Email	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-mail
+messages	enzim-messages	dev.enzim.Messages	Chats	messages	Network;Chat;	Texts, Signal, Matrix and WhatsApp	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-messages
+video	enzim-video	dev.enzim.Video	Videos	video	AudioVideo;Video;Player;	Video player	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-video
+music	enzim-music	dev.enzim.Music	Music	music	AudioVideo;Audio;Player;	Music, radio and podcasts	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-music
+photos	enzim-photos	dev.enzim.Photos	Photos	photos	Graphics;Viewer;	Your photos and videos	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-photos
+store	enzim-store	dev.enzim.Store	Store	store	System;PackageManager;	Install and update apps	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-store
+calculator	enzim-calculator	dev.enzim.Calculator	Calculator	calculator	Utility;Calculator;	Calculator, unit conversion and history	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-calculator
+calendar	enzim-calendar	dev.enzim.Calendar	Calendar	calendar	Office;Calendar;	Events and reminders	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-calendar
+reader	enzim-reader	dev.enzim.Reader	Reader	reader	Office;Viewer;	PDF, EPUB and comic books	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-reader
+terminal	enzim-terminal	dev.enzim.Terminal	Terminal	terminal	System;TerminalEmulator;	Local shells and SSH	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-terminal
 browser	enzim-browser	dev.enzim.Browser	Browser	browser	Network;WebBrowser;	Explore the web	/usr/local/bin/enzim-browser-launch
-remote	enzim-remote	dev.enzim.Remote	Remote	remote	Network;RemoteAccess;	VNC, RDP, SPICE and Moonlight remote desktops	/usr/local/bin/enzui-app-launch /usr/local/bin/enzim-remote
+remote	enzim-remote	dev.enzim.Remote	Remote	remote	Network;RemoteAccess;	VNC, RDP, SPICE and Moonlight remote desktops	/usr/local/bin/enzimos-app-launch /usr/local/bin/enzim-remote

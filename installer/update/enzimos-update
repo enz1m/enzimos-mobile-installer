@@ -1,29 +1,29 @@
 #!/bin/bash
-# enzui-update: the phone's system update (Settings → System update), in the Linux chroot as root.
+# enzimos-update: the phone's system update (Settings → System update), in the Linux chroot as root.
 # One update for everything: Arch Linux ARM's packages and enzimOS Mobile's (the `enzimos-mobile`
 # repository: the shell, the apps, the drivers and the Android app with its Magisk module).
 #
-#   enzui-update check          pending updates, one per line: <kind>\t<name>\t<installed>\t<new>,
-#                               kind: enzui (enzUI's system), app (an enzim app) or linux (Arch's)
-#   enzui-update start          the upgrade, in the background (survives Settings closing); see status
-#   enzui-update status         key=value lines: state (idle|running|done|failed), step, message,
+#   enzimos-update check          pending updates, one per line: <kind>\t<name>\t<installed>\t<new>,
+#                               kind: system (enzimOS's own), app (an enzim app) or linux (Arch's)
+#   enzimos-update start          the upgrade, in the background (survives Settings closing); see status
+#   enzimos-update status         key=value lines: state (idle|running|done|failed), step, message,
 #                               android (pending|current), shell (restart|current), finished
-#   enzui-update finish         installs the Android app and Magisk module if they changed, then
+#   enzimos-update finish         installs the Android app and Magisk module if they changed, then
 #                               restarts the phone
-#   enzui-update restart-shell  restarts phone-shell (its supervisor starts it again)
+#   enzimos-update restart-shell  restarts enzimos-mobile (its supervisor starts it again)
 #
-# The log of the last upgrade: /var/log/enzui-update.log
+# The log of the last upgrade: /var/log/enzimos-update.log
 set -u
 # (whatever started it: Android's environment points TMPDIR at a folder the chroot doesn't have,
 # where gpg, checking the packages' signatures, fails)
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin LANG=C.UTF-8
 unset TMPDIR
-STATE=/var/lib/enzui-update
-LOG=/var/log/enzui-update.log
+STATE=/var/lib/enzimos-update
+LOG=/var/log/enzimos-update.log
 LOCK=$STATE/lock
 REPO=enzimos-mobile
 ROOTFS=/data/local/tmp/chrootarch       # the chroot, as Android sees it
-ANDROID=/opt/enzui/android
+ANDROID=/opt/enzimos-mobile/android
 mkdir -p "$STATE"
 
 status_set() {  # key=value pairs: merged into the status file, written atomically
@@ -54,7 +54,7 @@ android() {
 cmd_check() {
   # (checkupdates' way: a private copy of the package lists, the installed set linked in)
   # (global: the exit trap runs after this function has returned)
-  CHECK_DB=$(mktemp -d /tmp/enzui-update-check.XXXXXX) || exit 1
+  CHECK_DB=$(mktemp -d /tmp/enzimos-update-check.XXXXXX) || exit 1
   trap 'rm -rf "$CHECK_DB"' EXIT
   local db=$CHECK_DB
   ln -s /var/lib/pacman/local "$db/local"
@@ -69,23 +69,23 @@ cmd_check() {
   pacman -Qu --dbpath "$db" 2>/dev/null | while read -r name old _ new rest; do
     case "$rest" in *ignored*) continue;; esac
     if printf '%s\n' "$apps" | grep -qx "$name"; then kind=app
-    elif printf '%s\n' "$ours" | grep -qx "$name"; then kind=enzui
+    elif printf '%s\n' "$ours" | grep -qx "$name"; then kind=system
     else kind=linux; fi
     printf '%s\t%s\t%s\t%s\n' "$kind" "$name" "$old" "$new"
   done
   # packages of ours not installed yet (a new app, a new part): the update installs them through
-  # enzui-mobile's dependencies; listed so the update is offered
-  if pacman -Q enzui-mobile >/dev/null 2>&1; then
-    for name in $(pacman -Si --dbpath "$db" enzui-mobile 2>/dev/null | sed -n 's/^Depends On *: //p'); do
+  # enzimos-mobile-system's dependencies; listed so the update is offered
+  if pacman -Q enzimos-mobile-system >/dev/null 2>&1; then
+    for name in $(pacman -Si --dbpath "$db" enzimos-mobile-system 2>/dev/null | sed -n 's/^Depends On *: //p'); do
       name=${name%%[<>=]*}
       printf '%s\n' "$ours" | grep -qx "$name" || continue
-      kind=enzui; printf '%s\n' "$apps" | grep -qx "$name" && kind=app
+      kind=system; printf '%s\n' "$apps" | grep -qx "$name" && kind=app
       pacman -Q "$name" >/dev/null 2>&1 || printf '%s\t%s\t-\t%s\n' "$kind" "$name" "$(pacman -Si --dbpath "$db" "$name" | sed -n 's/^Version *: //p')"
     done
   fi
-  # enzim apps still to move to their Flatpak (enzui-flatpak-apps, at the update)
-  if [ -x /usr/local/bin/enzui-flatpak-apps ]; then
-    for app in $(/usr/local/bin/enzui-flatpak-apps pending 2>/dev/null); do
+  # enzim apps still to move to their Flatpak (enzimos-flatpak-apps, at the update)
+  if [ -x /usr/local/bin/enzimos-flatpak-apps ]; then
+    for app in $(/usr/local/bin/enzimos-flatpak-apps pending 2>/dev/null); do
       v=$(pacman -Q "enzim-$app" 2>/dev/null | cut -d' ' -f2)
       printf 'app\tenzim-%s\t%s\tFlatpak\n' "$app" "${v:--}"
     done
@@ -97,10 +97,10 @@ cmd_run() {
   flock -n 9 || { echo "An update is already running" >&2; exit 1; }
   : > "$LOG"
   local shell_before
-  shell_before=$(sha256sum /usr/local/bin/phone-shell 2>/dev/null | cut -c1-64)
+  shell_before=$(sha256sum /usr/local/bin/enzimos-mobile 2>/dev/null | cut -c1-64)
   status_set state=running "step=Getting the package lists" message= finished= "started=$(date +%s)"
   # pacman, once more after fetching the lists again (a mirror can lag behind its list); --ask=4:
-  # yes to replacing a conflicting package (Arch's bubblewrap by enzui-mobile-flatpak's)
+  # yes to replacing a conflicting package (Arch's bubblewrap by enzimos-mobile-flatpak's)
   # /usr/local is enzUI's (the installer adopts it the same way): a file there that no package owns
   # yet (an older install's, a new file a package now brings) is taken over by the package instead
   # of stopping the update. (Only paths a package installs: nothing else there is touched.)
@@ -118,7 +118,7 @@ cmd_run() {
     exit 1
   }
   # enzimOS Mobile's repository first in pacman.conf: replacements (Arch's bubblewrap) come from it
-  [ -x /usr/local/lib/enzui/repo-first.sh ] && /usr/local/lib/enzui/repo-first.sh /etc/pacman.conf >> "$LOG" 2>&1
+  [ -x /usr/local/lib/enzimos-mobile/repo-first.sh ] && /usr/local/lib/enzimos-mobile/repo-first.sh /etc/pacman.conf >> "$LOG" 2>&1
   # the signing keys first: a newer key would otherwise fail the packages signed with it
   pac -Sy --needed archlinuxarm-keyring || fail "Couldn't get the package lists"
   status_set "step=Downloading and installing"
@@ -132,25 +132,25 @@ cmd_run() {
   local ok=$?
   kill $watcher 2>/dev/null; wait $watcher 2>/dev/null
   [ $ok = 0 ] || fail "The update failed"
-  # enzUI's new parts (a new app): installed when enzui-mobile asks for them
-  if pacman -Q enzui-mobile >/dev/null 2>&1; then
-    pac -S --needed enzui-mobile || fail "Installing enzUI's new parts failed"
+  # enzUI's new parts (a new app): installed when enzimos-mobile-system asks for them
+  if pacman -Q enzimos-mobile-system >/dev/null 2>&1; then
+    pac -S --needed enzimos-mobile-system || fail "Installing enzUI's new parts failed"
   fi
   # the enzim apps that ship as Flatpaks now: installed from enzimOS Mobile's Flatpak remote in place
-  # of their packages, their data kept (enzui-flatpak-apps; an app it can't install yet stays)
-  if [ -x /usr/local/bin/enzui-flatpak-apps ]; then
+  # of their packages, their data kept (enzimos-flatpak-apps; an app it can't install yet stays)
+  if [ -x /usr/local/bin/enzimos-flatpak-apps ]; then
     status_set "step=Moving the enzim apps to Flatpak"
-    /usr/local/bin/enzui-flatpak-apps >> "$LOG" 2>&1 || true
+    /usr/local/bin/enzimos-flatpak-apps >> "$LOG" 2>&1 || true
   fi
   # new packages' system users and groups: pacman's hook (systemd-sysusers) fails on older Android
   # kernels; the installer's fallback makes them with shadow's tools (what exists is left alone)
-  if ! systemd-sysusers >/dev/null 2>&1 && [ -f /usr/local/lib/enzui/sysusers-fallback.sh ]; then
-    bash /usr/local/lib/enzui/sysusers-fallback.sh >> "$LOG" 2>&1 || true
+  if ! systemd-sysusers >/dev/null 2>&1 && [ -f /usr/local/lib/enzimos-mobile/sysusers-fallback.sh ]; then
+    bash /usr/local/lib/enzimos-mobile/sysusers-fallback.sh >> "$LOG" 2>&1 || true
   fi
   # the downloaded packages: /data is small on phones
   rm -f /var/cache/pacman/pkg/*
   local shell=current
-  [ "$(sha256sum /usr/local/bin/phone-shell 2>/dev/null | cut -c1-64)" = "$shell_before" ] || shell=restart
+  [ "$(sha256sum /usr/local/bin/enzimos-mobile 2>/dev/null | cut -c1-64)" = "$shell_before" ] || shell=restart
   status_set state=done step= "message=" "android=$(android_state)" "shell=$shell" "finished=$(date +%s)"
 }
 
@@ -159,19 +159,21 @@ cmd_finish() {
   flock -n 9 || { echo "An update is running" >&2; exit 1; }
   if [ "$(android_state)" = pending ]; then
     status_set state=running "step=Installing the Android app"
-    local apk=$ROOTFS$ANDROID/CompositorApp.apk zip=$ROOTFS$ANDROID/enzui-mobile-os.zip
+    local apk=$ROOTFS$ANDROID/CompositorApp.apk zip=$ROOTFS$ANDROID/enzimos-mobile.zip
     # (copies outside the chroot: Android's installer reads them from its own temp folder)
-    android "cp -f $apk /data/local/tmp/enzui-update.apk && cp -f $zip /data/local/tmp/enzui-update.zip && chmod 644 /data/local/tmp/enzui-update.*" >> "$LOG" 2>&1 \
+    android "cp -f $apk /data/local/tmp/enzimos-update.apk && cp -f $zip /data/local/tmp/enzimos-update.zip && chmod 644 /data/local/tmp/enzimos-update.*" >> "$LOG" 2>&1 \
       || { status_set state=failed step= "message=Couldn't reach Android's side"; exit 1; }
     # the Android app's settings set aside if it still has its old package name (the restart drops
     # it: the module's boot script removes it and gives them to the new one)
-    android "unzip -p /data/local/tmp/enzui-update.zip package-move.sh > /data/local/tmp/enzui-package-move.sh && sh /data/local/tmp/enzui-package-move.sh stage; rm -f /data/local/tmp/enzui-package-move.sh" >> "$LOG" 2>&1 || true
-    android "magisk --install-module /data/local/tmp/enzui-update.zip" >> "$LOG" 2>&1 \
+    android "unzip -p /data/local/tmp/enzimos-update.zip package-move.sh > /data/local/tmp/enzimos-package-move.sh && sh /data/local/tmp/enzimos-package-move.sh stage; rm -f /data/local/tmp/enzimos-package-move.sh" >> "$LOG" 2>&1 || true
+    # (the module from before the enzimos names takes the new ID first: the install updates it)
+    android "[ -d /data/adb/modules/enzui-mobile-os ] && [ ! -e /data/adb/modules/enzimos-mobile ] && mv /data/adb/modules/enzui-mobile-os /data/adb/modules/enzimos-mobile && sed -i s/^id=enzui-mobile-os\\$/id=enzimos-mobile/ /data/adb/modules/enzimos-mobile/module.prop; true" >> "$LOG" 2>&1
+    android "magisk --install-module /data/local/tmp/enzimos-update.zip" >> "$LOG" 2>&1 \
       || { status_set state=failed step= "message=Installing the Magisk module failed"; exit 1; }
     # (the app's update stops the running app, the display with it: the restart follows at once)
-    android "pm install -r /data/local/tmp/enzui-update.apk" >> "$LOG" 2>&1 \
-      || { status_set state=failed step= "message=Installing the Android app failed"; android "rm -f /data/local/tmp/enzui-update.*"; exit 1; }
-    android "rm -f /data/local/tmp/enzui-update.*"
+    android "pm install -r /data/local/tmp/enzimos-update.apk" >> "$LOG" 2>&1 \
+      || { status_set state=failed step= "message=Installing the Android app failed"; android "rm -f /data/local/tmp/enzimos-update.*"; exit 1; }
+    android "rm -f /data/local/tmp/enzimos-update.*"
     # (Android keeps its reading of system apps in a cache: without it read again at the restart, a
     # privileged permission the new app asks for stays ungranted)
     android "rm -rf /data/system/package_cache/*" >> "$LOG" 2>&1 || true
@@ -181,14 +183,14 @@ cmd_finish() {
   status_set state=idle "step=Restarting"
   sync
   # (init's own restart: `svc` needs an environment Android's tools here don't get)
-  android "setprop sys.powerctl reboot,enzui-update"
+  android "setprop sys.powerctl reboot,enzimos-update"
 }
 
 case "${1:-}" in
   check) cmd_check ;;
   run) cmd_run ;;
   start)
-    [ "$(id -u)" = 0 ] || { echo "enzui-update must run as root" >&2; exit 1; }
+    [ "$(id -u)" = 0 ] || { echo "enzimos-update must run as root" >&2; exit 1; }
     # (running from now on, before it's forked: whoever asks for the status right after this sees it)
     if flock -n "$LOCK" true; then
       status_set state=running "step=Starting" message= finished=
@@ -211,6 +213,6 @@ case "${1:-}" in
     setsid -f "$0" finish-run </dev/null >/dev/null 2>&1
     ;;
   finish-run) cmd_finish ;;
-  restart-shell) pkill -x phone-shell ;;
+  restart-shell) pkill -x enzimos-mobile ;;
   *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

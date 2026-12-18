@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# enzUI Mobile OS — install on a LineageOS / AOSP phone (aarch64) over adb.
+# enzimOS Mobile — install on a LineageOS / AOSP phone (aarch64) over adb.
 #
 #   installer/install.sh [-s SERIAL] [--with-optional] [--local] [--dry-run] [--yes] [--keep-adb-root] <step>
 #
@@ -18,11 +18,11 @@
 #   gpu       the Vulkan drivers this phone's GPU can use; keeps the first that passes a real GPU
 #             test (installer/gpu/). Safe to run again
 #   module    the enzUI app and its Magisk module (home screen, phone and SMS roles, boot service)
-#   enzui     the shell, the phone service and the enzim apps
+#   system    the shell, the phone service and the enzim apps
 #   verify    check a finished install (changes nothing)
 #
-# enzUI comes from enzimOS Mobile's package repository (aarch64, signed): the gpu, module and enzui
-# steps install its packages, and Settings → System update keeps them current (enzui-update).
+# enzUI comes from enzimOS Mobile's package repository (aarch64, signed): the gpu, module and system
+# steps install its packages, and Settings → System update keeps them current (enzimos-update).
 # --local installs this computer's builds instead (a checkout: docs/DEVELOPMENT.md); an unpacked
 # bundle with a payload (tools/release/make_bundle.sh) installs its prebuilt files.
 # Needs adb, ~6 GB free on the phone's /data (12 with --with-optional), internet on the phone and no
@@ -32,7 +32,7 @@
 # adb gets root for the install (Magisk); a finished `all` takes it back (adb without root),
 # unless --keep-adb-root (development phones).
 # Running it on your daily phone is your call: it becomes enzUI's home screen, dialer and SMS app
-# (Magisk → Modules → remove "enzUI Mobile OS" gives the stock UI back; the rootfs stays until deleted).
+# (Magisk → Modules → remove "enzimOS Mobile" gives the stock UI back; the rootfs stays until deleted).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -61,14 +61,14 @@ R=/data/local/tmp/chrootarch
 # from a checkout: the workspace's builds (tools/workspace.sh); from a bundle: its payload
 HOST_DIR=${ENZ_WORKSPACE:-$(cd "$ROOT/../.." && pwd)}/os/enzimos-mobile-host
 APK=$HOST_DIR/android/build/outputs/apk/release/app-release.apk
-ZIP=$ROOT/build/enzui-mobile-os.zip
+ZIP=$ROOT/build/enzimos-mobile.zip
 # Run from an unpacked bundle (tools/release/make_bundle.sh): everything is prebuilt there
 PAYLOAD=$ROOT/payload
 BUNDLE=0
 if [ -f "$PAYLOAD/rootfs.tar.zst" ]; then
   BUNDLE=1
   APK=$PAYLOAD/android/CompositorApp.apk
-  ZIP=$PAYLOAD/android/enzui-mobile-os.zip
+  ZIP=$PAYLOAD/android/enzimos-mobile.zip
 fi
 # where enzUI comes from: repo (enzimOS Mobile's package repository), local (this computer's
 # builds, --local) or bundle (a payload's prebuilt files)
@@ -159,10 +159,10 @@ run_root() {
     cat
   } > "$tmp"
   if [ $DRY = 1 ]; then echo "--- would run as root:"; cat "$tmp"; rm -f "$tmp"; return 0; fi
-  "${ADB[@]}" push "$tmp" /data/local/tmp/enzui-step.sh >/dev/null 2>&1
+  "${ADB[@]}" push "$tmp" /data/local/tmp/enzimos-step.sh >/dev/null 2>&1
   rm -f "$tmp"
   set +e
-  "${ADB[@]}" shell "$SU -c 'sh /data/local/tmp/enzui-step.sh 2>&1; s=\$?; rm -f /data/local/tmp/enzui-step.sh; exit \$s'" \
+  "${ADB[@]}" shell "$SU -c 'sh /data/local/tmp/enzimos-step.sh 2>&1; s=\$?; rm -f /data/local/tmp/enzimos-step.sh; exit \$s'" \
     | tee -a "$LOG" | sed -u -n 's/^» /  /p'
   local s=${PIPESTATUS[0]}
   set -e
@@ -258,7 +258,7 @@ step_check() {
   fi
   if [ -n "$SU" ]; then
     if "${ADB[@]}" shell "$SU -c 'test -d $R/usr'" 2>/dev/null; then info "A Linux system is already installed (it's kept)"; fi
-    if "${ADB[@]}" shell "$SU -c 'test -d /data/adb/modules/enzui-mobile-os'" 2>/dev/null; then info "The enzUI module is already installed"; fi
+    if "${ADB[@]}" shell "$SU -c 'test -d /data/adb/modules/enzimos-mobile'" 2>/dev/null; then info "The enzUI module is already installed"; fi
   fi
   case $SOURCE in
     bundle) info "Installing from the bundle ($(head -1 "$ROOT/MANIFEST" 2>/dev/null))";;
@@ -454,7 +454,7 @@ wait_boot() {
 step_rootfs() {
   title 3 "Linux system" "Arch Linux ARM, unpacked to $R. A ~600 MB download."
   find_su || die "No root: run the root step first ($0 root)."
-  if "${ADB[@]}" shell "$SU -c 'test -f $R/.enzui-rootfs-complete || test -x $R/usr/local/bin/phone-shell || test -f $R/opt/turnip/usr/lib/libvulkan_freedreno.so'" 2>/dev/null; then die "A Linux system is already at $R. To start over, remove it first (unlink the storage folders before deleting: see docs/INSTALL.md)."; fi
+  if "${ADB[@]}" shell "$SU -c 'test -f $R/.enzimos-rootfs-complete || test -x $R/usr/local/bin/enzimos-mobile || test -f $R/opt/turnip/usr/lib/libvulkan_freedreno.so'" 2>/dev/null; then die "A Linux system is already at $R. To start over, remove it first (unlink the storage folders before deleting: see docs/INSTALL.md)."; fi
   if "${ADB[@]}" shell "$SU -c 'test -d $R/usr'" 2>/dev/null; then
     info "An unfinished Linux system from an earlier run is there: unpacking again over it"
   fi
@@ -483,7 +483,7 @@ sed -i 's/^CheckSpace/#CheckSpace/' $R/etc/pacman.conf
 rm -f $R/etc/resolv.conf
 printf 'nameserver 1.1.1.1\nnameserver 9.9.9.9\n' > $R/etc/resolv.conf
 # (complete: an interrupted unpack leaves a folder without this, and the next run unpacks again)
-touch $R/.enzui-rootfs-complete
+touch $R/.enzimos-rootfs-complete
 say "✓ Linux system unpacked ($(du -sh $R 2>/dev/null | cut -f1))"
 EOF
 }
@@ -499,8 +499,8 @@ step_packages() {
     pkgs=$(sed '/^# optional:/q' "$ROOT/installer/packages.txt" | grep -v '^\s*#' | grep -v '^\s*$' | tr '\n' ' ')
   fi
   n=$(echo $pkgs | wc -w)
-  [ $DRY = 1 ] || "${ADB[@]}" push "$ROOT/installer/sysusers-fallback.sh" /data/local/tmp/enz-sysusers.sh >/dev/null 2>&1
-  [ $DRY = 1 ] || "${ADB[@]}" push "$ROOT/installer/fonts/60-enzui-fonts.conf" /data/local/tmp/enz-fonts.conf >/dev/null 2>&1
+  [ $DRY = 1 ] || "${ADB[@]}" push "$ROOT/installer/sysusers-fallback.sh" /data/local/tmp/enzimos-sysusers.sh >/dev/null 2>&1
+  [ $DRY = 1 ] || "${ADB[@]}" push "$ROOT/installer/fonts/60-enzimos-fonts.conf" /data/local/tmp/enz-fonts.conf >/dev/null 2>&1
   run_root <<EOF || failed "Installing the Linux packages failed"
 $CHROOT_PRE
 # (also here, for a rootfs unpacked by an older installer: see step_rootfs)
@@ -536,17 +536,17 @@ pac -S --needed $pkgs
 # the packages' system users and groups: systemd-sysusers (the pacman hook) fails on older Android
 # kernels ("Failed to load user database: Protocol driver not attached"), so they are made from the
 # same sysusers.d files with shadow's tools (what exists is left alone)
-cp /data/local/tmp/enz-sysusers.sh \$R/tmp/enz-sysusers.sh && rm -f /data/local/tmp/enz-sysusers.sh
+cp /data/local/tmp/enzimos-sysusers.sh \$R/tmp/enzimos-sysusers.sh && rm -f /data/local/tmp/enzimos-sysusers.sh
 if ! in_chroot systemd-sysusers >/dev/null 2>&1; then
   say "· Creating the system accounts (this kernel is too old for systemd's tool)"
-  in_chroot bash /tmp/enz-sysusers.sh
+  in_chroot bash /tmp/enzimos-sysusers.sh
 fi
-rm -f \$R/tmp/enz-sysusers.sh
+rm -f \$R/tmp/enzimos-sysusers.sh
 # the font order: the UI's Adwaita first, DejaVu for serif (installer/fonts)
-cp /data/local/tmp/enz-fonts.conf \$R/etc/fonts/conf.d/60-enzui-fonts.conf && chmod 644 \$R/etc/fonts/conf.d/60-enzui-fonts.conf
+cp /data/local/tmp/enz-fonts.conf \$R/etc/fonts/conf.d/60-enzimos-fonts.conf && chmod 644 \$R/etc/fonts/conf.d/60-enzimos-fonts.conf
 rm -f /data/local/tmp/enz-fonts.conf
 in_chroot fc-cache -f >/dev/null 2>&1 || true
-# Turnip, Mesa's Vulkan driver for Adreno, beside the system Mesa: only phone-shell and the apps
+# Turnip, Mesa's Vulkan driver for Adreno, beside the system Mesa: only enzimos-mobile and the apps
 # it starts are pointed at it (VK_ICD_FILENAMES)
 say "· Adding the Turnip GPU driver"
 pac -Sw vulkan-freedreno
@@ -563,7 +563,7 @@ sed -i 's#"library_path": "[^"]*"#"library_path": "/opt/turnip/usr/lib/libvulkan
 # removing everything, so the files are removed directly)
 rm -f \$R/var/cache/pacman/pkg/*
 # Secret Service: oo7 (packages.txt), unlocked by the shell once the PIN has opened its
-# storage (enzui-keyring). gnome-keyring, which an older install set up with a plain-text,
+# storage (enzimos-secrets). gnome-keyring, which an older install set up with a plain-text,
 # empty-password keyring, goes: its D-Bus activation would otherwise start it whenever oo7 isn't
 # running. oo7 moves its items over on its first start and the plain-text files are deleted then
 in_chroot pacman -Qq gnome-keyring >/dev/null 2>&1 && in_chroot pacman -Rns --noconfirm gnome-keyring
@@ -584,21 +584,21 @@ EOF
 # fingerprint pinned above) trusted by pacman, the repository in pacman.conf. Re-runnable.
 add_mobile_repo() {
   [ $DRY = 1 ] && { echo "--- would add the $MOBILE_REPO repository (key $MOBILE_KEY_FPR)"; return 0; }
-  "${ADB[@]}" push "$ROOT/installer/update/repo-first.sh" /data/local/tmp/enzui-repo-first.sh >/dev/null 2>&1
+  "${ADB[@]}" push "$ROOT/installer/update/repo-first.sh" /data/local/tmp/enzimos-repo-first.sh >/dev/null 2>&1
   run_root <<EOF || failed "Adding enzimOS Mobile's package repository failed"
 $CHROOT_PRE
-in_chroot curl -fsSL --retry 3 -o /tmp/enzimos-mobile.asc $MOBILE_KEY_URL || { say "✗ Couldn't download the repository's signing key"; exit 1; }
-fpr=\$(in_chroot gpg --with-colons --show-keys /tmp/enzimos-mobile.asc 2>/dev/null | awk -F: '\$1 == "fpr" {print \$10; exit}')
+in_chroot curl -fsSL --retry 3 -o /tmp/enzim-mobile.asc $MOBILE_KEY_URL || { say "✗ Couldn't download the repository's signing key"; exit 1; }
+fpr=\$(in_chroot gpg --with-colons --show-keys /tmp/enzim-mobile.asc 2>/dev/null | awk -F: '\$1 == "fpr" {print \$10; exit}')
 if [ "\$fpr" != $MOBILE_KEY_FPR ]; then
-  rm -f \$R/tmp/enzimos-mobile.asc
+  rm -f \$R/tmp/enzim-mobile.asc
   say "✗ The repository's signing key isn't the expected one (\$fpr)"; exit 1
 fi
-in_chroot pacman-key --add /tmp/enzimos-mobile.asc >/dev/null 2>&1 && in_chroot pacman-key --lsign-key $MOBILE_KEY_FPR >/dev/null 2>&1 \
+in_chroot pacman-key --add /tmp/enzim-mobile.asc >/dev/null 2>&1 && in_chroot pacman-key --lsign-key $MOBILE_KEY_FPR >/dev/null 2>&1 \
   || { say "✗ pacman didn't take the repository's key"; exit 1; }
-rm -f \$R/tmp/enzimos-mobile.asc
+rm -f \$R/tmp/enzim-mobile.asc
 # first of the repositories (installer/update/repo-first.sh: pacman takes a replacement only from a
 # repository listed before the replaced package's)
-cp /data/local/tmp/enzui-repo-first.sh \$R/tmp/repo-first.sh && rm -f /data/local/tmp/enzui-repo-first.sh
+cp /data/local/tmp/enzimos-repo-first.sh \$R/tmp/repo-first.sh && rm -f /data/local/tmp/enzimos-repo-first.sh
 in_chroot sh /tmp/repo-first.sh /etc/pacman.conf && rm -f \$R/tmp/repo-first.sh
 in_chroot pacman -Sy --noconfirm --noprogressbar >/dev/null 2>&1 || { say "✗ Couldn't read the repository"; exit 1; }
 say "✓ enzimOS Mobile's package repository (\$(in_chroot pacman -Slq $MOBILE_REPO | wc -l) packages)"
@@ -609,7 +609,7 @@ EOF
 pac_enzui() {  # <package…>
   run_root <<EOF
 $CHROOT_PRE
-# (--ask=4: yes to replacing a conflicting package, Arch's bubblewrap by enzui-mobile-flatpak's)
+# (--ask=4: yes to replacing a conflicting package, Arch's bubblewrap by enzimos-mobile-flatpak's)
 in_chroot pacman -Sy --needed --noconfirm --ask=4 --noprogressbar ${ADOPT[*]@Q} $* || { sleep 15; in_chroot pacman -Syy --needed --noconfirm --ask=4 --noprogressbar ${ADOPT[*]@Q} $*; }
 EOF
 }
@@ -625,34 +625,34 @@ step_gpu() {
   title 5 "Graphics driver" "Tries each Vulkan driver that can work on this GPU and keeps the first that passes a real test."
   find_su || die "No root: run the root step first ($0 root)."
   [ $DRY = 1 ] && { echo "--- would install the drivers ($SOURCE) and run installer/gpu/select-driver.sh on the phone"; return 0; }
-  # from the repository: the drivers and the GPU test come unpacked in enzui-mobile-gpu
+  # from the repository: the drivers and the GPU test come unpacked in enzimos-mobile-gpu
   if [ $SOURCE = repo ]; then
-    q pac_enzui enzui-mobile-gpu || failed "Installing the GPU drivers failed"
-    ok "GPU drivers (enzui-mobile-gpu)"
+    q pac_enzui enzimos-mobile-gpu || failed "Installing the GPU drivers failed"
+    ok "GPU drivers (enzimos-mobile-gpu)"
   fi
-  "${ADB[@]}" shell "rm -rf /data/local/tmp/enzui-gpu; mkdir -p /data/local/tmp/enzui-gpu/drivers" >/dev/null
-  "${ADB[@]}" push "$ROOT/installer/gpu/." /data/local/tmp/enzui-gpu/ >/dev/null 2>&1
+  "${ADB[@]}" shell "rm -rf /data/local/tmp/enzimos-gpu; mkdir -p /data/local/tmp/enzimos-gpu/drivers" >/dev/null
+  "${ADB[@]}" push "$ROOT/installer/gpu/." /data/local/tmp/enzimos-gpu/ >/dev/null 2>&1
   if [ -d "$GPUDIR" ]; then
-    for f in "$GPUDIR"/*-aarch64.tar.zst "$GPUDIR"/enz-vkprobe "$GPUDIR"/venus-server.tar.zst "$GPUDIR"/venus-client.tar.zst; do
-      [ -f "$f" ] && "${ADB[@]}" push "$f" /data/local/tmp/enzui-gpu/drivers/ >/dev/null 2>&1
+    for f in "$GPUDIR"/*-aarch64.tar.zst "$GPUDIR"/enzimos-vkprobe "$GPUDIR"/venus-server.tar.zst "$GPUDIR"/venus-client.tar.zst; do
+      [ -f "$f" ] && "${ADB[@]}" push "$f" /data/local/tmp/enzimos-gpu/drivers/ >/dev/null 2>&1
     done
   fi
-  [ $SOURCE = repo ] || [ -f "$GPUDIR/enz-vkprobe" ] || warn "No GPU test program (tools/gpu-probe/build.sh): drivers are only checked for a listed GPU"
+  [ $SOURCE = repo ] || [ -f "$GPUDIR/enzimos-vkprobe" ] || warn "No GPU test program (tools/gpu-probe/build.sh): drivers are only checked for a listed GPU"
   # (the chroot's mounts first: the drivers need /dev/kgsl-3d0 or /dev/dri inside it)
   { echo "$CHROOT_PRE"; echo "ENZ_GPU_SKIP='${ENZ_GPU_SKIP:-}'"; cat <<'EOF'; } | run_root || failed "Setting up the GPU driver failed"
-G=/data/local/tmp/enzui-gpu
-mkdir -p $R/usr/local/lib/enzui $R/var/tmp/enzui-gpu
-[ -f $G/drivers/enz-vkprobe ] && { cp $G/drivers/enz-vkprobe $R/usr/local/lib/enzui/; chmod 755 $R/usr/local/lib/enzui/enz-vkprobe; }
+G=/data/local/tmp/enzimos-gpu
+mkdir -p $R/usr/local/lib/enzimos-mobile $R/var/tmp/enzimos-gpu
+[ -f $G/drivers/enzimos-vkprobe ] && { cp $G/drivers/enzimos-vkprobe $R/usr/local/lib/enzimos-mobile/; chmod 755 $R/usr/local/lib/enzimos-mobile/enzimos-vkprobe; }
 # the Venus server (every phone: Linux apps reach the phone's own Vulkan driver through it)
 if [ -f $G/drivers/venus-server.tar.zst ]; then
   [ -f $R/opt/venus-server/venus-server.sh ] && { R=$R sh $R/opt/venus-server/venus-server.sh stop >/dev/null 2>&1 || true; }
-  cp $G/drivers/venus-server.tar.zst $R/var/tmp/enzui-gpu/ && rm -rf $R/opt/venus-server
-  in_chroot tar --zstd --no-same-owner -xf /var/tmp/enzui-gpu/venus-server.tar.zst -C / && echo "installed venus-server ($(cat $R/opt/venus-server/VERSION 2>/dev/null))"
+  cp $G/drivers/venus-server.tar.zst $R/var/tmp/enzimos-gpu/ && rm -rf $R/opt/venus-server
+  in_chroot tar --zstd --no-same-owner -xf /var/tmp/enzimos-gpu/venus-server.tar.zst -C / && echo "installed venus-server ($(cat $R/opt/venus-server/VERSION 2>/dev/null))"
   # its client: our Mesa Venus driver build (opt/venus), else Arch's vulkan-virtio (packages.txt; here
   # too for installs from before it was there)
   if [ -f $G/drivers/venus-client.tar.zst ]; then
-    cp $G/drivers/venus-client.tar.zst $R/var/tmp/enzui-gpu/ && rm -rf $R/opt/venus
-    in_chroot tar --zstd --no-same-owner -xf /var/tmp/enzui-gpu/venus-client.tar.zst -C / && echo "installed venus client ($(cat $R/opt/venus/VERSION 2>/dev/null))"
+    cp $G/drivers/venus-client.tar.zst $R/var/tmp/enzimos-gpu/ && rm -rf $R/opt/venus
+    in_chroot tar --zstd --no-same-owner -xf /var/tmp/enzimos-gpu/venus-client.tar.zst -C / && echo "installed venus client ($(cat $R/opt/venus/VERSION 2>/dev/null))"
   fi
   in_chroot pacman -Q vulkan-virtio >/dev/null 2>&1 || in_chroot pacman -S --needed --noconfirm --noprogressbar vulkan-virtio >/dev/null 2>&1 || true
 fi
@@ -667,8 +667,8 @@ if [ -e /dev/kgsl-3d0 ] || [ -e /dev/mali0 ]; then
       malisx2) [ -e /dev/mali0 ] || continue;;
       *) [ -e /dev/kgsl-3d0 ] || continue;;
     esac
-    cp $f $R/var/tmp/enzui-gpu/ && rm -rf $R/opt/$d
-    in_chroot tar --zstd --no-same-owner -xf /var/tmp/enzui-gpu/$(basename $f) -C / && n=$((n + 1)) && echo "installed $d ($(cat $R/opt/$d/VERSION 2>/dev/null))"
+    cp $f $R/var/tmp/enzimos-gpu/ && rm -rf $R/opt/$d
+    in_chroot tar --zstd --no-same-owner -xf /var/tmp/enzimos-gpu/$(basename $f) -C / && n=$((n + 1)) && echo "installed $d ($(cat $R/opt/$d/VERSION 2>/dev/null))"
   done
   [ $n = 0 ] || say "· Added $n more drivers to try"
 fi
@@ -692,7 +692,7 @@ fi
 if [ -e /dev/pvrsrvkm ] || echo "$gles" | grep -i powervr >/dev/null; then
   arch_driver vulkan-powervr powervr powervr_mesa_icd.aarch64.json
 fi
-rm -rf $R/var/tmp/enzui-gpu
+rm -rf $R/var/tmp/enzimos-gpu
 ENZ_GPU_SKIP="$ENZ_GPU_SKIP" R=$R sh $G/select-driver.sh || true
 rm -rf $G
 EOF
@@ -700,18 +700,18 @@ EOF
 
 # the closing word on the GPU: software rendering or no driver at all is said loudly
 gpu_warning() {
-  local st; st=$("${ADB[@]}" shell "$SU -c 'cat $R/opt/enzui/gpu.status 2>/dev/null'" | tr -d '\r')
+  local st; st=$("${ADB[@]}" shell "$SU -c 'cat $R/opt/enzimos-mobile/gpu.status 2>/dev/null'" | tr -d '\r')
   case $st in
     gpu) ;;
     software)
       echo
       warn "No GPU driver passed the test on this phone: enzUI runs with software rendering."
       more "Everything works, but animations are slow and the battery drains faster."
-      more "What each driver said: $R/opt/enzui/gpu-probe.log on the phone (please include it in a report).";;
+      more "What each driver said: $R/opt/enzimos-mobile/gpu-probe.log on the phone (please include it in a report).";;
     *)
       echo
       warn "No Vulkan driver works on this phone, not even software rendering: enzUI can't start."
-      more "What each driver said: $R/opt/enzui/gpu-probe.log on the phone (please report it).";;
+      more "What each driver said: $R/opt/enzimos-mobile/gpu-probe.log on the phone (please report it).";;
   esac
 }
 
@@ -724,42 +724,46 @@ step_module() {
   if [ $BUNDLE = 0 ]; then
     mkdir -p "$HOST_DIR/magisk_module/system/priv-app/CompositorApp" "$ROOT/build"
     cp "$APK" "$HOST_DIR/magisk_module/system/priv-app/CompositorApp/CompositorApp.apk"
-    (cd "$HOST_DIR/magisk_module" && rm -f "$ZIP" && zip -qr9 "$ZIP" module.prop system.prop post-fs-data.sh service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system/)
+    (cd "$HOST_DIR/magisk_module" && rm -f "$ZIP" && zip -qr9 "$ZIP" module.prop customize.sh system.prop post-fs-data.sh service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system/)
   fi
   # never ship a device's dev-only files
   if unzip -l "$ZIP" | grep -E 'wifi-adb|service\.d/' >/dev/null; then die "The module zip contains dev-only files ($ZIP)."; fi
   [ $DRY = 1 ] && { echo "--- would install $APK and $ZIP"; return 0; }
-  "${ADB[@]}" push "$ZIP" /data/local/tmp/enzui-mobile-os.zip >/dev/null 2>&1
+  "${ADB[@]}" push "$ZIP" /data/local/tmp/enzimos-mobile.zip >/dev/null 2>&1
   stage_package_move
   q "${ADB[@]}" install -r "$APK" || failed "Installing the enzUI app failed"
   ok "enzUI app installed"
-  q "${ADB[@]}" shell "$SU -c '$MAGISK --install-module /data/local/tmp/enzui-mobile-os.zip && rm -f /data/local/tmp/enzui-mobile-os.zip'" \
+  # (the module from before the enzimos names takes the new ID first: the install updates it)
+  "${ADB[@]}" shell "$SU -c '[ -d /data/adb/modules/enzui-mobile-os ] && [ ! -e /data/adb/modules/enzimos-mobile ] && mv /data/adb/modules/enzui-mobile-os /data/adb/modules/enzimos-mobile'" >/dev/null 2>&1
+  q "${ADB[@]}" shell "$SU -c '$MAGISK --install-module /data/local/tmp/enzimos-mobile.zip && rm -f /data/local/tmp/enzimos-mobile.zip'" \
     || failed "Installing the Magisk module failed"
   ok "Magisk module installed (active after the restart)"
   module_after
 }
 
 # an enzUI app installed under its old package name: its settings set aside before the restart
-# (the module zip at /data/local/tmp/enzui-mobile-os.zip brings the script; its boot script moves them)
+# (the module zip at /data/local/tmp/enzimos-mobile.zip brings the script; its boot script moves them)
 stage_package_move() {
-  "${ADB[@]}" shell "$SU -c 'unzip -p /data/local/tmp/enzui-mobile-os.zip package-move.sh > /data/local/tmp/enzui-package-move.sh && sh /data/local/tmp/enzui-package-move.sh stage; rm -f /data/local/tmp/enzui-package-move.sh'" >/dev/null 2>&1 || true
+  "${ADB[@]}" shell "$SU -c 'unzip -p /data/local/tmp/enzimos-mobile.zip package-move.sh > /data/local/tmp/enzimos-package-move.sh && sh /data/local/tmp/enzimos-package-move.sh stage; rm -f /data/local/tmp/enzimos-package-move.sh'" >/dev/null 2>&1 || true
 }
 
-# the app and module from the repository's enzui-mobile-android (as enzui-update applies them later)
+# the app and module from the repository's enzimos-mobile-android (as enzimos-update applies them later)
 module_from_repo() {
-  [ $DRY = 1 ] && { echo "--- would install enzui-mobile-android and apply its app and module"; return 0; }
-  q pac_enzui enzui-mobile-android || failed "Downloading the enzUI app failed"
-  local A=$R/opt/enzui/android
-  q "${ADB[@]}" shell "$SU -c 'cp -f $A/CompositorApp.apk /data/local/tmp/enzui-app.apk && cp -f $A/enzui-mobile-os.zip /data/local/tmp/enzui-mobile-os.zip && chmod 644 /data/local/tmp/enzui-app.apk /data/local/tmp/enzui-mobile-os.zip'" \
+  [ $DRY = 1 ] && { echo "--- would install enzimos-mobile-android and apply its app and module"; return 0; }
+  q pac_enzui enzimos-mobile-android || failed "Downloading the enzUI app failed"
+  local A=$R/opt/enzimos-mobile/android
+  q "${ADB[@]}" shell "$SU -c 'cp -f $A/CompositorApp.apk /data/local/tmp/enzui-app.apk && cp -f $A/enzimos-mobile.zip /data/local/tmp/enzimos-mobile.zip && chmod 644 /data/local/tmp/enzui-app.apk /data/local/tmp/enzimos-mobile.zip'" \
     || failed "Preparing the enzUI app failed"
   stage_package_move
   q "${ADB[@]}" shell "$SU -c 'pm install -r /data/local/tmp/enzui-app.apk; s=\$?; rm -f /data/local/tmp/enzui-app.apk; exit \$s'" || failed "Installing the enzUI app failed"
   ok "enzUI app installed ($("${ADB[@]}" shell "$SU -c 'cat $A/VERSION'" | tr -d '\r'))"
-  q "${ADB[@]}" shell "$SU -c '$MAGISK --install-module /data/local/tmp/enzui-mobile-os.zip; s=\$?; rm -f /data/local/tmp/enzui-mobile-os.zip; exit \$s'" \
+  # (the module from before the enzimos names takes the new ID first: the install updates it)
+  "${ADB[@]}" shell "$SU -c '[ -d /data/adb/modules/enzui-mobile-os ] && [ ! -e /data/adb/modules/enzimos-mobile ] && mv /data/adb/modules/enzui-mobile-os /data/adb/modules/enzimos-mobile'" >/dev/null 2>&1
+  q "${ADB[@]}" shell "$SU -c '$MAGISK --install-module /data/local/tmp/enzimos-mobile.zip; s=\$?; rm -f /data/local/tmp/enzimos-mobile.zip; exit \$s'" \
     || failed "Installing the Magisk module failed"
   ok "Magisk module installed (active after the restart)"
-  # (applied: enzui-update has nothing to do for it)
-  q "${ADB[@]}" shell "$SU -c 'mkdir -p $R/var/lib/enzui-update && cp $A/VERSION $R/var/lib/enzui-update/android-applied'"
+  # (applied: enzimos-update has nothing to do for it)
+  q "${ADB[@]}" shell "$SU -c 'mkdir -p $R/var/lib/enzimos-update && cp $A/VERSION $R/var/lib/enzimos-update/android-applied'"
   module_after
 }
 
@@ -776,7 +780,7 @@ module_after() {
   # image, and Magisk's root with it). The boot service does the same once per phone, so a phone
   # set up another way gets it too; trying is all: a ROM without LineageOS's updater is left alone
   if "${ADB[@]}" shell "pm list packages -e org.lineageos.updater" 2>/dev/null | tr -d '\r' | grep -qx 'package:org.lineageos.updater'; then
-    if q "${ADB[@]}" shell "$SU -c 'pm disable-user --user 0 org.lineageos.updater && touch /data/adb/enzui-android-updates-off'"; then
+    if q "${ADB[@]}" shell "$SU -c 'pm disable-user --user 0 org.lineageos.updater && touch /data/adb/enzimos-android-updates-off'"; then
       ok "Android's system updates turned off (not tested with enzUI yet; back on: pm enable org.lineageos.updater)"
     else
       warn "Couldn't turn Android's system updates off: don't install one until it has been tested with enzUI"
@@ -785,7 +789,7 @@ module_after() {
 }
 
 # --- 7. the shell and apps ---------------------------------------------------------------------
-step_enzui() {
+step_system() {
   title 7 "enzUI shell and apps" "The shell, the phone service and the enzim apps, into the Linux system."
   find_su || die "No root: run the root step first ($0 root)."
   # (first: a shell that starts during the deploy would write its built-in defaults)
@@ -799,8 +803,8 @@ step_enzui() {
 }
 
 # The enzim apps that ship as Flatpaks (installer/flatpak/apps.tsv): from enzimOS Mobile's Flatpak
-# remote, each in place of the copy installed above (enzui-flatpak-apps: the repository's
-# enzui-mobile-flatpak has it; a bundle or a checkout brings it here). Needs the network the first
+# remote, each in place of the copy installed above (enzimos-flatpak-apps: the repository's
+# enzimos-mobile-flatpak has it; a bundle or a checkout brings it here). Needs the network the first
 # time (with Flatpak's runtime); without it the apps stay as installed and the next system update
 # moves them.
 flatpak_apps() {
@@ -809,32 +813,32 @@ flatpak_apps() {
     local list; list=$(mktemp)
     awk -F'\t' 'NR == FNR {if ($1 !~ /^#/) bin[$1] = $2; next} $1 !~ /^#/ && NF >= 2 {print $1 "\t" $2 "\t" $3 "\t" bin[$1]}' \
       "$ROOT/installer/apps.tsv" "$ROOT/installer/flatpak/apps.tsv" > "$list"
-    "${ADB[@]}" push "$ROOT/installer/flatpak/enzui-flatpak-apps" /data/local/tmp/enzui-flatpak-apps >/dev/null 2>&1
-    "${ADB[@]}" push "$list" /data/local/tmp/enzui-flatpak-apps.tsv >/dev/null 2>&1
-    "${ADB[@]}" push "$ROOT/installer/flatpak/enzimos-mobile.flatpakrepo" /data/local/tmp/enzimos-mobile.flatpakrepo >/dev/null 2>&1
+    "${ADB[@]}" push "$ROOT/installer/flatpak/enzimos-flatpak-apps" /data/local/tmp/enzimos-flatpak-apps >/dev/null 2>&1
+    "${ADB[@]}" push "$list" /data/local/tmp/enzimos-flatpak-apps.tsv >/dev/null 2>&1
+    "${ADB[@]}" push "$ROOT/installer/flatpak/enzim-mobile.flatpakrepo" /data/local/tmp/enzim-mobile.flatpakrepo >/dev/null 2>&1
     rm -f "$list"
     q run_root <<'EOF'
-install -Dm755 /data/local/tmp/enzui-flatpak-apps $R/usr/local/bin/enzui-flatpak-apps
-install -Dm644 /data/local/tmp/enzui-flatpak-apps.tsv $R/usr/local/share/enzui/flatpak-apps.tsv
-[ -f $R/usr/local/share/enzui/enzimos-mobile.flatpakrepo ] || install -Dm644 /data/local/tmp/enzimos-mobile.flatpakrepo $R/usr/local/share/enzui/enzimos-mobile.flatpakrepo
-rm -f /data/local/tmp/enzui-flatpak-apps /data/local/tmp/enzui-flatpak-apps.tsv /data/local/tmp/enzimos-mobile.flatpakrepo
+install -Dm755 /data/local/tmp/enzimos-flatpak-apps $R/usr/local/bin/enzimos-flatpak-apps
+install -Dm644 /data/local/tmp/enzimos-flatpak-apps.tsv $R/usr/local/share/enzimos-mobile/flatpak-apps.tsv
+[ -f $R/usr/local/share/enzimos-mobile/enzim-mobile.flatpakrepo ] || install -Dm644 /data/local/tmp/enzim-mobile.flatpakrepo $R/usr/local/share/enzimos-mobile/enzim-mobile.flatpakrepo
+rm -f /data/local/tmp/enzimos-flatpak-apps /data/local/tmp/enzimos-flatpak-apps.tsv /data/local/tmp/enzim-mobile.flatpakrepo
 EOF
   fi
   info "Installing the enzim apps from enzimOS Mobile's Flatpak remote (the first time with Flatpak's runtime: a few minutes)"
   run_root <<EOF || warn "The enzim apps' Flatpaks weren't installed: the apps stay as installed, a system update moves them"
 $CHROOT_PRE
-[ -x \$R/usr/local/bin/enzui-flatpak-apps ] || { say "! No enzui-flatpak-apps: the apps stay as installed"; exit 0; }
-n=\$(in_chroot /usr/local/bin/enzui-flatpak-apps 2>/dev/null | wc -l)
-left=\$(in_chroot /usr/local/bin/enzui-flatpak-apps pending | tr '\n' ' ')
+[ -x \$R/usr/local/bin/enzimos-flatpak-apps ] || { say "! No enzimos-flatpak-apps: the apps stay as installed"; exit 0; }
+n=\$(in_chroot /usr/local/bin/enzimos-flatpak-apps 2>/dev/null | wc -l)
+left=\$(in_chroot /usr/local/bin/enzimos-flatpak-apps pending | tr '\n' ' ')
 if [ -z "\$left" ]; then say "✓ enzim apps as Flatpaks (\$n installed now)"; else say "! Not moved to Flatpak yet: \$left(a system update tries again)"; fi
 EOF
 }
 
-# everything (enzui-mobile and what it needs) from the repository
+# everything (enzimos-mobile-system and what it needs) from the repository
 enzui_from_repo() {
-  [ $DRY = 1 ] && { echo "--- would install enzui-mobile from the $MOBILE_REPO repository"; return 0; }
+  [ $DRY = 1 ] && { echo "--- would install enzimos-mobile-system from the $MOBILE_REPO repository"; return 0; }
   info "Downloading enzUI's packages"
-  q pac_enzui enzui-mobile || failed "Installing enzUI's packages failed"
+  q pac_enzui enzimos-mobile-system || failed "Installing enzUI's packages failed"
   q run_root <<'EOF'
 rm -f $R/var/cache/pacman/pkg/*
 chmod 755 $R
@@ -847,12 +851,12 @@ EOF
 # the look a new install starts with (installer/defaults): only where there's no file yet
 seed_defaults() {
   [ $DRY = 1 ] && { echo "--- would copy installer/defaults into /root/.config where missing"; return 0; }
-  "${ADB[@]}" shell "rm -rf /data/local/tmp/enzui-defaults; mkdir -p /data/local/tmp/enzui-defaults" >/dev/null
-  "${ADB[@]}" push "$ROOT/installer/defaults/." /data/local/tmp/enzui-defaults/ >/dev/null 2>&1
+  "${ADB[@]}" shell "rm -rf /data/local/tmp/enzimos-defaults; mkdir -p /data/local/tmp/enzimos-defaults" >/dev/null
+  "${ADB[@]}" push "$ROOT/installer/defaults/." /data/local/tmp/enzimos-defaults/ >/dev/null 2>&1
   run_root <<'EOF' || failed "Setting up the default look failed"
-S=/data/local/tmp/enzui-defaults; C=$R/root/.config
+S=/data/local/tmp/enzimos-defaults; C=$R/root/.config
 set_ok=0; kept=0
-for m in theme.toml:enzui/theme.toml theme-desktop.toml:enzui/theme-desktop.toml settings.json:enzui-mobile/settings.json; do
+for m in theme.toml:enzui/theme.toml theme-desktop.toml:enzui/theme-desktop.toml settings.json:enzimos-mobile/settings.json; do
   src=${m%%:*}; dst=$C/${m#*:}
   if [ -f "$dst" ]; then kept=$((kept + 1)); continue; fi
   mkdir -p $(dirname $dst) && cp $S/$src $dst && chmod 644 $dst && set_ok=$((set_ok + 1))
@@ -863,11 +867,11 @@ EOF
 }
 
 enzui_from_checkout() {
-  local shell=$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/phone-shell
-  local phoned=$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzim-phoned
+  local shell=$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/enzimos-mobile
+  local phoned=$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzimos-phoned
   [ -f "$shell" ] || die "The shell isn't built (tools/dev/build_shell.sh)."
   [ -f "$phoned" ] || die "The phone service isn't built (tools/dev/build_services.sh)."
-  [ $DRY = 1 ] && { echo "--- would deploy phone-shell, enzim-phoned and the built enzim apps"; return 0; }
+  [ $DRY = 1 ] && { echo "--- would deploy enzimos-mobile, enzimos-phoned and the built enzim apps"; return 0; }
   q bash "$ROOT/tools/dev/deploy_services.sh" || failed "Installing the phone service failed"
   ok "Phone service"
   q bash "$ROOT/tools/dev/deploy_shell.sh" || failed "Installing the shell failed"
@@ -891,20 +895,22 @@ enzui_from_checkout() {
 enzui_from_bundle() {
   [ $DRY = 1 ] && { echo "--- would unpack $PAYLOAD/rootfs.tar.zst into $R"; return 0; }
   info "Copying $(du -h "$PAYLOAD/rootfs.tar.zst" | cut -f1) to the phone"
-  q "${ADB[@]}" push "$PAYLOAD/rootfs.tar.zst" /data/local/tmp/enzui-rootfs.tar.zst || failed "Copying to the phone failed"
+  q "${ADB[@]}" push "$PAYLOAD/rootfs.tar.zst" /data/local/tmp/enzimos-rootfs.tar.zst || failed "Copying to the phone failed"
   run_root <<'EOF' || failed "Installing the shell and apps failed"
 say "· Unpacking"
 # (running apps keep their old binaries until they restart; never written over in place)
-for p in phone-shell enzim-phoned enzim-browser; do pkill -x $p 2>/dev/null || true; done
-mkdir -p $R/root/.cache && mv -f /data/local/tmp/enzui-rootfs.tar.zst $R/root/.cache/enzui-rootfs.tar.zst
+for p in enzimos-mobile enzimos-phoned enzim-browser; do pkill -x $p 2>/dev/null || true; done
+mkdir -p $R/root/.cache && mv -f /data/local/tmp/enzimos-rootfs.tar.zst $R/root/.cache/enzimos-rootfs.tar.zst
 # Android's toybox tar can't read it: the chroot's tar unpacks (with the chroot's PATH: Android's
 # has no zstd for tar to run)
 # (--no-overwrite-dir: the bundle's directories never change the modes of the chroot's own, and its /
 # stays readable to the Android app: the compositor reads the keyboard maps there)
-chroot $R /usr/bin/env -i PATH=/usr/bin tar --zstd --no-overwrite-dir -xf /root/.cache/enzui-rootfs.tar.zst -C / && rm -f $R/root/.cache/enzui-rootfs.tar.zst
+chroot $R /usr/bin/env -i PATH=/usr/bin tar --zstd --no-overwrite-dir -xf /root/.cache/enzimos-rootfs.tar.zst -C / && rm -f $R/root/.cache/enzimos-rootfs.tar.zst
 chmod 755 $R
+# (a phone from before the enzimos names: its users, folders and state move to them first)
+[ -x $R/usr/local/lib/enzimos-mobile/rename-from-enzui.sh ] && chroot $R /usr/local/lib/enzimos-mobile/rename-from-enzui.sh
 # the browser's engine in /usr/local/lib; its unsandboxed-engine setup (no user / PID namespaces on
-# Android kernels): the container marker and the unprivileged `enzweb` user (uid 5901, outside
+# Android kernels): the container marker and the unprivileged `enzimweb` user (uid 5901, outside
 # Android's ranges) it runs as (its keyring: oo7 on its bus, enzim-browser-launch)
 [ -f $R/etc/ld.so.conf.d/usr-local.conf ] || echo /usr/local/lib > $R/etc/ld.so.conf.d/usr-local.conf
 chroot $R /usr/bin/ldconfig
@@ -913,18 +919,18 @@ chroot $R /usr/bin/update-desktop-database -q /usr/share/applications 2>/dev/nul
 # (the enzim icon theme made the default: GSettings reads the compiled schemas)
 chroot $R /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 if [ -x $R/usr/local/bin/enzim-browser ]; then
-  [ -f $R/run/.containerenv ] || { mkdir -p $R/run; echo 'engine="enzui-phone-chroot"' > $R/run/.containerenv; chmod 644 $R/run/.containerenv; }
-  grep -q ^enzweb: $R/etc/passwd || chroot $R /usr/bin/useradd -u 5901 -U -m -s /usr/bin/nologin enzweb
+  [ -f $R/run/.containerenv ] || { mkdir -p $R/run; echo 'engine="enzimos-mobile-chroot"' > $R/run/.containerenv; chmod 644 $R/run/.containerenv; }
+  grep -q ^enzimweb: $R/etc/passwd || chroot $R /usr/bin/useradd -u 5901 -U -m -s /usr/bin/nologin enzimweb
 fi
-# the ordinary user the enzim apps run as (enzui-app-launch, their .desktop Exec; docs/SECURITY.md):
-# uid 5900 (below Android's app range, so netd lets it use the network as it does enzweb), in
+# the ordinary user the enzim apps run as (enzimos-app-launch, their .desktop Exec; docs/SECURITY.md):
+# uid 5900 (below Android's app range, so netd lets it use the network as it does enzimweb), in
 # Android's readproc (all of /proc), inet and media_rw (the folder behind shared storage) groups.
 # Its shared folders are linked at boot (magisk_module/link-storage.sh)
 for g in readproc:3009 inet:3003 media_rw:1023; do
   chroot $R /usr/bin/getent group ${g#*:} >/dev/null || chroot $R /usr/bin/groupadd -g ${g#*:} ${g%:*}
 done
-grep -q ^enzui: $R/etc/passwd || chroot $R /usr/bin/useradd -u 5900 -U -m -s /usr/bin/bash -G readproc,inet,media_rw enzui
-say "✓ Shell, phone service and $(ls $R/usr/share/applications/ | grep -cE '^(io.github.enzui|org.enzim)') enzim apps"
+grep -q ^enzimos: $R/etc/passwd || chroot $R /usr/bin/useradd -u 5900 -U -m -s /usr/bin/bash -G readproc,inet,media_rw enzimos
+say "✓ Shell, phone service and $(ls $R/usr/share/applications/ | grep -cE '^dev[.]enzim[.]') enzim apps"
 EOF
 }
 
@@ -939,7 +945,7 @@ step_restart() {
   # enzUI starts a little after Android (the first time, it sets itself up first)
   info "Waiting for enzUI to start"
   local i=0
-  until "${ADB[@]}" shell "pidof phone-shell" >/dev/null 2>&1; do
+  until "${ADB[@]}" shell "pidof enzimos-mobile" >/dev/null 2>&1; do
     i=$((i + 1)); [ $i -gt 60 ] && { warn "enzUI hasn't started after 2 minutes"; return 0; }; sleep 2
   done
   sleep 3
@@ -954,7 +960,7 @@ step_verify() {
 good() { say "✓ \$*"; }
 bad_() { say "✗ \$*"; bad=1; }
 bad=0
-[ -d /data/adb/modules/enzui-mobile-os ] && good "Magisk module" || bad_ "Magisk module missing (run: install.sh module)"
+[ -d /data/adb/modules/enzimos-mobile ] && good "Magisk module" || bad_ "Magisk module missing (run: install.sh module)"
 pm path dev.enzim.mobile >/dev/null 2>&1 && good "enzUI app" || bad_ "enzUI app missing (run: install.sh module)"
 u=\$(pm list packages -U dev.enzim.mobile | sed -n 's/.*uid:\([0-9]*\).*/\1/p' | head -1)
 [ "\$($MAGISK --sqlite "SELECT policy FROM policies WHERE uid=\$u" 2>/dev/null)" = policy=2 ] && good "Root for the enzUI app" || bad_ "Magisk doesn't allow the enzUI app root (run: install.sh module)"
@@ -964,27 +970,27 @@ cmd role get-role-holders android.app.role.SMS 2>/dev/null | grep -q dev.enzim.m
 missing=""
 for p in $req; do chroot \$R /usr/bin/pacman -Qq \$p >/dev/null 2>&1 || missing="\$missing \$p"; done
 [ -d \$R/usr ] && [ -z "\$missing" ] && good "Linux system and packages" || bad_ "Linux packages missing:\$missing (run: install.sh packages)"
-if [ -f \$R/opt/enzui/gpu.env ]; then
-  st=\$(cat \$R/opt/enzui/gpu.status 2>/dev/null)
-  d=\$(sed -n 's/^ENZ_GPU_DRIVER=//p' \$R/opt/enzui/gpu.env)
+if [ -f \$R/opt/enzimos-mobile/gpu.env ]; then
+  st=\$(cat \$R/opt/enzimos-mobile/gpu.status 2>/dev/null)
+  d=\$(sed -n 's/^ENZ_GPU_DRIVER=//p' \$R/opt/enzimos-mobile/gpu.env)
   [ "\$st" = gpu ] && good "Graphics driver: \$d" || say "! Graphics: \$d (software rendering)"
 else
   bad_ "No graphics driver picked (run: install.sh gpu)"
 fi
-if grep -q '^\[$MOBILE_REPO\]' \$R/etc/pacman.conf && chroot \$R /usr/bin/pacman -Q enzui-mobile >/dev/null 2>&1; then
+if grep -q '^\[$MOBILE_REPO\]' \$R/etc/pacman.conf && chroot \$R /usr/bin/pacman -Q enzimos-mobile-system >/dev/null 2>&1; then
   good "enzUI from the $MOBILE_REPO repository (updates: Settings → System update)"
 else
-  say "! enzUI isn't from the $MOBILE_REPO repository: Settings can't update it (run: install.sh repo, then enzui)"
+  say "! enzUI isn't from the $MOBILE_REPO repository: Settings can't update it (run: install.sh repo, then system)"
 fi
-ok_bins=1; for b in phone-shell enzim-phoned enzui-confine; do [ -x \$R/usr/local/bin/\$b ] || ok_bins=0; done
+ok_bins=1; for b in enzimos-mobile enzimos-phoned enzimos-confine; do [ -x \$R/usr/local/bin/\$b ] || ok_bins=0; done
 [ -f \$R/usr/share/dbus-1/services/dev.enzim.Phone1.service ] || ok_bins=0
-apps=\$(ls \$R/usr/share/applications/ | grep -cE '^(io.github.enzui|org.enzim)')
-[ \$ok_bins = 1 ] && [ "\$apps" -gt 0 ] && good "Shell, phone service and \$apps enzim apps" || bad_ "Shell, decoder launcher or apps missing (run: install.sh enzui)"
-# the apps run as the ordinary user (enzui-app-launch; without it or the user they run as root)
-if [ -x \$R/usr/local/bin/enzui-app-launch ] && grep -q '^enzui:' \$R/etc/passwd; then
-  [ -e \$R/etc/enzui/apps-as-root ] && say "! The apps run as root (/etc/enzui/apps-as-root is set)" || good "The apps run as the ordinary user enzui"
+apps=\$(ls \$R/usr/share/applications/ | grep -cE '^dev[.]enzim[.]')
+[ \$ok_bins = 1 ] && [ "\$apps" -gt 0 ] && good "Shell, phone service and \$apps enzim apps" || bad_ "Shell, decoder launcher or apps missing (run: install.sh system)"
+# the apps run as the ordinary user (enzimos-app-launch; without it or the user they run as root)
+if [ -x \$R/usr/local/bin/enzimos-app-launch ] && grep -q '^enzimos:' \$R/etc/passwd; then
+  [ -e \$R/etc/enzimos/apps-as-root ] && say "! The apps run as root (/etc/enzimos/apps-as-root is set)" || good "The apps run as the ordinary user enzimos"
 else
-  bad_ "The apps' user or launcher is missing (run: install.sh enzui)"
+  bad_ "The apps' user or launcher is missing (run: install.sh system)"
 fi
 # Android's own system updates (they replace the boot image and Magisk's root with it)
 if pm list packages -e 2>/dev/null | grep -qx 'package:org.lineageos.updater'; then
@@ -993,10 +999,10 @@ fi
 # saved passwords: oo7, encrypted (gnome-keyring's plain-text keyring is gone)
 if chroot \$R /usr/bin/pacman -Qq gnome-keyring >/dev/null 2>&1; then
   bad_ "gnome-keyring is still installed: saved passwords would be kept unencrypted (run: install.sh packages)"
-elif [ -x \$R/usr/local/bin/enzui-keyring ]; then
+elif [ -x \$R/usr/local/bin/enzimos-secrets ]; then
   good "Saved passwords are encrypted (oo7, unlocked by the phone's PIN)"
 else
-  bad_ "The keyring helper is missing (run: install.sh enzui)"
+  bad_ "The keyring helper is missing (run: install.sh system)"
 fi
 # every enzim program's libraries (an app with one missing doesn't start, and says nothing)
 miss=""
@@ -1008,7 +1014,7 @@ done
 [ -z "\$miss" ] && good "Every app has its libraries" || bad_ "Libraries missing for:\$miss (run: install.sh packages)"
 # the chroot's / readable to the Android app (the compositor reads the keyboard maps in it)
 [ "\$(stat -c %a \$R)" = 755 ] || bad_ "The Linux system's folder isn't readable to the enzUI app (mode \$(stat -c %a \$R); run: chmod 755 \$R as root)"
-pidof phone-shell >/dev/null && good "enzUI is running" || bad_ "enzUI isn't running (restart the phone; if it stays black, see docs/INSTALL.md → Troubleshooting)"
+pidof enzimos-mobile >/dev/null && good "enzUI is running" || bad_ "enzUI isn't running (restart the phone; if it stays black, see docs/INSTALL.md → Troubleshooting)"
 [ "\$(getenforce)" = Enforcing ] || say "! SELinux isn't enforcing"
 [ \$bad = 0 ] && echo "verify: complete" || echo "verify: incomplete"
 EOF
@@ -1016,10 +1022,10 @@ EOF
 
 # --- all ---------------------------------------------------------------------------------------
 # every step in order; finished ones are remembered on the phone, so a second run continues
-STATE=/data/local/tmp/enzui-install.done
+STATE=/data/local/tmp/enzimos-install.done
 done_step() { "${ADB[@]}" shell "grep -qx $1 $STATE 2>/dev/null"; }
 mark_step() { [ $DRY = 1 ] || "${ADB[@]}" shell "echo $1 >> $STATE"; }
-NAMES=(x check root rootfs packages gpu module enzui restart verify)
+NAMES=(x check root rootfs packages gpu module system restart verify)
 # a finished step's result still there (quick checks on the phone)
 still_done() {
   local t
@@ -1027,9 +1033,9 @@ still_done() {
     root) find_su && { ! magisk_present || magisk_ready; }; return;;
     rootfs) t="test -d $R/usr";;
     packages) t="test -f $R/opt/turnip/usr/lib/libvulkan_freedreno.so";;
-    gpu) t="test -f $R/opt/enzui/gpu.env";;
-    module) t="test -d /data/adb/modules/enzui-mobile-os && ! test -f /data/adb/modules/enzui-mobile-os/remove && pm path dev.enzim.mobile >/dev/null && ! pm list packages -d 2>/dev/null | grep -q compositorapp";;
-    enzui) t="test -x $R/usr/local/bin/phone-shell";;
+    gpu) t="test -f $R/opt/enzimos-mobile/gpu.env";;
+    module) t="test -d /data/adb/modules/enzimos-mobile && ! test -f /data/adb/modules/enzimos-mobile/remove && pm path dev.enzim.mobile >/dev/null && ! pm list packages -d 2>/dev/null | grep -q compositorapp";;
+    system) t="test -x $R/usr/local/bin/enzimos-mobile";;
     *) return 0;;
   esac
   find_su >/dev/null 2>&1 || return 1
@@ -1044,7 +1050,7 @@ restore_stayon() {
   "${ADB[@]}" shell "settings put global stay_on_while_plugged_in $STAYON" >/dev/null 2>&1 || true
 }
 run_all() {
-  echo "enzUI Mobile OS installer. Log: $LOG"
+  echo "enzimOS Mobile installer. Log: $LOG"
   if [ $DRY = 0 ]; then
     STAYON=$("${ADB[@]}" shell settings get global stay_on_while_plugged_in 2>/dev/null | tr -d '\r')
     [ "$STAYON" = null ] && STAYON=0
@@ -1069,7 +1075,7 @@ run_all() {
     if done_step $st && still_done $st; then printf '\n[%s/%s] %s: done before\n' $i $TOTAL "${TITLES[$i]}"; continue; fi
     # a Linux system already on the phone (an earlier install): kept, not replaced; an unfinished one
     # (an unpack that was interrupted: no completion mark, no packages) is unpacked again
-    if [ $st = rootfs ] && "${ADB[@]}" shell "$SU -c 'test -f $R/.enzui-rootfs-complete || test -x $R/usr/local/bin/phone-shell || test -f $R/opt/turnip/usr/lib/libvulkan_freedreno.so'" 2>/dev/null; then
+    if [ $st = rootfs ] && "${ADB[@]}" shell "$SU -c 'test -f $R/.enzimos-rootfs-complete || test -x $R/usr/local/bin/enzimos-mobile || test -f $R/opt/turnip/usr/lib/libvulkan_freedreno.so'" 2>/dev/null; then
       printf '\n[%s/%s] %s: already on the phone, kept\n' $i $TOTAL "${TITLES[$i]}"; mark_step rootfs; continue
     fi
     "step_$st"
@@ -1109,7 +1115,7 @@ case $STEP in
   packages) ensure_root; step_packages;;
   gpu) ensure_root; step_gpu;;
   module) ensure_root; step_module;;
-  enzui) ensure_root; step_enzui;;
+  system) ensure_root; step_system;;
   repo) ensure_root || die "No root: run the root step first ($0 root)."; add_mobile_repo;;
   verify) step_verify;;
   all) run_all;;

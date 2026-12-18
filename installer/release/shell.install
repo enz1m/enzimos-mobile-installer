@@ -1,12 +1,12 @@
-# enzui-mobile-shell: the ordinary user the enzim apps run as (enzui-app-launch; docs/SECURITY.md):
+# enzimos-mobile-shell: the ordinary user the enzim apps run as (enzimos-app-launch; docs/SECURITY.md):
 # uid 5900 (below Android's app range, so netd lets it use the network), in Android's readproc
 # (all of /proc), inet and media_rw (the folder behind shared storage) groups. Its shared folders are
 # linked at boot (the Magisk module's link-storage.sh)
-_enzui_user() {
+_apps_user() {
   for g in readproc:3009 inet:3003 media_rw:1023; do
     getent group "${g#*:}" >/dev/null || groupadd -g "${g#*:}" "${g%:*}"
   done
-  getent passwd enzui >/dev/null || useradd -u 5900 -U -m -s /usr/bin/bash -G readproc,inet,media_rw enzui
+  getent passwd enzimos >/dev/null || useradd -u 5900 -U -m -s /usr/bin/bash -G readproc,inet,media_rw enzimos
 }
 # System folders root's again: archives unpacked as root before enzUI came as packages (the GPU
 # drivers, the browser's engine) kept their builder's uid, which is the chroot's first user (alarm)
@@ -20,5 +20,7 @@ _lock_default_accounts() {
     getent shadow "$u" | cut -d: -f2 | grep -q '^[!*]' || passwd -l "$u" >/dev/null 2>&1 || true
   done
 }
-post_install() { _lock_default_accounts; _enzui_user; _root_owned; }
-post_upgrade() { _lock_default_accounts; _enzui_user; _root_owned; }
+# A phone from before the enzimos names: its users, folders and state move to them first
+_rename() { [ -x /usr/local/lib/enzimos-mobile/rename-from-enzui.sh ] && /usr/local/lib/enzimos-mobile/rename-from-enzui.sh; }
+post_install() { _rename; _lock_default_accounts; _apps_user; _root_owned; }
+post_upgrade() { _rename; _lock_default_accounts; _apps_user; _root_owned; }

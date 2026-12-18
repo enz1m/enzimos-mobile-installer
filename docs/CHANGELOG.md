@@ -1,8 +1,9 @@
 # Changelog
 
-What enzUI Mobile OS can do, by area. Add one line per user-visible change; newest at the top of each area.
+What enzimOS Mobile can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- The system takes the enzimos names: the shell `enzimos-mobile`, the phone service `enzimos-phoned`, the helpers `enzimos-*`, the apps' user `enzimos` and the browser's `enzimweb`, `/etc/enzimos` and `/opt`, `/usr/local/lib` and `/usr/local/share/enzimos-mobile`, the packages `enzimos-mobile-*` (all of it: `enzimos-mobile-system`) and the Magisk module `enzimos-mobile`. The phone's own Flatpak remote is `enzim-mobile` (collection `dev.enzim.MobileApps`). The update that brings them moves the users, folders, settings, the module and the Flatpak apps, and keeps Android's own apps switched off.
 - The apps, services and windows use the project's dev.enzim names (`dev.enzim.Files`, the phone service `dev.enzim.Phone1`, the shell's `dev.enzim.Shell1` and `dev.enzim.Share1`), and the apps' programs are `enzim-<app>`. The next system update moves each app's Flatpak, data folders and settings to the new names and removes the old Flatpak.
 - Desktop mode follows the desktop's names: `enzimos-shell`, `enzimos-lock` (PAM service `enzimos-lock`) and the compositor in `/opt/enzimos-hyprland`. A compositor installed under the old path keeps working until it is reinstalled.
 - With the screen off, the compositor waits for screen, call, USB and Wayland events. The audio bridge sleeps until audio resumes.
@@ -39,7 +40,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   instead of a retired picture. Updating the desktop shell works while it runs, and the desktop
   compositor builds at the shell's current pins (an upstream fix already in them is no longer patched in).
 - **Store opens after the app's move to `dev.enzim.mobile`**: the session bus, PulseAudio, the
-  portals and enzim-phoned outlive the shell and kept the old package's shared folder (deleted with
+  portals and enzimos-phoned outlive the shell and kept the old package's shared folder (deleted with
   it): Store, which starts through the session bus for Flatpak, found no compositor. Each shell start
   now stops the Linux processes whose `/androidcache` isn't the shared folder, and they start again.
 - **Sound after PulseAudio is stopped**: its microphone FIFOs left behind kept a new PulseAudio from
@@ -63,16 +64,16 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   and cursor); GTK had asked for a "gnome" icon theme no runtime has and showed placeholders.
 - **Child processes are reaped again on Android kernels with half of pidfd**: kernels that carry
   `pidfd_open` but not `waitid(P_PIDFD)` made GLib lose every child's exit (status -1: Flatpak's
-  Spawn portal always failed). The kernel shim (`enzui-mobile-flatpak`) reports `pidfd_open` as
+  Spawn portal always failed). The kernel shim (`enzimos-mobile-flatpak`) reports `pidfd_open` as
   missing there, as on kernels before 5.3; newer kernels are left alone.
 - **Flatpak apps on the GPU, with the desktop's portals**: on Adreno phones Store's apps draw with
-  Turnip through `org.freedesktop.Platform.GL.enzui-turnip`, a GL extension from enzimOS Mobile's
+  Turnip through `org.freedesktop.Platform.GL.enzimos-turnip`, a GL extension from enzimOS Mobile's
   Flatpak channel that the launcher installs for every runtime branch in use (Flathub's Mesa can't
   reach a KGSL GPU). The document portal (files shared with a sandbox) and the settings portal
   (dark style, accent, fonts) work in the sandboxes too: FUSE opens for the user, and bubblewrap
   sets a sandbox up as the user with only the capabilities it needs.
 - **Flatpak apps run**: apps from Flathub (Store) work on the phone's kernel, which has none of the
-  namespaces Flatpak needs from it: bubblewrap patched for Android kernels (`enzui-mobile-flatpak`,
+  namespaces Flatpak needs from it: bubblewrap patched for Android kernels (`enzimos-mobile-flatpak`,
   setuid, the sandbox set up with the user's own file permissions) and statx's mount ID filled in
   for kernels before 5.8. Store's apps show on Home and run as the ordinary user. Settings → System
   update covers the system; the enzim apps move to Store as Flatpaks (until then their updates come
@@ -135,7 +136,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - **The browser paints pages on the GPU on Mali phones**: WebKit's GPU process draws into buffers the
   browser's window shows without copies, which needs GL that shares them (dma-bufs); MaliSX2's GL
   doesn't, so where MaliSX2 is the driver the installer also tests Venus and names it for the browser
-  (`/opt/enzui/gpu-share.env`, its launcher). Venus gained what that takes: the Venus server makes
+  (`/opt/enzimos-mobile/gpu-share.env`, its launcher). Venus gained what that takes: the Venus server makes
   shareable images on Android buffers where Arm's driver exports no dma-buf, imports dma-bufs a client
   sends it, and the client emulates sync-file semaphores (a third patch in `tools/venus/mesa-patches`).
   On a Mali-G78, scrolling a Wikipedia article: ~35 → ~78 fps, the web process ~70 % → ~38 % of a core.
@@ -232,26 +233,26 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - **Saved passwords are encrypted: oo7 replaces gnome-keyring** (as on the PC's enzimOS). Mail, Chats
   and the browser keep their passwords in oo7's encrypted keyring, unlocked without a prompt with a
   random password that Android's credential-encrypted storage holds (opened by the PIN after a
-  reboot; the PIN itself is never kept). The shell starts it as `enzui` once Android is unlocked
-  (`enzui-keyring`); the browser and desktop mode get their own. gnome-keyring's plain-text,
+  reboot; the PIN itself is never kept). The shell starts it as `enzimos` once Android is unlocked
+  (`enzimos-secrets`); the browser and desktop mode get their own. gnome-keyring's plain-text,
   empty-password keyrings are moved over and deleted (`install.sh packages` removes gnome-keyring).
 - **Terminal and Store run as the ordinary user too; `sudo` asks on screen.** Terminal's shell is
-  `enzui`'s; `sudo <command>` (`enzui-sudo`, `/usr/local/bin/sudo`) shows the command and the app that
+  `enzimos`'s; `sudo <command>` (`enzimos-sudo`, `/usr/local/bin/sudo`) shows the command and the app that
   asks in a full-screen prompt ("Run as administrator" / "Cancel", every time, never while locked or
   in a call), and only then the phone service runs it as root on the same terminal (Ctrl-C passed on,
   exit status returned). Store installs into the user's own Flatpak installation (Flathub added from
   root's on its first start). The hardware bridge refuses uid 5900 (only root and the app); `phoned`
   checks that the prompts come from the real system UI. Files: a shared folder's trash is its hidden
   `.Trash-5900` and the Trash page lists it; trashed folders can be deleted for good.
-- **The apps run as an ordinary user** (`enzui`, uid 5900) instead of root (docs/SECURITY.md): Files,
+- **The apps run as an ordinary user** (`enzimos`, uid 5900) instead of root (docs/SECURITY.md): Files,
   Photos, Music, Video, Reader, Text, Mail, Chats, Calendar, Calculator, Task Manager and Remote start
-  through `enzui-app-launch` (their `.desktop` Exec): no capabilities, `no_new_privs`, their own home
-  (`/home/enzui`, the shared folders bound from the folder behind Android's FUSE view) and no reach to
+  through `enzimos-app-launch` (their `.desktop` Exec): no capabilities, `no_new_privs`, their own home
+  (`/home/enzimos`, the shared folders bound from the folder behind Android's FUSE view) and no reach to
   the hardware bridge. A bug in an app's parsers is no longer root on the phone. Terminal and Store
-  keep root; the browser runs as `enzweb` as before. Way back: `/etc/enzui/apps-as-root`. Also: the
+  keep root; the browser runs as `enzimweb` as before. Way back: `/etc/enzimos/apps-as-root`. Also: the
   compositor's shared folder is sticky, and `phoned` trusts the system UI only as root.
 - **Security groundwork** (docs/SECURITY.md): the installer takes adb's root back after a finished
-  install (`--keep-adb-root` keeps it on dev phones); it creates the ordinary user `enzui` (uid 5900;
+  install (`--keep-adb-root` keeps it on dev phones); it creates the ordinary user `enzimos` (uid 5900;
   readproc, inet, media_rw) that the shell is to run as; measured what an ordinary user can reach
   (shared storage only through `/data/media/0`, not FUSE).
 - Installer: web pages get real fonts (`ttf-croscore`: serif, and Arial / Times / Courier stand-ins)
@@ -273,7 +274,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   line). Android's own Settings app is hidden behind the shell, so there was no way to turn it off,
   and the installer needs it off (after a reboot Android keeps adb locked until the PIN is typed).
 - Installing: the `gpu` step tries every driver that can work on the phone's GPU family with a real GPU
-  test, not a device listing (`enz-vkprobe`, `tools/gpu-probe`: a compute shader run and checked), in
+  test, not a device listing (`enzimos-vkprobe`, `tools/gpu-probe`: a compute shader run and checked), in
   the order `installer/gpu/prefer.tsv` gives a known GPU, then the rest of `installer/gpu/drivers.tsv`,
   then Lavapipe. New drivers: Turnip from Mesa main and a Mesa 25.0 Turnip (cross-built,
   `tools/turnip/cross-build.sh`), the Banners-Turnip glibc builds for Adreno 8xx, 710-722, 8 Gen 2 One UI
@@ -320,7 +321,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   `./installer/install.sh all`, resumable. New steps: `root` (Magisk from a clean LineageOS with Rooted
   debugging: the phone's own boot image patched by Magisk's script, backed up first, written after asking) and
   `gpu` (detects the Adreno, keeps the first Vulkan driver that works — Turnip, Turnip from Mesa main, Lavapipe —
-  in `/opt/enzui/gpu.env`, which the shell launcher and the desktop session read). Fixed: a comment in the
+  in `/opt/enzimos-mobile/gpu.env`, which the shell launcher and the desktop session read). Fixed: a comment in the
   `packages` step ran `pacman -Scc` on the installing computer.
 - The folder the phone shares with Linux (its sockets, audio / camera pipes, the desktop frame, icons) moved out of
   the app's cache folder, which Android empties when storage runs low: on a nearly full phone the compositor's
@@ -391,11 +392,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   monitor. DisplayLink's driver runs in the chroot with our libevdi stand-in (`tools/displaylink/`).
 - Secret Service for Mail / Chats: gnome-keyring (D-Bus activated) with an empty-password login keyring;
   KWallet's ksecretd kept off the name. Installer: package list, keyring, kwalletrc.
-  The browser (enzweb, private bus) gets its own: its password manager works (keyring made by deploy_enzim_app.sh).
+  The browser (enzimweb, private bus) gets its own: its password manager works (keyring made by deploy_enzim_app.sh).
 - Files → Network discovery: the shell supervisor starts a system D-Bus and avahi-daemon (browsing only,
   `disable-publishing=yes`) when they aren't running. Installer sets the Avahi config; `avahi` in packages.
 - Installer: the package cache is really emptied (`pacman -Scc --noconfirm` kept it); the phone's ~300 MB freed.
-- Module `service.sh` installed on the dev phone (no second, unsupervised phone-shell at boot).
+- Module `service.sh` installed on the dev phone (no second, unsupervised enzimos-mobile at boot).
 - Fixed: calls showed Android's own call screen. CompositorApp never qualified for the Dialer role (no
   DIAL activity), so the boot grant failed silently; a `DialActivity` alias now takes DIAL / `tel:` (opens
   the Phone keypad, never calls) and enzUI's call screen (`EnzInCallService`) handles calls.
@@ -413,11 +414,11 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
 - Builds no longer depend on one machine: forks found beside the checkout, icons vendored, toolchain in
   `~/.cache/enzui-mobile-build`, NDK from `local.properties`.
 - Boot animation "Powered by enzimOS" (Magisk module; `tools/bootanim/`).
-- Installer: `installer/install.sh` (check / rootfs / packages / module / enzui / verify).
+- Installer: `installer/install.sh` (check / rootfs / packages / module / system / verify).
 - Magisk module: Home / Dialer / SMS / notification-listener roles, permissions, SELinux rules (stays
   Enforcing), Android storage linked into the Linux home, stock launcher and UI apps disabled
   (restored by uninstall).
-- phone-shell runs under a restart supervisor; app lifecycle: background apps are suspended
+- enzimos-mobile runs under a restart supervisor; app lifecycle: background apps are suspended
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
@@ -521,17 +522,17 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   server's copy wins. Fields the phone has no place for (groups, attendees, a full-size photo) are
   kept as the server had them. Contacts or calendars can be turned off per account; removing an
   account removes what it synced from the phone. The password stays in the keyring. A separate
-  service, `enzui-dav`.
+  service, `enzimos-dav`.
 - **Quick Share with Android phones**: Android phones on the network (Pixel and others with Quick
   Share) see this phone in their share sheet; a file they send arrives as a notification with its
   PIN and Accept / Decline, and is saved in Downloads. The share sheet sends to the Android phones it
   sees (*To <phone>*), waking their Quick Share over Bluetooth LE while it is open. Settings → Phone
   Link → Nearby sharing turns it off (the service then stops: nothing is visible). A separate
-  service, `enzui-quickshare`, built on rquickshare's protocol library (GPL-3.0, like the service).
+  service, `enzimos-quickshare`, built on rquickshare's protocol library (GPL-3.0, like the service).
 - **Nearby sharing (LocalSend)**: phones and computers running LocalSend on the network show in the
   share sheet (*To <device>*); files they offer arrive as a notification with Accept / Decline and
   are saved in Downloads. Settings → Phone Link → Nearby sharing turns offers off. Part of
-  `enzui-link` (UDP multicast and HTTPS on port 53317, its own self-signed certificate).
+  `enzimos-link` (UDP multicast and HTTPS on port 53317, its own self-signed certificate).
 - **Recorder**: voice memos into Documents → Recordings (Opus), each with its transcript (Whisper on
   the phone, the keyboard's language), to play or delete.
 - **Reminders**: things to do, with a time (in an hour, this evening, tomorrow morning) or none; a
@@ -565,7 +566,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   morning) or a limit of 80% or 90%.
 - **Collect logs** (Settings → About): Android's and the Linux side's logs and versions in one
   archive in Documents → enzimOS logs, for a bug report; nothing is sent by itself.
-- **Phone Link with enzimOS computers** (Settings → Phone Link; `enzui-link`, a service of its own):
+- **Phone Link with enzimOS computers** (Settings → Phone Link; `enzimos-link`, a service of its own):
   pair with the desktop's Phone Link (found on the network, by address, or its pairing code; the
   six-digit code compared on both sides, the computer's certificate pinned), then per computer: the
   phone's notifications on the computer with their buttons and replies, the battery, the clipboard
@@ -575,7 +576,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   strip while you speak, and the text is typed when you tap ✓ or stop speaking for about a second. The
   desktop's resident streaming recogniser (Kroko Community 64-L, Silero VAD) runs on the phone,
   loaded when the keyboard first opens, and gets the microphone from the shell; Whisper stays for
-  other languages and until it has loaded (`enzui-mobile-ai`, models in `enzui-mobile-ai-kroko`).
+  other languages and until it has loaded (`enzimos-mobile-ai`, models in `enzimos-mobile-ai-kroko`).
 - **Voice typing types into the shell's own fields**: dictated text in Search, a notification's
   reply and the share sheet was dropped (the "Listening" strip vanished with nothing typed); it now
   goes into the field directly.
@@ -583,7 +584,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   too) into text, on the phone, to copy or share on.
 - **Voice typing, on the phone**: a microphone in the keyboard's suggestion strip types what you
   say, recognised by Whisper on the phone with enzimOS's local inference service (the desktop's
-  own, `enzui-mobile-ai`; docs/AI.md). A take ends with ✓ or by itself in the pause after you
+  own, `enzimos-mobile-ai`; docs/AI.md). A take ends with ✓ or by itself in the pause after you
   speak; the language is detected. Never in password fields; Settings → Keyboard → Voice typing.
 - **Screen recording**: Control Center's Record tile (add it in Settings → Control Center) asks
   what sound goes with the picture (none, the microphone, the phone's audio), counts down in the
@@ -702,7 +703,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   takes it back, and that word is never corrected again), glide typing (slide across the letters;
   a trail follows the finger and the strip offers the other readings), auto capitals at a sentence's
   start and a picked word's space giving way to punctuation. Predictions come from the new
-  `enz-keyboard` engine (crates/enz-keyboard): 24 languages' dictionaries (AOSP word lists and
+  `shell-keyboard` engine (crates/shell-keyboard): 24 languages' dictionaries (AOSP word lists and
   Tatoeba word pairs), a touch model that knows where each tap landed on the keys, several languages
   ranked together (English and German: "fuer" → für), and what the user types learned on the phone
   (never in password fields). Suggestions and autocorrect need the app's text field
@@ -737,7 +738,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   ringtone. The HUD shows which volume it is (the ringer's has a ring / vibrate / silent button) and
   "…" opens it out into Media, Ring, Alerts and Alarm sliders side by side (Call in a call).
 - **Desktop portals**: the shell answers xdg-desktop-portal for the Linux apps
-  (`XDG_CURRENT_DESKTOP=enzUI-phone`): a file chooser (open, open several, folders, save, save several;
+  (`XDG_CURRENT_DESKTOP=enzimOS-mobile`): a file chooser (open, open several, folders, save, save several;
   a full window over the app, run as the apps' user, a tap opens a folder), Settings (light / dark and
   the accent for GTK, Qt and other non-enzUI apps), Access (the full-screen permission prompt with the
   request's own words), AppChooser (the app used before, else the first offered) and Email (Mail).
@@ -911,8 +912,8 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   sign-in answering the Android app that started it, which gets it even when other apps share the
   scheme), `intent:` and `market:` links. As on Android, a web link goes to an app only when the app
   is verified (or approved) for its domain. The browser hands such navigations on (the engine stops
-  them) over the shell's link socket, `/tmp/enzui-open-link.sock` (it runs on its own bus); its call,
-  text and mail links go there too, to Phone, Messages and Mail. Other apps use `enzui-android-open`
+  them) over the shell's link socket, `/tmp/enzimos-open-link.sock` (it runs on its own bus); its call,
+  text and mail links go there too, to Phone, Messages and Mail. Other apps use `enzimos-android-open`
   (also the desktop entry for `intent:` / `market:`) or the phone service's
   `dev.enzim.Phone1.AndroidApps` (API 1.6). Tested with an Android app's sign-in round trip.
 - **Android apps open things in the Linux apps**: enzUI is the default for what Android apps open:
@@ -933,7 +934,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   to the GPU (DMA-BUF, no copies; CPU fallback); touch,
   scroll, Back, keyboard and text; pairing code with lockout, LAN discovery.
 - Calls, SMS (default SMS app, dual SIM, MMS receive), contacts, call log through Android.
-- `enzim-phoned` (dev.enzim.Phone1, API 1.5): texts, calls, contacts, SIMs, location, sensors, camera,
+- `enzimos-phoned` (dev.enzim.Phone1, API 1.5): texts, calls, contacts, SIMs, location, sensors, camera,
   microphone, recording, for Linux apps, with per-app consent (Chats has a system grant for texts).
 - Android apps: install (F-Droid / Aurora / files), manage, open inside the shell's frame; their
   notifications mirrored.
@@ -947,7 +948,7 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   Reader and Remote come from enzimOS Mobile's Flatpak channel (`enzimos-mobile`, alpha) and update
   in Store, which lists them under enzim Apps; Files, Terminal, Task Manager, Store and the browser
   stay system packages (a sandbox would take what they are for). The installer and the next system
-  update install them and move each app's data into its Flatpak folder (`enzui-flatpak-apps`); an app
+  update install them and move each app's data into its Flatpak folder (`enzimos-flatpak-apps`); an app
   whose Flatpak can't be installed yet stays as it was. In the sandbox the apps keep the phone's
   theme and font, their stored passwords, the hardware video decoder (Videos, Music, Photos) and
   their phone permissions (Chats' texts, Calendar's calendars).
@@ -1011,14 +1012,14 @@ What enzUI Mobile OS can do, by area. Add one line per user-visible change; newe
   that click's one-time token.
 - Fixed: the browser's PDF viewer failed every PDF as "damaged" and Photos failed videos (duration,
   thumbnails, edits) and HEIC / AVIF / RAW files: their helpers ran in bubblewrap, which can't start on
-  the phone's kernel. They now run without it there, under the same resource limits (browser: as `enzweb`).
+  the phone's kernel. They now run without it there, under the same resource limits (browser: as `enzimweb`).
 - Browser: a tab opened only for a download is saved as a new tab, so restoring the session no longer
   downloads the file again.
 - **Browser** (enzim Browser, WPE WebKit 2.55 cross-built for the phone): pages load, scroll by touch and
   follow the system theme. Phone layout: the address bar on top (site identity, bookmark star, page tools
   folded behind one button), tabs / back / forward / reload / assistant / downloads / menu in a bottom bar;
   Back closes the top panel, then goes back in history, then leaves to Home. It runs as an unprivileged
-  `enzweb` user on its own session bus (the kernel cannot host WebKit's bubblewrap sandbox).
+  `enzimweb` user on its own session bus (the kernel cannot host WebKit's bubblewrap sandbox).
 - Browser: sharp pages (WebKit now renders at the screen's density, not 1x stretched); mobile sites by
   default with a per-site "Desktop site" switch in the menu; a tab switcher of page cards (two columns,
   tap / ✕ / swipe away / long-press menu) with the tab count on its button; pull down at the top of a

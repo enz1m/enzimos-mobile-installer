@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # test_enzui_app.sh <app dir> [filter]: cross-build an enzim app's unit tests (as build_enzui_app.sh
 # builds the app) and run them in the phone's chroot, as root by default. The apps themselves run as
-# enzui (ENZ_TEST_USER=enzui; its shared folders are other mounts) and the browser as enzweb
-# (ENZ_TEST_USER=enzweb); ENZ_TEST_ENV="VAR=value …" passes variables (e.g. Files'
+# enzui (ENZ_TEST_USER=enzimos; its shared folders are other mounts) and the browser as enzimweb
+# (ENZ_TEST_USER=enzimweb); ENZ_TEST_ENV="VAR=value …" passes variables (e.g. Files'
 # ENZ_MOUNT_TRASH_DIR, with filter "a_bind_mounts --include-ignored"). Tests that read fixtures from
 # the source tree get them copied to the same path inside the chroot, removed afterwards.
 . "$(dirname "$0")/env.sh"

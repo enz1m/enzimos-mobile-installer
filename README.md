@@ -1,4 +1,4 @@
-# enzUI Mobile OS
+# enzimOS Mobile
 
 A Linux phone shell that runs on a rooted LineageOS / AOSP phone. LineageOS provides only the kernel,
 drivers and basic system services, a stripped-down Android underneath; its interface is switched off
@@ -20,10 +20,10 @@ completely. Everything you see is a native Wayland session built with enzUI.
 ```
  Android (LineageOS)                                Arch Linux ARM chroot (/data/local/tmp/chrootarch)
  ┌──────────────────────────────────────┐            ┌────────────────────────────────────────────┐
- │ CompositorApp (APK, priv-app)        │  Wayland   │ phone-shell   Home, App Library, Control    │
+ │ CompositorApp (APK, priv-app)        │  Wayland   │ enzimos-mobile   Home, App Library, Control    │
  │  Rust/Smithay compositor + GLES      │◀──────────▶│               Center, lock screen, keyboard, │
  │  Java: telephony, SMS, notifications,│  socket    │               Settings / Phone / Clock apps  │
- │  Wi-Fi, BT, audio, alarms, camera …  │            │ enzim-phoned  dev.enzim.Phone1 (D-Bus): texts,│
+ │  Wi-Fi, BT, audio, alarms, camera …  │            │ enzimos-phoned  dev.enzim.Phone1 (D-Bus): texts,│
  │  hardware bridge (JSON over a unix   │◀── bridge ─│               calls, contacts, SIMs for apps │
  │  socket) to the shell                │            │ enzim apps    Files, Text, Mail, Chats, …    │
  └──────────────────────────────────────┘            │ any Wayland app (Firefox, GTK, Qt, …)        │
@@ -32,16 +32,16 @@ completely. Everything you see is a native Wayland session built with enzUI.
 
 - **CompositorApp** ([enzimos-mobile-host](https://github.com/enz1m/enzimos-mobile-host)) is the Android home activity. Its Rust compositor
   draws every Wayland window, animates the shell's panels and routes touch and gestures; its Java side
-  talks to Android (calls, SMS, notifications, settings, alarms). It starts `phone-shell` in the chroot
+  talks to Android (calls, SMS, notifications, settings, alarms). It starts `enzimos-mobile` in the chroot
   under a restart supervisor.
-- **phone-shell** ([enzimos-mobile-shell](https://github.com/enz1m/enzimos-mobile-shell)) is the system UI, an `iced` / enzUI app with several windows (Home, status
+- **enzimos-mobile** ([enzimos-mobile-shell](https://github.com/enz1m/enzimos-mobile-shell)) is the system UI, an `iced` / enzUI app with several windows (Home, status
   and nav bars, App Library, Control Center, keyboard, switcher). The same binary runs the Settings,
   Phone and Clock apps (`--settings`, `--phone`, `--clock`).
-- **enzim-phoned** (`services/enzim-phone` in the shell repo) gives Linux apps the phone (texts, calls, contacts, SIMs,
+- **enzimos-phoned** (`services/enzimos-phone` in the shell repo) gives Linux apps the phone (texts, calls, contacts, SIMs,
   location, camera) over D-Bus, with per-app permission prompts, and runs `sudo` commands after an
   on-screen prompt.
 - **enzim apps** (their own repos, branch `enzimos-mobile`) are the enzimOS desktop apps adapted for the phone. They run as the ordinary
-  user `enzui` (`enzui-app-launch`); the shell, phoned and the compositor's helpers are root
+  user `enzimos` (`enzimos-app-launch`); the shell, phoned and the compositor's helpers are root
   (`docs/SECURITY.md`).
 - **enzUI / iced / Smithay / the WebKit adapter**: the phone changes are on each repo's `enzimos-mobile` branch.
 - **Desktop mode** (`desktop/displaylink/` here): with a DisplayLink dock and a monitor, the phone runs the

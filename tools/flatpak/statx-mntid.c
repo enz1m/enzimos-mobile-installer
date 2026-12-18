@@ -1,4 +1,4 @@
-/* libenzui-statx-mntid.so: statx(2) with the mount ID on kernels older than 5.8.
+/* libenzimos-statx-mntid.so: statx(2) with the mount ID on kernels older than 5.8.
  *
  * Flatpak (libglnx) won't install or open anything unless statx returns STATX_MNT_ID,
  * which Linux has only since 5.8; Android phones run older kernels. The same ID is in
@@ -13,7 +13,7 @@
  * Spawn portal, and with it glycin's image loaders, fail). Where waitid can't take a pidfd,
  * pidfd_open() says ENOSYS, as on any kernel before 5.3, and programs reap children the
  * classic way.
- * Preloaded in the phone's Linux system (/etc/ld.so.preload, enzui-mobile-flatpak). */
+ * Preloaded in the phone's Linux system (/etc/ld.so.preload, enzimos-mobile-flatpak). */
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>

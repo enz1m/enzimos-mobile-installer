@@ -1,14 +1,14 @@
 #!/bin/sh
-# /usr/local/lib/enzui/flatpak-as-apps-user <program>: Flatpak's per-user D-Bus services (its session
-# helper and portal) on the shell's session bus run as the apps' user, enzui, as the Flatpak apps
-# do (enzui-app-launch), not as root, who owns that bus: they make files and sockets for the apps
+# /usr/local/lib/enzimos-mobile/flatpak-as-apps-user <program>: Flatpak's per-user D-Bus services (its session
+# helper and portal) on the shell's session bus run as the apps' user, enzimos, as the Flatpak apps
+# do (enzimos-app-launch), not as root, who owns that bus: they make files and sockets for the apps
 # and start sandboxes for them. The accessibility bus too (org.a11y.Bus): its configuration lets
 # only its owner and root in, so as root the apps (and Flatpak's proxy for them) were turned away.
-# (/usr/local/share/dbus-1/services, enzui-mobile-flatpak)
-# On another user's bus (the browser's own, as enzweb) there is no one to switch from: the program
+# (/usr/local/share/dbus-1/services, enzimos-mobile-flatpak)
+# On another user's bus (the browser's own, as enzimweb) there is no one to switch from: the program
 # runs as that user
 [ "$(id -u)" = 0 ] || exec "$@"
-U=enzui
+U=enzimos
 UID_=$(id -u $U) || exit 1
 R=/run/user/$UID_
 mkdir -p "$R" && chown $U:$U "$R" && chmod 700 "$R"

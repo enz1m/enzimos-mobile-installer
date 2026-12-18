@@ -1,11 +1,11 @@
 #!/bin/bash
 # demo_take.sh NAME SECONDS STEPS...: one screen recording for marketing (use with demo.sh on).
-# Records 1080x2400 while the steps run, pulls it to ~/Videos/enzui-demo/NAME.mp4 (none left on
+# Records 1080x2400 while the steps run, pulls it to ~/Videos/enzimos-demo/NAME.mp4 (none left on
 # the phone). A step is "tap X Y", "drag X1 Y1 X2 Y2 MS", "wait S", "home" (bottom-edge swipe),
 # "demo SET" (swap the demo data live, e.g. a text arriving), "key KEYCODE_…" (a key event, e.g. SLEEP / WAKEUP), "type TEXT" (taps on the on-screen keyboard) or "input TEXT" (committed to the focused app; \n = Enter).
 . "$(dirname "$0")/env.sh"
 name=$1 secs=$2; shift 2
-OUT=${DEMO_OUT:-$HOME/Videos/enzui-demo}
+OUT=${DEMO_OUT:-$HOME/Videos/enzimos-demo}
 mkdir -p "$OUT"
 bash "$(dirname "$0")/awake.sh" >/dev/null || { echo "SCREEN ASLEEP - not recording"; exit 1; }
 A shell "screenrecord --size 1080x2400 --bit-rate 20000000 --time-limit $secs /sdcard/demo_$name.mp4" &

@@ -16,9 +16,9 @@ hl.bind("SUPER + D", launcher)
 -- a lone Super tap, should one arrive (Android keeps Meta for itself; untested with a real keyboard)
 hl.bind("SUPER + Super_L", launcher, { release = true })
 -- Lock the desktop (the shell's Super+L; the phone's own lock locks the desktop too)
-hl.bind("CTRL + ALT + L", hl.dsp.event("enzui-command:lock"))
+hl.bind("CTRL + ALT + L", hl.dsp.event("enzimos-command:lock"))
 -- Screenshots: Android takes Print for its own (the phone's screen), so Ctrl+Alt+P opens the shell's
 -- capture tool and Ctrl+Alt+Shift+P takes the whole screen; recording stays Ctrl+Alt+Shift+R.
 -- (They go to the phone's Pictures/Screenshots and Videos/Screencasts: desktop-session.sh)
-hl.bind("CTRL + ALT + P", hl.dsp.event("enzui-command:capture"))
-hl.bind("CTRL + ALT + SHIFT + P", hl.dsp.event("enzui-command:screenshot-screen"))
+hl.bind("CTRL + ALT + P", hl.dsp.event("enzimos-command:capture"))
+hl.bind("CTRL + ALT + SHIFT + P", hl.dsp.event("enzimos-command:screenshot-screen"))

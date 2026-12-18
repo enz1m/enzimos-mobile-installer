@@ -17,7 +17,7 @@ shared = {"libxml2.so.16", "libaom.so.3"}
 lib = sysroot / "usr/lib"
 dest = files / "libexec/photo-codecs"
 dest.mkdir(parents=True, exist_ok=True)
-queue = [files / "libexec/enzui-guard.so"]
+queue = [files / "libexec/enzimos-guard.so"]
 for tool in ("dcraw_emu", "magick"):
     program = files / f"libexec/guarded-{tool}"
     shutil.copy2(sysroot / "usr/bin" / tool, program)

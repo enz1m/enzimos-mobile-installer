@@ -1,6 +1,6 @@
-# The enzim apps shipped as Flatpaks from enzimOS Mobile's Flatpak remote (enzimos-mobile, branch
+# The enzim apps shipped as Flatpaks from enzimOS Mobile's Flatpak remote (enzim-mobile, branch
 # alpha): built by tools/flatpak/build_apps.sh, installed and moved over from their pacman package by
-# installer/flatpak/enzui-flatpak-apps. The system's own apps (Files, Terminal, Task Manager, Store,
+# installer/flatpak/enzimos-flatpak-apps. The system's own apps (Files, Terminal, Task Manager, Store,
 # the browser) stay packages in installer/apps.tsv: a sandbox would take what they are for.
 # Tab-separated: app (installer/apps.tsv), Flatpak id (its desktop id there), data folders (names
 # under ~/.config, ~/.local/share, ~/.local/state and ~/.cache, moved into ~/.var/app/<id>), the

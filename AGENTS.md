@@ -1,7 +1,7 @@
 # Decoder helpers
 
 Read [the security model](docs/SECURITY.md#external-decoders) before changing a parser launch.
-Keep new untrusted-file helpers behind the existing sandbox or enzui-confine. Never retry a
+Keep new untrusted-file helpers behind the existing sandbox or enzimos-confine. Never retry a
 failed launch outside confinement. Keep fixed executable paths and closed descriptor defaults.
 Preserve prlimit, cancellation and output bounds.
 

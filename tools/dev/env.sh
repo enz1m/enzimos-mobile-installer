@@ -22,6 +22,8 @@ export SHELL_DIR=${SHELL_DIR:-$WS/os/enzimos-mobile-shell}
 export HOST_DIR=$WS/os/enzimos-mobile-host
 export DESKTOP_SHELL_DIR=$WS/os/enzimos-shell
 export APPS_DIR=$WS/apps
+# an app's checkout (<workspace>/apps/<repository>): the app's name, but the browser's repository is enzim-browser
+app_dir() { case $1 in browser) echo "$APPS_DIR/enzim-browser";; *) echo "$APPS_DIR/$1";; esac; }
 export FORKS_DIR=$WS/enzui
 export SMITHAY_DIR=$WS/os/enzim-smithay
 export ENZ_LOCAL_FORKS=${ENZ_LOCAL_FORKS:-1}
@@ -49,5 +51,5 @@ if [ "$ENZ_LOCAL_FORKS" = 1 ]; then
     [ -f "$d/Cargo.toml" ] && FORK_PATCHES+=(--config "patch.'https://github.com/enz1m/enzim-webkit-rs.git'.$(basename "$d").path='$d'")
   done
   [ -f "$SMITHAY_DIR/Cargo.toml" ] && FORK_PATCHES+=(--config "patch.'https://github.com/enz1m/enzim-smithay.git'.smithay.path='$SMITHAY_DIR'")
-  [ -f "$SHELL_DIR/services/enzim-phone/Cargo.toml" ] && FORK_PATCHES+=(--config "patch.'https://github.com/enz1m/enzimos-mobile-shell.git'.enzim-phone.path='$SHELL_DIR/services/enzim-phone'")
+  [ -f "$SHELL_DIR/services/enzimos-phone/Cargo.toml" ] && FORK_PATCHES+=(--config "patch.'https://github.com/enz1m/enzimos-mobile-shell.git'.enzimos-phone.path='$SHELL_DIR/services/enzimos-phone'")
 fi

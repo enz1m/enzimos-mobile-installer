@@ -1,10 +1,10 @@
 #!/bin/bash
-# enzui-screenrecord: screen recording (Control Center → Screen recording), as root in the Linux system.
+# enzimos-screenrecord: screen recording (Control Center → Screen recording), as root in the Linux system.
 #
-#   enzui-screenrecord start [none|mic|device]   starts recording the whole screen (sound: none, the
+#   enzimos-screenrecord start [none|mic|device]   starts recording the whole screen (sound: none, the
 #                                                microphone, or what the phone plays); prints nothing
-#   enzui-screenrecord stop                      stops; prints the file (~/Videos/Screen recordings/…)
-#   enzui-screenrecord status                    one JSON line: {"state":"idle|recording|done|failed",…}
+#   enzimos-screenrecord stop                      stops; prints the file (~/Videos/Screen recordings/…)
+#   enzimos-screenrecord status                    one JSON line: {"state":"idle|recording|done|failed",…}
 #
 # The recording itself is the enzUI app's EnzScreenRecord, run as root on Android's side: the screen
 # mirrored straight into the hardware H.264 encoder (no copies), AAC sound, an MP4 in Android's
@@ -19,7 +19,7 @@ STATE=$SHARED/screenrecord.json
 STOP=$SHARED/screenrecord.stop
 DIR_A="/storage/emulated/0/Movies/Screen recordings"
 DIR="${HOME:-/root}/Videos/Screen recordings"
-[ -d /home/enzui/Videos ] && DIR="/home/enzui/Videos/Screen recordings"
+[ -d /home/enzimos/Videos ] && DIR="/home/enzimos/Videos/Screen recordings"
 
 # a command on Android's side, as root, with the environment its Java tools need (zygote's)
 android() {
@@ -46,7 +46,7 @@ case "${1:-}" in
     name="Screen_recording_$(date +%Y%m%d_%H%M%S).mp4"
     rm -f "$STATE" "$STOP"
     android "mkdir -p '$DIR_A'; CLASSPATH=$apk setsid app_process /system/bin dev.enzim.mobile.EnzScreenRecord \
-      '$DIR_A/$name' $SHARED_A/screenrecord.json $SHARED_A/screenrecord.stop $audio </dev/null >/dev/null 2>/data/local/tmp/enzui-screenrecord.log &"
+      '$DIR_A/$name' $SHARED_A/screenrecord.json $SHARED_A/screenrecord.stop $audio </dev/null >/dev/null 2>/data/local/tmp/enzimos-screenrecord.log &"
     for _ in $(seq 1 30); do
       case "$(field state)" in recording) exit 0;; failed) echo "$(field error)" >&2; exit 1;; esac
       sleep 0.1

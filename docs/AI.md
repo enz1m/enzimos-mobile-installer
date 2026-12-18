@@ -39,8 +39,8 @@ small ones aren't good enough for replies and the bigger ones too slow.
 
 | Piece | Where | What |
 |---|---|---|
-| `enzui-mobile-ai` | package | the service, its runtimes, Whisper base and the streaming recogniser |
-| `enzui-mobile-ai-kroko` | package | the streaming recogniser's models: Kroko Community 64-L English (Banafo, CC BY-SA) and Silero VAD (MIT), 156 MB, rarely changed |
+| `enzimos-mobile-ai` | package | the service, its runtimes, Whisper base and the streaming recogniser |
+| `enzimos-mobile-ai-kroko` | package | the streaming recogniser's models: Kroko Community 64-L English (Banafo, CC BY-SA) and Silero VAD (MIT), 156 MB, rarely changed |
 | `enzimos-streaming-speech` | `/usr/lib/enzimos-inference/streaming-speech` | the desktop's resident streaming worker (sherpa-onnx v2.0.3's prebuilt aarch64 C API and onnxruntime), cross-built by `tools/ai/build_streaming.sh` with `tools/ai/streaming-speech-mobile.patch`: the microphone comes with the request (`SCM_RIGHTS`; the phone has no PipeWire), no systemd, `ENZ_SPEECH_THREADS` / `ENZ_SPEECH_DECODING` |
 | `enzimos-inference` | `/usr/bin` | the desktop's service, cross-built (`tools/ai/build_service.sh`; `enzimos-platform` gets a two-line portability patch for aarch64, `tools/ai/enzimos-platform-aarch64.patch`) |
 | runtimes | `/usr/lib/enzimos-inference/{speech,cpu,vulkan}` | whisper.cpp's `whisper-cli`, llama.cpp's `llama-server` for the CPU and with ggml's Vulkan backend (`tools/ai/build_runtimes.sh`, the desktop's revisions) |

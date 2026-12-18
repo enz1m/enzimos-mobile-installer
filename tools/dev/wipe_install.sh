@@ -18,10 +18,10 @@ fi
 T=$(mktemp)
 cat > "$T" <<'EOF'
 R=/data/local/tmp/chrootarch
-M=/data/adb/modules/enzui-mobile-os
+M=/data/adb/modules/enzimos-mobile
 # (a module installed again since the last boot waits in modules_update and would replace the
 # marked one at boot, removal flag and all)
-rm -rf /data/adb/modules_update/enzui-mobile-os
+rm -rf /data/adb/modules_update/enzimos-mobile
 [ -d $M ] && touch $M/remove && echo "module marked for removal"
 pm disable-user --user 0 dev.enzim.mobile >/dev/null 2>&1 && echo "app disabled"
 # what starts things in the chroot again goes first: every shell supervisor (it restarts the shell, which
@@ -29,7 +29,7 @@ pm disable-user --user 0 dev.enzim.mobile >/dev/null 2>&1 && echo "app disabled"
 # app's root helpers (app_process: AppStream, PrivacyWatcher, …), which outlive the app
 for p in /proc/[0-9]*; do
   c=$(tr '\0' ' ' < $p/cmdline 2>/dev/null) || continue
-  case $c in *enzui-shell-supervisor*|*dev.enzim.mobile.*) kill -9 ${p#/proc/} 2>/dev/null;; esac
+  case $c in *enzimos-shell-supervisor*|*dev.enzim.mobile.*) kill -9 ${p#/proc/} 2>/dev/null;; esac
 done
 for i in 1 2 3 4; do
   for p in /proc/[0-9]*; do
@@ -46,11 +46,11 @@ done
 n=$(grep -c " $R" /proc/mounts)
 [ "$n" = 0 ] || { echo "still mounted under the chroot, not deleting:"; grep " $R" /proc/mounts; exit 1; }
 rm -rf $R && echo "Linux system deleted"
-rm -f /data/local/tmp/enzui-install.done /data/local/tmp/enzui-shell-supervisor.pid /data/local/tmp/phone-shell.log /data/local/tmp/phone-shell.prev.log /data/local/tmp/enzui-boot.log
+rm -f /data/local/tmp/enzimos-install.done /data/local/tmp/enzimos-shell-supervisor.pid /data/local/tmp/enzimos-mobile.log /data/local/tmp/enzimos-mobile.prev.log /data/local/tmp/enzimos-boot.log
 df -h /data | tail -1
 EOF
-A push "$T" /data/local/tmp/enzui-wipe.sh >/dev/null && rm -f "$T"
-A shell '/debug_ramdisk/su -c "sh /data/local/tmp/enzui-wipe.sh; s=\$?; rm -f /data/local/tmp/enzui-wipe.sh; exit \$s"' || exit 1
+A push "$T" /data/local/tmp/enzimos-wipe.sh >/dev/null && rm -f "$T"
+A shell '/debug_ramdisk/su -c "sh /data/local/tmp/enzimos-wipe.sh; s=\$?; rm -f /data/local/tmp/enzimos-wipe.sh; exit \$s"' || exit 1
 echo "restarting (the module is removed at boot)"
 # awake while plugged in through the restart (asleep, the phone can drop off USB and this would wait for ever)
 STAYON=$(A shell settings get global stay_on_while_plugged_in | tr -d '\r')

@@ -1,8 +1,8 @@
 #!/system/bin/sh
 # Pick the Vulkan driver the shell uses (run on the phone as root by installer/install.sh `gpu`;
 # safe to re-run): detect the GPU, try the drivers we carry for it one by one with a real GPU test
-# (enz-vkprobe: create a device, compile and run a compute shader, check every result), keep the
-# first that passes, and write $R/opt/enzui/gpu.env (read by the shell launcher and the desktop
+# (enzimos-vkprobe: create a device, compile and run a compute shader, check every result), keep the
+# first that passes, and write $R/opt/enzimos-mobile/gpu.env (read by the shell launcher and the desktop
 # session), gpu.status (gpu | software | none, for the installer's closing warning) and gpu-probe.log.
 #
 #   R=<rootfs> sh select-driver.sh [--force <driver>]
@@ -17,10 +17,10 @@ R=${R:-/data/local/tmp/chrootarch}
 D=$(dirname "$0")
 FORCE=""
 [ "$1" = --force ] && FORCE=$2
-OUT=$R/opt/enzui
+OUT=$R/opt/enzimos-mobile
 mkdir -p $OUT
 LOG=$OUT/gpu-probe.log
-PROBE=/usr/local/lib/enzui/enz-vkprobe
+PROBE=/usr/local/lib/enzimos-mobile/enzimos-vkprobe
 # lines for the installer's screen start with "» " (the rest goes to its log only)
 say() { echo "» $*"; }
 
@@ -181,7 +181,7 @@ fi
       case $model in $pat) { [ "$drv" = "*" ] || [ "$drv" = "$best" ]; } && echo "$env";; esac
     done
   fi
-  [ -n "$share" ] && echo "ENZ_GPU_SHARE_ENV=/opt/enzui/gpu-share.env"
+  [ -n "$share" ] && echo "ENZ_GPU_SHARE_ENV=/opt/enzimos-mobile/gpu-share.env"
 } > $OUT/gpu.env
 if [ -n "$share" ]; then
   {

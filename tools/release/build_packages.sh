@@ -8,9 +8,9 @@
 # (build_enzui_app.sh), build/wpe/wpe-aarch64.tar.zst (tools/wpe-cross) and build/gpu (tools/turnip,
 # tools/gpu-probe, tools/venus).
 #
-# Packages: enzui-mobile (everything, and the Arch packages enzUI needs), enzui-mobile-shell,
-# enzim-phone, enzui-mobile-android (the Android app and its Magisk module, applied by
-# enzui-update), enzui-mobile-gpu (the Vulkan drivers installer/gpu picks from), enzui-mobile-media
+# Packages: enzimos-mobile-system (everything, and the Arch packages enzUI needs), enzimos-mobile-shell,
+# enzimos-phone, enzimos-mobile-android (the Android app and its Magisk module, applied by
+# enzimos-update), enzimos-mobile-gpu (the Vulkan drivers installer/gpu picks from), enzimos-mobile-media
 # (hardware video decoding), enzim-wpewebkit (the browser's engine) and one enzim-<app> per app.
 #
 # Versions: a package whose files are the same as in release/mobile-packages.tsv (what was published
@@ -22,8 +22,8 @@ ROOT=$PWD
 . tools/dev/env.sh >/dev/null 2>&1 || true
 SCRATCH=${SCRATCH:-${XDG_CACHE_HOME:-$HOME/.cache}/enzui-mobile-build}
 APK=$HOST_DIR/android/build/outputs/apk/release/app-release.apk
-SHELL_BIN=$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/phone-shell
-PHONED=$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzim-phoned
+SHELL_BIN=$SCRATCH/enzui-aarch64-target/aarch64-unknown-linux-gnu/release/enzimos-mobile
+PHONED=$SCRATCH/enzim-services-target/aarch64-unknown-linux-gnu/release/enzimos-phoned
 APPS=${ENZ_APP_TARGET:-$SCRATCH/enzim-apps-aarch64-target}/aarch64-unknown-linux-gnu/release
 WPE=$ROOT/build/wpe/wpe-aarch64.tar.zst
 GPU=$ROOT/build/gpu
@@ -39,7 +39,7 @@ for apk in "$APK" "$HOST_DIR/magisk_module/system/etc/EnzFramework.apk" \
   [ -s "$apk" ] || die "missing $apk (run tools/dev/build_app.sh)"
   tools/release/check_apk_signer.sh "$apk" || die "all Android components must be signed with the release key"
 done
-[ -f "$GPU/enz-vkprobe" ] || die "missing $GPU/enz-vkprobe (tools/gpu-probe/build.sh)"
+[ -f "$GPU/enzimos-vkprobe" ] || die "missing $GPU/enzimos-vkprobe (tools/gpu-probe/build.sh)"
 # a release is built from committed sources only
 for d in "$ROOT" "$SHELL_DIR" "$HOST_DIR" "$FORKS_DIR"/enzui "$FORKS_DIR"/enzim-iced "$FORKS_DIR"/enzim-webkit-rs "$APPS_DIR"/*; do
   [ -d "$d/.git" ] || continue
@@ -114,6 +114,13 @@ mkpkg() {
 
 # package <name> <base version> <arch> <desc> <depends…> (staged tree in $WORK/<name>/root; an
 # install script in $WORK/<name>/install if any)
+# A package renamed with the enzimos names (before them: enzui-, enzim-phone): it provides, replaces and
+# conflicts with its old name for the update that brings it (pacman swaps it in; an updater from before
+# the rename finds it under its old name)
+renamed() {
+  mkdir -p "$WORK/$1"
+  printf 'provides = %s\nconflict = %s\nreplaces = %s\n' "$2" "$2" "$2" >> "$WORK/$1/meta"
+}
 package() {
   local name=$1 base=$2 arch=$3 desc=$4; shift 4
   local dir=$WORK/$name root=$WORK/$name/root
@@ -149,50 +156,53 @@ package() {
 
 echo "Packages (enzimos-mobile, aarch64):"
 
-# ── the shell: phone-shell, its portals and helpers, the keyboard's dictionaries, the app launcher,
+# ── the shell: enzimos-mobile, its portals and helpers, the keyboard's dictionaries, the app launcher,
 # the keyring and the updater
-R=$(stage enzui-mobile-shell)
-install -Dm755 "$SHELL_BIN" "$R/usr/local/bin/phone-shell"
-install -Dm755 "${SHELL_BIN%/*}/enzui-file-chooser" "$R/usr/local/bin/enzui-file-chooser"
-install -Dm755 "${SHELL_BIN%/*}/enzui-screensaver-relay" "$R/usr/local/bin/enzui-screensaver-relay"
-for d in "$SHELL_DIR"/crates/shell-keyboard/data/*.dict; do install -Dm644 "$d" "$R/usr/local/share/enzui-keyboard/${d##*/}"; done
-install -Dm644 "$SHELL_DIR/data/portal/enzui-phone.portal" "$R/usr/share/xdg-desktop-portal/portals/enzui-phone.portal"
-install -Dm644 "$SHELL_DIR/data/portal/enzui-phone-portals.conf" "$R/usr/share/xdg-desktop-portal/enzui-phone-portals.conf"
+R=$(stage enzimos-mobile-shell)
+install -Dm755 "$SHELL_BIN" "$R/usr/local/bin/enzimos-mobile"
+install -Dm755 "${SHELL_BIN%/*}/enzimos-file-chooser" "$R/usr/local/bin/enzimos-file-chooser"
+install -Dm755 "${SHELL_BIN%/*}/enzimos-screensaver-relay" "$R/usr/local/bin/enzimos-screensaver-relay"
+for d in "$SHELL_DIR"/crates/shell-keyboard/data/*.dict; do install -Dm644 "$d" "$R/usr/local/share/enzimos-keyboard/${d##*/}"; done
+install -Dm644 "$SHELL_DIR/data/portal/enzimos-mobile.portal" "$R/usr/share/xdg-desktop-portal/portals/enzimos-mobile.portal"
+install -Dm644 "$SHELL_DIR/data/portal/enzimos-mobile-portals.conf" "$R/usr/share/xdg-desktop-portal/enzimos-mobile-portals.conf"
 for i in clock settings phone; do install -Dm644 "$SHELL_DIR/assets/icons/$i.svg" "$R/usr/local/share/enzim-icons/$i.svg"; done
 # the enzim icon theme (installer/icon-theme), the default icon theme: Files' file and folder icons
 mkdir -p "$R/usr/share/icons" && cp -a installer/icon-theme/enzim "$R/usr/share/icons/enzim"
 install -Dm644 installer/icon-theme/20_enzim-icon-theme.gschema.override "$R/usr/share/glib-2.0/schemas/20_enzim-icon-theme.gschema.override"
-install -Dm755 tools/dev/enzui-app-launch.sh "$R/usr/local/bin/enzui-app-launch"
-install -Dm755 tools/dev/enzui-keyring.sh "$R/usr/local/bin/enzui-keyring"
-install -Dm755 installer/update/enzui-update "$R/usr/local/bin/enzui-update"
-install -Dm755 installer/media/enzui-screenrecord "$R/usr/local/bin/enzui-screenrecord"
-install -Dm644 installer/sysusers-fallback.sh "$R/usr/local/lib/enzui/sysusers-fallback.sh"
-install -Dm755 installer/update/repo-first.sh "$R/usr/local/lib/enzui/repo-first.sh"
-cp installer/release/shell.install "$WORK/enzui-mobile-shell/install"
+install -Dm755 tools/dev/enzimos-app-launch.sh "$R/usr/local/bin/enzimos-app-launch"
+install -Dm755 tools/dev/enzimos-secrets.sh "$R/usr/local/bin/enzimos-secrets"
+install -Dm755 installer/update/enzimos-update "$R/usr/local/bin/enzimos-update"
+install -Dm755 installer/media/enzimos-screenrecord "$R/usr/local/bin/enzimos-screenrecord"
+install -Dm644 installer/sysusers-fallback.sh "$R/usr/local/lib/enzimos-mobile/sysusers-fallback.sh"
+install -Dm755 installer/update/repo-first.sh "$R/usr/local/lib/enzimos-mobile/repo-first.sh"
+install -Dm755 installer/update/rename-from-enzui.sh "$R/usr/local/lib/enzimos-mobile/rename-from-enzui.sh"
+cp installer/release/shell.install "$WORK/enzimos-mobile-shell/install"
 # (tesseract: text in pictures; ffmpeg: call recordings kept as Opus)
-package enzui-mobile-shell "$(crate_version "$SHELL_DIR/Cargo.toml")" aarch64 "enzUI Mobile: the phone shell" \
+renamed enzimos-mobile-shell enzui-mobile-shell
+package enzimos-mobile-shell "$(crate_version "$SHELL_DIR/Cargo.toml")" aarch64 "enzimOS Mobile: the phone shell" \
   bash util-linux shadow tesseract tesseract-data-eng ffmpeg
 
 # ── the phone service, the ordinary user's sudo, links for Android apps
-R=$(stage enzim-phone)
-install -Dm755 "$PHONED" "$R/usr/local/bin/enzim-phoned"
-install -Dm755 "$(dirname "$PHONED")/enzui-confine" "$R/usr/local/bin/enzui-confine"
-install -Dm755 "$(dirname "$PHONED")/enzui-sudo" "$R/usr/local/bin/enzui-sudo" && ln -sfn enzui-sudo "$R/usr/local/bin/sudo"
+R=$(stage enzimos-phone)
+install -Dm755 "$PHONED" "$R/usr/local/bin/enzimos-phoned"
+install -Dm755 "$(dirname "$PHONED")/enzimos-confine" "$R/usr/local/bin/enzimos-confine"
+install -Dm755 "$(dirname "$PHONED")/enzimos-sudo" "$R/usr/local/bin/enzimos-sudo" && ln -sfn enzimos-sudo "$R/usr/local/bin/sudo"
 # Phone Link with enzimOS computers (the shell starts it)
-install -Dm755 "$(dirname "$PHONED")/enzui-link" "$R/usr/local/bin/enzui-link"
+install -Dm755 "$(dirname "$PHONED")/enzimos-link" "$R/usr/local/bin/enzimos-link"
 # Contacts and calendars sync with CalDAV / CardDAV servers (the shell starts it)
-install -Dm755 "$(dirname "$PHONED")/enzui-dav" "$R/usr/local/bin/enzui-dav"
+install -Dm755 "$(dirname "$PHONED")/enzimos-dav" "$R/usr/local/bin/enzimos-dav"
 # Quick Share with Android phones (the shell starts it; GPL-3.0, its licence beside it)
-install -Dm755 "$(dirname "$PHONED")/enzui-quickshare" "$R/usr/local/bin/enzui-quickshare"
-install -Dm644 "$SHELL_DIR/services/enzui-quickshare/LICENSE" "$R/usr/share/licenses/enzui-quickshare/LICENSE"
-install -Dm644 "$SHELL_DIR/services/enzim-phone/dbus/dev.enzim.Phone1.service" "$R/usr/share/dbus-1/services/dev.enzim.Phone1.service"
-install -Dm755 "$SHELL_DIR/services/enzim-phone/data/enzui-android-open" "$R/usr/local/bin/enzui-android-open"
-install -Dm644 "$SHELL_DIR/services/enzim-phone/data/dev.enzim.AndroidApps.desktop" "$R/usr/share/applications/dev.enzim.AndroidApps.desktop"
-package enzim-phone "$(crate_version "$SHELL_DIR/services/enzim-phone/Cargo.toml")" aarch64 "enzUI Mobile: calls, messages and the phone's Android side" \
-  enzui-mobile-shell libseccomp
+install -Dm755 "$(dirname "$PHONED")/enzimos-quickshare" "$R/usr/local/bin/enzimos-quickshare"
+install -Dm644 "$SHELL_DIR/services/enzimos-quickshare/LICENSE" "$R/usr/share/licenses/enzimos-quickshare/LICENSE"
+install -Dm644 "$SHELL_DIR/services/enzimos-phone/dbus/dev.enzim.Phone1.service" "$R/usr/share/dbus-1/services/dev.enzim.Phone1.service"
+install -Dm755 "$SHELL_DIR/services/enzimos-phone/data/enzimos-android-open" "$R/usr/local/bin/enzimos-android-open"
+install -Dm644 "$SHELL_DIR/services/enzimos-phone/data/dev.enzim.AndroidApps.desktop" "$R/usr/share/applications/dev.enzim.AndroidApps.desktop"
+renamed enzimos-phone enzim-phone
+package enzimos-phone "$(crate_version "$SHELL_DIR/services/enzimos-phone/Cargo.toml")" aarch64 "enzimOS Mobile: calls, messages and the phone's Android side" \
+  enzimos-mobile-shell libseccomp
 
-# ── the Android side: the app and its Magisk module (with the app inside), applied by enzui-update
-R=$(stage enzui-mobile-android)
+# ── the Android side: the app and its Magisk module (with the app inside), applied by enzimos-update
+R=$(stage enzimos-mobile-android)
 M=$WORK/module && rm -rf "$M" && cp -a "$HOST_DIR/magisk_module/." "$M/"
 rm -rf "$M/system/etc/init.d" "$M/service.d" 2>/dev/null || true
 mkdir -p "$M/system/priv-app/CompositorApp" && cp "$APK" "$M/system/priv-app/CompositorApp/CompositorApp.apk"
@@ -201,35 +211,38 @@ AVER=$( (sha256sum "$APK"; cd "$HOST_DIR/magisk_module" && find . -type f ! -pat
 sed -i "s/^version=.*/version=$AVER/" "$M/module.prop"
 # (fixed timestamps and order: the same inputs make the same zip)
 find "$M" -exec touch -h -d '2000-01-01 00:00:00 UTC' {} +
-(cd "$M" && find module.prop system.prop post-fs-data.sh service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system -print | LC_ALL=C sort | zip -qX9 -@ "$WORK/enzui-mobile-os.zip")
-unzip -l "$WORK/enzui-mobile-os.zip" | grep -q -E 'wifi-adb|service\.d/' && die "the module zip contains dev-only files"
-install -Dm644 "$APK" "$R/opt/enzui/android/CompositorApp.apk"
-install -Dm644 "$WORK/enzui-mobile-os.zip" "$R/opt/enzui/android/enzui-mobile-os.zip"
-echo "$AVER" > "$R/opt/enzui/android/VERSION" && chmod 644 "$R/opt/enzui/android/VERSION"
-cp installer/release/android.install "$WORK/enzui-mobile-android/install"
-package enzui-mobile-android 0.1 aarch64 "enzUI Mobile: the Android app and its Magisk module (applied at the next restart)"
+(cd "$M" && find module.prop customize.sh system.prop post-fs-data.sh service.sh uninstall.sh sepolicy.rule link-storage.sh unlink-storage.sh package-move.sh system -print | LC_ALL=C sort | zip -qX9 -@ "$WORK/enzimos-mobile.zip")
+unzip -l "$WORK/enzimos-mobile.zip" | grep -q -E 'wifi-adb|service\.d/' && die "the module zip contains dev-only files"
+install -Dm644 "$APK" "$R/opt/enzimos-mobile/android/CompositorApp.apk"
+install -Dm644 "$WORK/enzimos-mobile.zip" "$R/opt/enzimos-mobile/android/enzimos-mobile.zip"
+echo "$AVER" > "$R/opt/enzimos-mobile/android/VERSION" && chmod 644 "$R/opt/enzimos-mobile/android/VERSION"
+cp installer/release/android.install "$WORK/enzimos-mobile-android/install"
+renamed enzimos-mobile-android enzui-mobile-android
+package enzimos-mobile-android 0.1 aarch64 "enzimOS Mobile: the Android app and its Magisk module (applied at the next restart)"
 
 # ── the Vulkan drivers installer/gpu/select-driver.sh tries, and its GPU test
-R=$(stage enzui-mobile-gpu)
+R=$(stage enzimos-mobile-gpu)
 for f in "$GPU"/*-aarch64.tar.zst "$GPU"/venus-server.tar.zst "$GPU"/venus-client.tar.zst; do
   [ -f "$f" ] && tar -I zstd -xf "$f" -C "$R"
 done
-install -Dm755 "$GPU/enz-vkprobe" "$R/usr/local/lib/enzui/enz-vkprobe"
+install -Dm755 "$GPU/enzimos-vkprobe" "$R/usr/local/lib/enzimos-mobile/enzimos-vkprobe"
 # the selection itself, run again after an update (gpu.install; the shell's launch runs it)
 for f in select-driver.sh drivers.tsv prefer.tsv quirks.tsv; do
-  install -Dm644 "installer/gpu/$f" "$R/usr/local/lib/enzui/gpu/$f"
+  install -Dm644 "installer/gpu/$f" "$R/usr/local/lib/enzimos-mobile/gpu/$f"
 done
-cp installer/release/gpu.install "$WORK/enzui-mobile-gpu/install"
-package enzui-mobile-gpu 0.1 aarch64 "enzUI Mobile: Vulkan drivers (Turnip, MaliSX2, Venus), their GPU test and the selection" \
+cp installer/release/gpu.install "$WORK/enzimos-mobile-gpu/install"
+renamed enzimos-mobile-gpu enzui-mobile-gpu
+package enzimos-mobile-gpu 0.1 aarch64 "enzimOS Mobile: Vulkan drivers (Turnip, MaliSX2, Venus), their GPU test and the selection" \
   vulkan-icd-loader
 
 # ── hardware video decoding (Qualcomm msm_vidc, Samsung MFC on Google Tensor)
-R=$(stage enzui-mobile-media)
+R=$(stage enzimos-mobile-media)
 sh installer/media/gst-msmvidc/build.sh >/dev/null
 install -Dm755 installer/media/gst-msmvidc/libgstmsmvidc.so "$R/usr/lib/gstreamer-1.0/libgstmsmvidc.so"
 sh installer/media/gst-mfc/build.sh >/dev/null
 install -Dm755 installer/media/gst-mfc/libgstmfc.so "$R/usr/lib/gstreamer-1.0/libgstmfc.so"
-package enzui-mobile-media 0.1 aarch64 "enzUI Mobile: hardware video decoding for GStreamer (Qualcomm msm_vidc, Samsung MFC)" \
+renamed enzimos-mobile-media enzui-mobile-media
+package enzimos-mobile-media 0.1 aarch64 "enzimOS Mobile: hardware video decoding for GStreamer (Qualcomm msm_vidc, Samsung MFC)" \
   gst-plugins-base-libs
 
 # ── the browser's engine: WPE WebKit's runtime (no headers or static libraries)
@@ -245,28 +258,29 @@ package enzim-wpewebkit "${WVER:-2}" aarch64 "WPE WebKit for the enzim browser (
 # user / PID / IPC namespaces, in a chroot) in place of Arch's, and statx's mount ID for kernels
 # before 5.8 (tools/flatpak/statx-mntid.c), preloaded everywhere in the Linux system
 [ -f build/bwrap/bwrap ] || die "missing build/bwrap/bwrap (tools/bwrap/build.sh)"
-R=$(stage enzui-mobile-flatpak)
+R=$(stage enzimos-mobile-flatpak)
 install -Dm4755 build/bwrap/bwrap "$R/usr/bin/bwrap"
-S=$SCRATCH; $S/aarch64-cc.sh -shared -fPIC -O2 -o "$WORK/libenzui-statx-mntid.so" tools/flatpak/statx-mntid.c 2>/dev/null \
+S=$SCRATCH; $S/aarch64-cc.sh -shared -fPIC -O2 -o "$WORK/libenzimos-statx-mntid.so" tools/flatpak/statx-mntid.c 2>/dev/null \
   || die "building tools/flatpak/statx-mntid.c failed"
-llvm-strip --strip-all "$WORK/libenzui-statx-mntid.so"
-install -Dm644 "$WORK/libenzui-statx-mntid.so" "$R/usr/local/lib/enzui/libenzui-statx-mntid.so"
-install -Dm644 /dev/stdin "$R/etc/ld.so.preload" <<< /usr/local/lib/enzui/libenzui-statx-mntid.so
+llvm-strip --strip-all "$WORK/libenzimos-statx-mntid.so"
+install -Dm644 "$WORK/libenzimos-statx-mntid.so" "$R/usr/local/lib/enzimos-mobile/libenzimos-statx-mntid.so"
+install -Dm644 /dev/stdin "$R/etc/ld.so.preload" <<< /usr/local/lib/enzimos-mobile/libenzimos-statx-mntid.so
 # Flatpak's per-user services (session helper, portal, document portal) on the shell's session bus run
 # as the apps' user, not as root who owns that bus (tools/flatpak/as-apps-user)
-install -Dm755 tools/flatpak/as-apps-user "$R/usr/local/lib/enzui/flatpak-as-apps-user"
+install -Dm755 tools/flatpak/as-apps-user "$R/usr/local/lib/enzimos-mobile/flatpak-as-apps-user"
 for f in tools/flatpak/*.service; do install -Dm644 "$f" "$R/usr/local/share/dbus-1/services/${f##*/}"; done
 # enzimOS Mobile's Flatpak remote (its key checked against the mobile Flatpak release key's fingerprint)
-FPR=$(sed -n 's/^GPGKey=//p' installer/flatpak/enzimos-mobile.flatpakrepo | base64 -d | gpg --show-keys --with-colons 2>/dev/null | awk -F: '$1=="fpr"{print $10; exit}')
-[ "$FPR" = FA18271DB0151C49404B975FCFC560D5A2825A22 ] || die "installer/flatpak/enzimos-mobile.flatpakrepo has another key ($FPR)"
-install -Dm644 installer/flatpak/enzimos-mobile.flatpakrepo "$R/usr/local/share/enzui/enzimos-mobile.flatpakrepo"
+FPR=$(sed -n 's/^GPGKey=//p' installer/flatpak/enzim-mobile.flatpakrepo | base64 -d | gpg --show-keys --with-colons 2>/dev/null | awk -F: '$1=="fpr"{print $10; exit}')
+[ "$FPR" = FA18271DB0151C49404B975FCFC560D5A2825A22 ] || die "installer/flatpak/enzim-mobile.flatpakrepo has another key ($FPR)"
+install -Dm644 installer/flatpak/enzim-mobile.flatpakrepo "$R/usr/local/share/enzimos-mobile/enzim-mobile.flatpakrepo"
 # the enzim apps shipped as Flatpaks, installed in place of their packages by every update and the
-# installer (installer/flatpak/enzui-flatpak-apps): app, id, data folders and the program it had
-install -Dm755 installer/flatpak/enzui-flatpak-apps "$R/usr/local/bin/enzui-flatpak-apps"
+# installer (installer/flatpak/enzimos-flatpak-apps): app, id, data folders and the program it had
+install -Dm755 installer/flatpak/enzimos-flatpak-apps "$R/usr/local/bin/enzimos-flatpak-apps"
 awk -F'\t' 'NR == FNR {if ($1 !~ /^#/) bin[$1] = $2; next} $1 !~ /^#/ && NF >= 2 {print $1 "\t" $2 "\t" $3 "\t" bin[$1]}' \
-  installer/apps.tsv installer/flatpak/apps.tsv | install -Dm644 /dev/stdin "$R/usr/local/share/enzui/flatpak-apps.tsv"
-printf 'provides = bubblewrap=%s\nconflict = bubblewrap\nreplaces = bubblewrap\n' "$(cat build/bwrap/VERSION)" > "$WORK/enzui-mobile-flatpak/meta"
-package enzui-mobile-flatpak "$(cat build/bwrap/VERSION)" aarch64 "enzimOS Mobile: Flatpak apps on Android kernels (patched bubblewrap, statx mount IDs)" \
+  installer/apps.tsv installer/flatpak/apps.tsv | install -Dm644 /dev/stdin "$R/usr/local/share/enzimos-mobile/flatpak-apps.tsv"
+printf 'provides = bubblewrap=%s\nconflict = bubblewrap\nreplaces = bubblewrap\n' "$(cat build/bwrap/VERSION)" > "$WORK/enzimos-mobile-flatpak/meta"
+renamed enzimos-mobile-flatpak enzui-mobile-flatpak
+package enzimos-mobile-flatpak "$(cat build/bwrap/VERSION)" aarch64 "enzimOS Mobile: Flatpak apps on Android kernels (patched bubblewrap, statx mount IDs)" \
   flatpak libcap
 
 # ── on-device AI: enzimOS's local inference service (the desktop's: tools/ai/build_service.sh) and its
@@ -280,29 +294,30 @@ MODELS=$(tools/ai/fetch_models.sh)
 WHISPER=$(grep -m1 'ggml-base' <<<"$MODELS")
 KROKO=$(grep -m1 'kroko-en-streaming$' <<<"$MODELS")
 SILERO=$(grep -m1 'silero_vad.onnx$' <<<"$MODELS")
-R=$(stage enzui-mobile-ai)
+R=$(stage enzimos-mobile-ai)
 mkdir -p "$R/usr/lib/enzimos-inference"
 cp -a build/ai/runtimes/speech build/ai/runtimes/cpu build/ai/runtimes/vulkan "$R/usr/lib/enzimos-inference/"
 install -Dm755 build/ai/service/enzimos-inference "$R/usr/bin/enzimos-inference"
 install -Dm755 build/ai/service/enzimos-inference-models "$R/usr/bin/enzimos-inference-models"
-install -Dm644 build/ai/service/LICENSE "$R/usr/share/licenses/enzui-mobile-ai/enzimos-inference-service-LICENSE"
-for l in build/ai/runtimes/licenses/*; do install -Dm644 "$l" "$R/usr/share/licenses/enzui-mobile-ai/${l##*/}"; done
+install -Dm644 build/ai/service/LICENSE "$R/usr/share/licenses/enzimos-mobile-ai/enzimos-inference-service-LICENSE"
+for l in build/ai/runtimes/licenses/*; do install -Dm644 "$l" "$R/usr/share/licenses/enzimos-mobile-ai/${l##*/}"; done
 install -Dm644 "$WHISPER" "$R/usr/share/enzimos/models/whisper-base.bin"
 printf 'whisper-base\twhisper-base.bin\t%s\tyes\n' "$(sha256sum "$WHISPER" | cut -c1-64)" \
   | install -Dm644 /dev/stdin "$R/usr/share/enzimos/models/models.tsv"
-# word-by-word voice typing (English): the streaming recogniser; its models are enzui-mobile-ai-kroko
+# word-by-word voice typing (English): the streaming recogniser; its models are enzimos-mobile-ai-kroko
 S=$R/usr/lib/enzimos-inference/streaming-speech
 for f in enzimos-streaming-speech launch libsherpa-onnx-c-api.so libonnxruntime.so; do install -Dm755 "build/ai/streaming/$f" "$S/$f"; done
-for l in build/ai/streaming/LICENSE-*; do install -Dm644 "$l" "$R/usr/share/licenses/enzui-mobile-ai/${l##*/}"; done
-package enzui-mobile-ai 0.1 aarch64 "enzimOS Mobile: on-device AI (the local inference service, whisper.cpp and llama.cpp, Whisper base, streaming speech)" \
-  vulkan-icd-loader enzui-mobile-ai-kroko
+for l in build/ai/streaming/LICENSE-*; do install -Dm644 "$l" "$R/usr/share/licenses/enzimos-mobile-ai/${l##*/}"; done
+renamed enzimos-mobile-ai enzui-mobile-ai
+package enzimos-mobile-ai 0.1 aarch64 "enzimOS Mobile: on-device AI (the local inference service, whisper.cpp and llama.cpp, Whisper base, streaming speech)" \
+  vulkan-icd-loader enzimos-mobile-ai-kroko
 
 # ── the streaming recogniser's models (large and rarely changed: their own package)
-R=$(stage enzui-mobile-ai-kroko)
+R=$(stage enzimos-mobile-ai-kroko)
 S=$R/usr/lib/enzimos-inference/streaming-speech
 for f in encoder.onnx decoder.onnx joiner.onnx tokens.txt; do install -Dm644 "$KROKO/$f" "$S/$f"; done
 install -Dm644 "$SILERO" "$S/silero_vad.onnx"
-install -Dm644 /dev/stdin "$R/usr/share/licenses/enzui-mobile-ai-kroko/NOTICE" <<'NOTICE'
+install -Dm644 /dev/stdin "$R/usr/share/licenses/enzimos-mobile-ai-kroko/NOTICE" <<'NOTICE'
 Kroko Community 64-L English streaming model (Kroko-EN-Community-64-L-Streaming-001) by Banafo,
 licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). encoder.onnx,
 decoder.onnx, joiner.onnx and tokens.txt are its four files, unpacked unchanged from Banafo's
@@ -310,7 +325,8 @@ distribution container.
 
 Silero VAD (silero_vad.onnx) by Silero Team, MIT License (https://github.com/snakers4/silero-vad).
 NOTICE
-package enzui-mobile-ai-kroko 0.1 any "enzimOS Mobile: English streaming speech models (Kroko Community 64-L, Silero VAD)"
+renamed enzimos-mobile-ai-kroko enzui-mobile-ai-kroko
+package enzimos-mobile-ai-kroko 0.1 any "enzimOS Mobile: English streaming speech models (Kroko Community 64-L, Silero VAD)"
 
 # ── the enzim apps (installer/apps.tsv)
 APP_PKGS=()
@@ -323,7 +339,7 @@ while IFS=$'\t' read -r APP BIN ID NAME ICON CAT C EXEC; do
   R=$(stage "$P")
   install -Dm755 "$APPS/$BIN" "$R/usr/local/bin/$BIN"
   install -Dm644 "$SHELL_DIR/assets/icons/$ICON.svg" "$R/usr/local/share/enzim-icons/$ICON.svg"
-  UP=$(find "$APPS_DIR/$APP/packaging" "$APPS_DIR/$APP/assets" "$APPS_DIR/$APP/resources" -name "*.desktop" 2>/dev/null | head -1 || true)
+  UP=$(find "$(app_dir "$APP")/packaging" "$(app_dir "$APP")/assets" "$(app_dir "$APP")/resources" -name "*.desktop" 2>/dev/null | head -1 || true)
   MIME=$( [ -n "$UP" ] && grep -m1 "^MimeType=" "$UP" || true)
   ARG=$( [ -n "$UP" ] && grep -m1 "^Exec=" "$UP" | grep -oE "%[fFuU]" | head -1 || true)
   mkdir -p "$R/usr/share/applications"
@@ -332,26 +348,27 @@ while IFS=$'\t' read -r APP BIN ID NAME ICON CAT C EXEC; do
     echo "Exec=${EXEC:-/usr/local/bin/$BIN}${ARG:+ $ARG}"; echo "Icon=/usr/local/share/enzim-icons/$ICON.svg"
     echo "Categories=$CAT"; echo "StartupWMClass=$ID"; [ -n "$MIME" ] && echo "$MIME"
   } > "$R/usr/share/applications/$ID.desktop"
-  DEPS=(enzui-mobile-shell)
+  DEPS=(enzimos-mobile-shell)
   if [ "$APP" = browser ]; then
     G=$(ls -t "$APPS"/build/enzui-webkit-*/out/libenzui_credential_guard.so | head -1)
     install -Dm755 "$G" "$R/usr/local/lib/enzim-browser/wpe-extensions/libenzui_credential_guard.so"
     install -Dm755 tools/dev/enzim-browser-launch.sh "$R/usr/local/bin/enzim-browser-launch"
     cp installer/release/browser.install "$WORK/$P/install"
-    DEPS+=(enzim-wpewebkit enzim-phone poppler)
+    DEPS+=(enzim-wpewebkit enzimos-phone poppler)
   fi
   # (the apps' group: Settings tells them from the system's packages; they move to Flatpak, Store)
   echo "group = enzimos-mobile-apps" > "$WORK/$P/meta"
-  package "$P" "$(crate_version "$APPS_DIR/$APP/Cargo.toml")" aarch64 "enzim $NAME for enzimOS Mobile" "${DEPS[@]}"
+  package "$P" "$(crate_version "$(app_dir "$APP")/Cargo.toml")" aarch64 "enzim $NAME for enzimOS Mobile" "${DEPS[@]}"
   APP_PKGS+=("$P")
 done < installer/apps.tsv
 
 # ── everything, and the Arch packages enzUI needs (installer/packages.txt, its required part): a
 # full upgrade brings what a new release needs
 REQ=$(sed '/^# optional:/q' installer/packages.txt | grep -v '^\s*#' | grep -v '^\s*$' | tr '\n' ' ')
-mkdir -p "$WORK/enzui-mobile/root"
+mkdir -p "$WORK/enzimos-mobile-system/root"
+renamed enzimos-mobile-system enzui-mobile
 # shellcheck disable=SC2086
-package enzui-mobile 0.1 any "enzimOS Mobile: the shell, the phone's Android side, its drivers and the enzim apps" \
-  enzui-mobile-shell enzim-phone enzui-mobile-android enzui-mobile-gpu enzui-mobile-media enzui-mobile-flatpak enzim-wpewebkit enzui-mobile-ai "${APP_PKGS[@]}" $REQ
+package enzimos-mobile-system 0.1 any "enzimOS Mobile: the shell, the phone's Android side, its drivers and the enzim apps" \
+  enzimos-mobile-shell enzimos-phone enzimos-mobile-android enzimos-mobile-gpu enzimos-mobile-media enzimos-mobile-flatpak enzim-wpewebkit enzimos-mobile-ai "${APP_PKGS[@]}" $REQ
 
 echo "$(grep -c new "$OUT/plan.tsv") new, $(grep -c same "$OUT/plan.tsv") unchanged → $OUT"

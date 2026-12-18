@@ -1,5 +1,5 @@
 #!/bin/bash
-# The local AI runtimes for phones (package enzui-mobile-ai): whisper.cpp's whisper-cli (speech to
+# The local AI runtimes for phones (package enzimos-mobile-ai): whisper.cpp's whisper-cli (speech to
 # text) and llama.cpp's llama-server (text models), cross-built for aarch64 with the shell's
 # toolchain, at the revisions enzimOS's desktop runtimes use. Laid out as the desktop's inference
 # service expects them under /usr/lib/enzimos-inference:

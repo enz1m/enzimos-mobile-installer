@@ -1,4 +1,4 @@
-# Installing enzUI Mobile OS on a phone
+# Installing enzimOS Mobile on a phone
 
 enzUI runs on top of a rooted **LineageOS** (or AOSP-based) phone. Android stays underneath (radio,
 drivers, Android apps); enzUI becomes the home screen, dialer, SMS app and system UI.
@@ -57,7 +57,7 @@ the phone and stops, with what to fix, before changing anything if something is 
 3. **Linux system** and 4. **Linux packages**: Arch Linux ARM in `/data/local/tmp/chrootarch`
    (packages downloaded on the phone).
 5. **Graphics driver**: installs the Vulkan drivers your GPU family can use and keeps the first that passes a real
-   GPU test (`enz-vkprobe` runs a compute shader and draws a triangle, and checks every result and every
+   GPU test (`enzimos-vkprobe` runs a compute shader and draws a triangle, and checks every result and every
    pixel). Adreno: Turnip from Arch's Mesa, Turnip from Mesa main, the experimental Banners-Turnip builds
    (Adreno 8xx / 8 Elite, 710-722, 8 Gen 2 with newer firmware, all-Adreno) and an older Mesa 25.0 Turnip;
    Mali: MaliSX2 (an open-source driver on Android's own Mali kernel driver, natively), then the phone's
@@ -65,10 +65,10 @@ the phone and stops, with what to fix, before changing anything if something is 
    Android kernels don't have); then Lavapipe (software rendering) on every phone. Settings → About
    phone → Graphics shows the driver the shell really draws with. A known GPU tries its likely
    drivers first (`installer/gpu/prefer.tsv`). The install ends with a warning when only software
-   rendering, or nothing, worked; what each driver said is in `/opt/enzui/gpu-probe.log`.
+   rendering, or nothing, worked; what each driver said is in `/opt/enzimos-mobile/gpu-probe.log`.
 6. **enzUI app** and 7. **enzUI shell and apps**: the Android app, its Magisk module, the shell, the
-   phone service, the GPU drivers, the apps and on-device AI (`enzui-mobile-ai`: speech recognition
-   for voice typing, about 75 MB; docs/AI.md), as packages from the repository (`enzui-mobile` and
+   phone service, the GPU drivers, the apps and on-device AI (`enzimos-mobile-ai`: speech recognition
+   for voice typing, about 75 MB; docs/AI.md), as packages from the repository (`enzimos-mobile-system` and
    what it depends on). A new install starts with the reference look (`installer/defaults`).
    Most enzim apps (Text, Mail, Chats, Videos, Music, Photos, Calculator, Calendar, Reader, Remote)
    are then installed as Flatpaks from enzimOS Mobile's Flatpak channel, with Flatpak's runtime from
@@ -81,7 +81,7 @@ the phone and stops, with what to fix, before changing anything if something is 
    don't need them.
 
 Single steps: `./installer/install.sh check` (changes nothing), `root`, `rootfs`, `packages`, `repo`
-(only the package repository), `gpu`, `module`, `enzui`, `verify`; options `-s SERIAL`,
+(only the package repository), `gpu`, `module`, `system`, `verify`; options `-s SERIAL`,
 `--with-optional` (Firefox, Chromium, GNOME / KDE apps, debug tools), `--local` (this computer's
 builds instead of the repository: development), `--dry-run`, `--yes`, `--keep-adb-root` (development
 phones: adb keeps root).
@@ -89,9 +89,9 @@ phones: adb keeps root).
 **Updates** come over the air: Settings → System update checks enzUI's packages and the Linux system's
 together, and **Update now** installs them all (`pacman -Syu` underneath, in the background). When the
 shell changed it offers *Restart enzUI*; when the Android app or its Magisk module changed, *Restart to
-finish* installs them on Android's side and restarts the phone. From a terminal: `sudo enzui-update
+finish* installs them on Android's side and restarts the phone. From a terminal: `sudo enzimos-update
 check`, `start`, `status`, `finish`. A phone set up from a computer's builds moves to the repository
-with `./installer/install.sh repo` and then `enzui`, `module` and `gpu`.
+with `./installer/install.sh repo` and then `system`, `module` and `gpu`.
 
 If your LineageOS has no *Rooted debugging*: root it with the Magisk app (patch the boot image there and
 flash it as Magisk's guide says), allow root for "Shell", then run `all`: the root step is skipped.
@@ -155,13 +155,13 @@ Banners-Turnip (GPL-3.0). Development builds and deploys:
 
 ## 5. Remove it
 
-Magisk → Modules → **enzUI Mobile OS** → Remove, then reboot. `uninstall.sh` re-enables the stock
+Magisk → Modules → **enzimOS Mobile** → Remove, then reboot. `uninstall.sh` re-enables the stock
 launcher and apps and gives the SMS role back. The rootfs stays in `/data/local/tmp/chrootarch`.
 
 > **Before deleting the rootfs:** while the module is installed, Android's Pictures, DCIM, Download,
-> Documents, Music and Movies are *linked into* the rootfs's home folders (`/root` and the apps' `/home/enzui`), and `rm -rf` would delete your
+> Documents, Music and Movies are *linked into* the rootfs's home folders (`/root` and the apps' `/home/enzimos`), and `rm -rf` would delete your
 > photos and downloads. Removing the module unlinks them (its `uninstall.sh` runs `unlink-storage.sh`
-> first); otherwise run `/data/adb/modules/enzui-mobile-os/unlink-storage.sh` as root before deleting.
+> first); otherwise run `/data/adb/modules/enzimos-mobile/unlink-storage.sh` as root before deleting.
 
 ## Troubleshooting
 
@@ -170,10 +170,10 @@ launcher and apps and gives the SMS role back. The rootfs stays in `/data/local/
 | The installer stopped | It printed the reason, the log's last lines and the log's path (`build/logs/`). Fix it and run the same command again: it continues where it stopped |
 | adb gone after the restart | A screen lock was set: type the PIN on the phone, then run the installer again |
 | `fastboot` says *Write to device failed* (installing LineageOS) | A known problem of some USB 3 ports with phone bootloaders: plug the phone into another port, a USB 2 port or a hub, or use another computer |
-| Graphics: *Using lavapipe* | No GPU driver passed the test on this phone: enzUI works, drawn in software, slower. What each driver said: `/opt/enzui/gpu-probe.log` |
-| Black screen / no shell | `adb shell su -c 'tail /data/local/tmp/phone-shell.log'` (also `.prev.log`) |
+| Graphics: *Using lavapipe* | No GPU driver passed the test on this phone: enzUI works, drawn in software, slower. What each driver said: `/opt/enzimos-mobile/gpu-probe.log` |
+| Black screen / no shell | `adb shell su -c 'tail /data/local/tmp/enzimos-mobile.log'` (also `.prev.log`) |
 | Compositor crash | `adb logcat -s RustStdoutStderr CompositorActivity` |
-| Boot service | `/data/local/tmp/enzui-boot.log` |
-| Graphics errors | `installer/install.sh gpu` (re-picks the driver; `/data/local/tmp/chrootarch/opt/enzui/gpu.env`) |
+| Boot service | `/data/local/tmp/enzimos-boot.log` |
+| Graphics errors | `installer/install.sh gpu` (re-picks the driver; `/data/local/tmp/chrootarch/opt/enzimos-mobile/gpu.env`) |
 | No sound / video | `pacman -Q gst-plugins-good gst-libav pulseaudio` in the chroot |
 | pacman can't download | `/etc/pacman.conf`: `DownloadUser` must stay commented (Android only lets its `inet` group use the network) |

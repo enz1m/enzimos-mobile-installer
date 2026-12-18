@@ -1,5 +1,5 @@
 #!/bin/bash
-# The models enzui-mobile-ai ships, downloaded once and checked against their pinned SHA-256:
+# The models enzimos-mobile-ai ships, downloaded once and checked against their pinned SHA-256:
 # whisper.cpp's multilingual Whisper base (q5_1: voice typing in any language), and for word-by-word
 # voice typing in English the desktop's streaming pair: Banafo's Kroko Community 64-L English
 # streaming Zipformer (CC BY-SA; its container unpacked into the four files sherpa-onnx reads, each

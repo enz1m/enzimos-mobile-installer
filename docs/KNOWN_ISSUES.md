@@ -10,7 +10,7 @@ Android) is in [GAPS.md](GAPS.md).
 - USB permission needs a real peripheral for a successful grant. A simulated device returned a denial when absent, including after “Allow once”. Wireless debugging approval was exercised with a synthetic network. An actual unknown network still needs testing. Computer key approval and cancellation were checked over TCP.
 - SIM unlock needs testing with a locked card. The keypad was checked with a simulated PUK request.
 - **The shell runs as root** (and chroot root is real root on the phone), with phoned, PulseAudio and the
-  session bus. The enzim apps run as the ordinary user `enzui` (one user for all of them: no per-app
+  session bus. The enzim apps run as the ordinary user `enzimos` (one user for all of them: no per-app
   users or sandbox; they can call the root shell's D-Bus methods). The shell's switch to a user of its
   own is the next step (docs/SECURITY.md).
 - **App Link's traffic is unencrypted** (the pairing code, the video and the input): keep it off on
@@ -18,7 +18,7 @@ Android) is in [GAPS.md](GAPS.md).
 - **Browser web content is not sandboxed by WebKit**: the phones' kernels (4.19 on the Mi 10T Pro,
   Android's 6.1 on the Pixel 6 Pro) have no user / PID namespaces, so WebKit's bubblewrap sandbox
   cannot run. The browser and its web processes run as the unprivileged
-  `enzweb` user (no capabilities, no_new_privs, own session bus) instead; a WebKit exploit gets that user,
+  `enzimweb` user (no capabilities, no_new_privs, own session bus) instead; a WebKit exploit gets that user,
   not root, but is not confined further: it reaches the network, the Wayland socket, the GPU, PulseAudio
   and world-readable chroot files.
 - [External decoder confinement](SECURITY.md#external-decoders) blocks network and local sockets,
@@ -112,8 +112,8 @@ Android) is in [GAPS.md](GAPS.md).
 - Window presents still copy for apps with a Mesa of their own (Flatpak runtimes) and on phones
   that get the legacy Turnip: they don't know the compositor's lent buffers and present through
   `MESA_VK_WSI_DEBUG=sw` (a whole-window copy per frame).
-- Browser (as `enzweb`): downloads
-  land in `/home/enzweb/Downloads` and the shell copies each finished one into `~/Downloads`
+- Browser (as `enzimweb`): downloads
+  land in `/home/enzimweb/Downloads` and the shell copies each finished one into `~/Downloads`
   (`web_downloads.rs`), so a download takes its space twice until the browser's copy is removed; no
   Bitwarden connector (x86_64 only); sound reaches PulseAudio but playback hasn't been listened to in
   a test; the engine has no PGO and no AV1 encoder (svt-av1); media uses the chroot's GStreamer plugins

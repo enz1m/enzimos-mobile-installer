@@ -60,7 +60,7 @@ while IFS=$'\t' read -r APP ID FOLDERS PERMS; do
   IFS=$'\t' read -r _ BIN DESKID NAME ICON CAT COMMENT _ <<<"$line"
   [ "$DESKID" = "$ID" ] || die "$APP: Flatpak id $ID isn't its desktop id $DESKID"
   [ -x "$APPS/$BIN" ] || die "$APP isn't built ($APPS/$BIN: tools/dev/build_enzui_app.sh $APP)"
-  SRC=$APPS_DIR/$APP
+  SRC=$(app_dir "$APP")
   D=$W/build/$ID
   rm -rf "$D"
   flatpak build-init --arch=aarch64 "$D" "$ID" org.freedesktop.Sdk "$RUNTIME" "$BRANCH_RT" >/dev/null

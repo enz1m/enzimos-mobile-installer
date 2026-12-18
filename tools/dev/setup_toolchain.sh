@@ -1,5 +1,5 @@
 #!/bin/bash
-# setup_toolchain.sh [check] — the cross toolchain for phone-shell, enzim-phoned and the enzim apps
+# setup_toolchain.sh [check] — the cross toolchain for enzimos-mobile, enzimos-phoned and the enzim apps
 # (aarch64 glibc binaries for the phone's Arch Linux ARM chroot), in $SCRATCH (see env.sh).
 #
 #   zig 0.14.0 as the C compiler / linker (`zig cc -target aarch64-linux-gnu.2.38`), wrapped by

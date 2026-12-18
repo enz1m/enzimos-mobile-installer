@@ -6,7 +6,7 @@
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 APP=${1:?app name or dir}; shift
-[ -d "$APP" ] || APP="$APPS_DIR/$APP"
+[ -d "$APP" ] || APP=$(app_dir "$APP")
 APP=$(cd "$APP" && pwd)
 DEVDIR=$(cd "$(dirname "$0")" && pwd)
 CFG=("${FORK_PATCHES[@]}")

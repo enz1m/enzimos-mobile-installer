@@ -1,4 +1,4 @@
-/* enz-vkprobe: does this Vulkan driver really work? Run by installer/gpu/select-driver.sh once per
+/* enzimos-vkprobe: does this Vulkan driver really work? Run by installer/gpu/select-driver.sh once per
  * candidate driver (VK_ICD_FILENAMES picks it). Listing a GPU is not enough: a driver can enumerate a
  * device it then can't drive (unknown chip, kernel too old, missing firmware). This creates a device,
  * compiles a compute shader, runs it on 64K invocations and checks every result; then draws a
@@ -217,7 +217,7 @@ int main(void)
 {
    double t0 = now_ms();
    VkApplicationInfo app = {.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
-                            .pApplicationName = "enz-vkprobe",
+                            .pApplicationName = "enzimos-vkprobe",
                             .apiVersion = VK_API_VERSION_1_1};
    VkInstanceCreateInfo ici = {.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
                                .pApplicationInfo = &app};

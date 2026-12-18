@@ -1,9 +1,9 @@
 #!/bin/bash
 # The GPU driver for Flatpak apps on Adreno phones: Turnip with its KGSL backend (build/gpu/turnip-git,
-# tools/turnip/cross-build.sh) as the GL extension org.freedesktop.Platform.GL.enzui-turnip, for the
+# tools/turnip/cross-build.sh) as the GL extension org.freedesktop.Platform.GL.enzimos-turnip, for the
 # freedesktop runtime branches apps use. Flathub's Mesa only reaches GPUs through DRM, which an
 # Android kernel's Adreno doesn't have. Flatpak mounts it when FLATPAK_GL_DRIVERS names it
-# (enzui-app-launch); bubblewrap gives the sandbox /dev/kgsl-3d0 with /dev/dri (tools/bwrap).
+# (enzimos-app-launch); bubblewrap gives the sandbox /dev/kgsl-3d0 with /dev/dri (tools/bwrap).
 #   tools/flatpak/build_gl_extension.sh   → build/flatpak-gl/repo (unsigned; enzflat release --runtime)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -11,7 +11,7 @@ cd "$(dirname "$0")/../.."
 SCRATCH=${SCRATCH:-${XDG_CACHE_HOME:-$HOME/.cache}/enzui-mobile-build}
 SYS=$SCRATCH/aarch64-sysroot
 W=build/flatpak-gl
-NAME=org.freedesktop.Platform.GL.enzui-turnip
+NAME=org.freedesktop.Platform.GL.enzimos-turnip
 BRANCHES=${ENZ_GL_BRANCHES:-"26.08 25.08 24.08"}
 rm -rf "$W" && mkdir -p "$W/tgit" "$W/ext/files/lib" "$W/ext/files/vulkan/icd.d"
 tar -I zstd -xf build/gpu/turnip-git-aarch64.tar.zst -C "$W/tgit"
@@ -27,7 +27,7 @@ cat > "$W/ext/files/vulkan/icd.d/enzui_turnip_icd.aarch64.json" <<JSON
 {
     "ICD": {
         "api_version": "${API:-1.4.0}",
-        "library_path": "/usr/lib/aarch64-linux-gnu/GL/enzui-turnip/lib/libvulkan_freedreno.so"
+        "library_path": "/usr/lib/aarch64-linux-gnu/GL/enzimos-turnip/lib/libvulkan_freedreno.so"
     },
     "file_format_version": "1.0.1"
 }

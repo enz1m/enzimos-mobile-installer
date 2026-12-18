@@ -6,17 +6,17 @@ the overlay, starts the relay before unlock or permits the root helper's Binder 
 
 The module's early boot hook removes its old SystemUI masks and framework overlay
 before any decision. It checks the override, SDK, three APKs and SystemUI path, then
-creates `/data/adb/enzui-systemui-pending` **before** hiding SystemUI. The root helper
+creates `/data/adb/enzimos-systemui-pending` **before** hiding SystemUI. The root helper
 clears it after status bar registration returns a result and WindowManager's state
 callback reaches the relay and completes the initial keyguard update. Sending the
 attach broadcast alone proves nothing.
 
 A missing callback, crash before registration or interrupted boot leaves the file
 in place. Reboot to restore SystemUI. The hook logs the fallback in
-`/data/local/tmp/enzui-boot.log` and keeps SystemUI on subsequent boots. After fixing
+`/data/local/tmp/enzimos-boot.log` and keeps SystemUI on subsequent boots. After fixing
 the cause, remove only the pending file as root and reboot to retry. The separate
-`/data/adb/enzui-systemui-on` override always keeps SystemUI. Check
-`/data/local/tmp/enzui-statusbar.log` for helper errors. The boot check cannot detect
+`/data/adb/enzimos-systemui-on` override always keeps SystemUI. Check
+`/data/local/tmp/enzimos-statusbar.log` for helper errors. The boot check cannot detect
 a later crash or validate individual dialogs. Restoring the masked system package
 and framework resources needs a new package scan at boot.
 

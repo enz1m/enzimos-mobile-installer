@@ -1,25 +1,25 @@
 #!/bin/sh
-# /usr/local/bin/enzui-app-launch <program> [args…]: the Exec of the enzim apps' .desktop entries
+# /usr/local/bin/enzimos-app-launch <program> [args…]: the Exec of the enzim apps' .desktop entries
 # (installer/apps.tsv). Started as root (the shell, a portal, xdg-open), it runs the app as the
-# ordinary user `enzui` (uid 5900): no capabilities, no_new_privs, its own home (/home/enzui) and
+# ordinary user `enzimos` (uid 5900): no capabilities, no_new_privs, its own home (/home/enzimos) and
 # runtime folder. A bug in an app's parsers (a mail, a PDF, a photo) then doesn't get root on the
 # phone. Already unprivileged (an app opening another): runs the program as it is.
 #
-# Way back: `touch /etc/enzui/apps-as-root` runs the apps as root again, with root's home and
-# data (what they saved as enzui stays in /home/enzui). Demo mode
+# Way back: `touch /etc/enzimos/apps-as-root` runs the apps as root again, with root's home and
+# data (what they saved as enzimos stays in /home/enzimos). Demo mode
 # (screen recordings, scratch data under root's home) runs them as root too.
 #
 # What the user gets (docs/SECURITY.md):
 # - shared storage: ~/Pictures, ~/DCIM, … are binds of the folders behind Android's FUSE view
-#   (/data/media/0; magisk_module/link-storage.sh), which enzui reaches through its media_rw group
+#   (/data/media/0; magisk_module/link-storage.sh), which enzimos reaches through its media_rw group
 #   (FUSE itself answers only root, shell and system)
-# - the session bus admits enzui (/etc/dbus-1/session.d/enzui.conf), PulseAudio's socket is
+# - the session bus admits enzimos (/etc/dbus-1/session.d/enzimos.conf), PulseAudio's socket is
 #   bound into its runtime folder, the shell's enzUI theme is shown read-only in its config
 # - no binder and no hardware bridge (below)
 # - its data: the first launch copies the apps' folders from root's home (root's stay, for the way
 #   back)
-U=enzui
-if [ "$(id -u)" != 0 ] || [ -e /etc/enzui/apps-as-root ] || [ -n "$MAIL_APP_DEMO" ] || ! id -u $U >/dev/null 2>&1; then
+U=enzimos
+if [ "$(id -u)" != 0 ] || [ -e /etc/enzimos/apps-as-root ] || [ -n "$MAIL_APP_DEMO" ] || ! id -u $U >/dev/null 2>&1; then
   exec "$@"
 fi
 # Its own mount namespace (the kernel has mount namespaces, only user ones are missing), where
@@ -37,7 +37,7 @@ fi
 case ${1##*/} in
   flatpak|enzim-store)
     if [ -z "$ENZUI_BUS_NS" ]; then
-      b=$(pgrep -o -f '^dbus-daemon --session --address=unix:path=/tmp/phone-shell-dbus.sock')
+      b=$(pgrep -o -f '^dbus-daemon --session --address=unix:path=/tmp/enzimos-mobile-dbus.sock')
       if [ -n "$b" ] && [ "$(readlink /proc/$b/ns/mnt)" != "$(readlink /proc/self/ns/mnt)" ] \
           && [ "$(stat -Lc %d:%i /proc/$b/root/)" = "$(stat -c %d:%i /)" ]; then
         ENZUI_BUS_NS=1 exec nsenter --target "$b" --mount --root --wd="$PWD" -- "$0" "$@"
@@ -73,18 +73,18 @@ mkdir -p "$H" && chown $U:$U "$H" && chmod 750 "$H"
 for d in .config .local .local/share .local/state .cache; do
   [ -d "$H/$d" ] || { mkdir -p "$H/$d" && chown $U:$U "$H/$d"; }
 done
-# the session bus admits enzui (the shell's bus runs as root; D-Bus admits only its own user
+# the session bus admits enzimos (the shell's bus runs as root; D-Bus admits only its own user
 # unless told otherwise). A bus started before this file existed reloads its configuration.
-C=/etc/dbus-1/session.d/enzui.conf
+C=/etc/dbus-1/session.d/enzimos.conf
 if [ ! -f $C ]; then
   mkdir -p ${C%/*}
   cat > $C <<'CONF'
 <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
-<!-- enzim apps run as enzui on the shell's session bus (enzui-app-launch) -->
+<!-- enzim apps run as enzimos on the shell's session bus (enzimos-app-launch) -->
 <busconfig>
   <policy context="default">
-    <allow user="enzui"/>
+    <allow user="enzimos"/>
   </policy>
 </busconfig>
 CONF
@@ -101,7 +101,7 @@ fi
   fi
   # the apps' data from root's home, once per folder (copied: root's stays for the way back). The
   # marker lists what was done; an app switched later gets its folders when it is added here
-  M=$H/.local/state/enzui-migrated
+  M=$H/.local/state/enzimos-migrated
   FIRST=".config/files-app
     .local/share/calendar-app .local/share/enz-calculator .local/share/enz-messages
     .local/share/enzui-remote .local/share/enzui-video .local/share/music-app
@@ -139,10 +139,10 @@ fi
     while umount "$R/pulse/native" 2>/dev/null; do :; done
     touch "$R/pulse/native" && mount --bind /tmp/pulse/native "$R/pulse/native"
   fi
-) 9>/run/enzui-app-launch.lock
+) 9>/run/enzimos-app-launch.lock
 # Store installs into the user's own Flatpak installation: the first time, it gets root's
 # per-user repositories (name, address and signing key)
-if [ "${1##*/}" = enzim-store ] && ! grep -qxF flatpak-remotes "$H/.local/state/enzui-migrated" 2>/dev/null; then
+if [ "${1##*/}" = enzim-store ] && ! grep -qxF flatpak-remotes "$H/.local/state/enzimos-migrated" 2>/dev/null; then
   flatpak remotes --user --columns=name,url 2>/dev/null | while read -r name url; do
     key=/root/.local/share/flatpak/repo/$name.trustedkeys.gpg
     [ -n "$url" ] || continue
@@ -152,20 +152,20 @@ if [ "${1##*/}" = enzim-store ] && ! grep -qxF flatpak-remotes "$H/.local/state/
       flatpak remote-add --user --if-not-exists $imp "$name" "$url" >/dev/null 2>&1
     rm -f "$R/.remote-key"
   done
-  echo flatpak-remotes >> "$H/.local/state/enzui-migrated"
+  echo flatpak-remotes >> "$H/.local/state/enzimos-migrated"
 fi
 # Flatpak (Store and its apps): enzimOS Mobile's Flatpak remote in the user's installation (once; its
-# key is the pinned one: enzui-mobile-flatpak's copy), and on Adreno phones the Turnip GL extension
-# from it (org.freedesktop.Platform.GL.enzui-turnip: Flathub's Mesa can't reach this GPU), which
+# key is the pinned one: enzimos-mobile-flatpak's copy), and on Adreno phones the Turnip GL extension
+# from it (org.freedesktop.Platform.GL.enzimos-turnip: Flathub's Mesa can't reach this GPU), which
 # Flatpak installs with an app's runtime and mounts in its sandbox
 G=""
 case ${1##*/} in
   flatpak|enzim-store)
-    if ! grep -qxF enzimos-mobile-remote "$H/.local/state/enzui-migrated" 2>/dev/null \
-        && [ -f /usr/local/share/enzui/enzimos-mobile.flatpakrepo ]; then
+    if ! grep -qxF enzim-mobile-remote "$H/.local/state/enzimos-migrated" 2>/dev/null \
+        && [ -f /usr/local/share/enzimos-mobile/enzim-mobile.flatpakrepo ]; then
       setpriv --reuid=$U --regid=$U --init-groups env -i HOME=$H PATH=/usr/bin \
-        flatpak remote-add --user --if-not-exists enzimos-mobile /usr/local/share/enzui/enzimos-mobile.flatpakrepo >/dev/null 2>&1 \
-        && { mkdir -p "$H/.local/state"; echo enzimos-mobile-remote >> "$H/.local/state/enzui-migrated"; chown -R $U:$U "$H/.local/state"; }
+        flatpak remote-add --user --if-not-exists enzim-mobile /usr/local/share/enzimos-mobile/enzim-mobile.flatpakrepo >/dev/null 2>&1 \
+        && { mkdir -p "$H/.local/state"; echo enzim-mobile-remote >> "$H/.local/state/enzimos-migrated"; chown -R $U:$U "$H/.local/state"; }
     fi
     # the desktop portal (root's: its runtime folder is /tmp) finds a sandbox's instance data
     # (which app a process is) in its runtime folder; Flatpak keeps it in the user's
@@ -174,14 +174,14 @@ case ${1##*/} in
         && rm -f /tmp/.flatpak && ln -s "$R/.flatpak" /tmp/.flatpak
     fi
     if [ -e /dev/kgsl-3d0 ]; then
-      G="FLATPAK_GL_DRIVERS=enzui-turnip:default"
+      G="FLATPAK_GL_DRIVERS=enzimos-turnip:default"
       # (Flatpak takes an app's GL extensions only from the runtime's remote, Flathub: the Turnip
       # extension for every GL branch an installed runtime uses comes from enzimOS Mobile's)
       FP="setpriv --reuid=$U --regid=$U --init-groups env -i HOME=$H PATH=/usr/bin flatpak"
       have=$($FP list --user --runtime --columns=ref 2>/dev/null)
       for b in $(printf '%s\n' "$have" | sed -n 's#^org\.freedesktop\.Platform\.GL\.default/aarch64/\([0-9.]*\)$#\1#p' | sort -u); do
-        printf '%s\n' "$have" | grep -qx "org.freedesktop.Platform.GL.enzui-turnip/aarch64/$b" \
-          || $FP install --user -y --noninteractive enzimos-mobile "org.freedesktop.Platform.GL.enzui-turnip//$b" >/dev/null 2>&1 || true
+        printf '%s\n' "$have" | grep -qx "org.freedesktop.Platform.GL.enzimos-turnip/aarch64/$b" \
+          || $FP install --user -y --noninteractive enzim-mobile "org.freedesktop.Platform.GL.enzimos-turnip//$b" >/dev/null 2>&1 || true
       done
     fi
     ;;
@@ -191,7 +191,7 @@ P=""
 # files the user makes are group-writable: in shared storage (group media_rw) Android's apps can
 # change and delete them as well as read them
 umask 002
-# Flatpak apps (and Store, which starts them) run in bubblewrap, setuid root here (enzui-mobile-flatpak:
+# Flatpak apps (and Store, which starts them) run in bubblewrap, setuid root here (enzimos-mobile-flatpak:
 # the kernel has no user namespaces): they keep the right to gain privileges and the capability
 # bounding set; bubblewrap gives the app itself neither. Every other app: no_new_privs, no bounding set
 STRICT="--no-new-privs --bounding-set=-all"

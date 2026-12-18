@@ -2,9 +2,9 @@
 # /usr/local/bin/enzim-browser-launch (installed by deploy_enzim_app.sh browser): the browser's
 # .desktop Exec. The phone kernel (4.19) has no user/PID namespaces, so WebKit cannot bubblewrap
 # its web processes; the chroot marks itself a container (/run/.containerenv) and the browser
-# runs as the unprivileged `enzweb` user instead of root: no capabilities, no_new_privs, and its
+# runs as the unprivileged `enzimweb` user instead of root: no capabilities, no_new_privs, and its
 # own private session bus (the shell's bus, with phoned and the shell services, is not reachable).
-U=enzweb
+U=enzimweb
 R=/tmp/$U-runtime
 # A page's endless little animation (a pulsing dot, a spinner) drew 60 full frames a second, each
 # copied whole into the compositor's shared memory: ~65 % of a core. Nobody touching it, the
@@ -52,7 +52,7 @@ if [ "$(id -u)" = 0 ]; then
   if [ -d /root/.config/enzui ] && ! mountpoint -q "$T"; then
     mkdir -p "$T" && mount --bind /root/.config/enzui "$T" && mount -o remount,bind,ro "$T"
   fi
-  # (the mkdir -p above makes ~/.config as root: the browser, as enzweb, then can't make its
+  # (the mkdir -p above makes ~/.config as root: the browser, as enzimweb, then can't make its
   # settings and history folder there. The folder only; the theme inside stays root's, read-only)
   [ -d "/home/$U/.config" ] && chown "$U:$U" "/home/$U/.config"
   # sound: the shell's PulseAudio (anonymous clients allowed) has its socket in a root-only
@@ -75,7 +75,7 @@ if [ "$(id -u)" = 0 ]; then
 <busconfig>
   <include>/usr/share/dbus-1/session.conf</include>
   <policy context="default">
-    <allow user="enzweb"/>
+    <allow user="enzimweb"/>
     <allow user="root"/>
   </policy>
 </busconfig>
@@ -91,17 +91,17 @@ CONF
       env DBUS_SESSION_BUS_ADDRESS="$BUS" HOME=/home/$U USER=$U LOGNAME=$U XDG_RUNTIME_DIR="$R" $P \
       /usr/local/bin/enzim-browser "$@"
   fi
-  # its password manager's Secret Service on that bus: oo7 as enzweb, unlocked with the password
-  # in Android's credential-encrypted storage (enzui-keyring; read here, as root, and handed over
+  # its password manager's Secret Service on that bus: oo7 as enzimweb, unlocked with the password
+  # in Android's credential-encrypted storage (enzimos-secrets; read here, as root, and handed over
   # on fd 3). Android's user still locked: the browser starts without it
   K=""
-  if [ -x /usr/local/bin/enzui-keyring ] && F=$(/usr/local/bin/enzui-keyring keyfile "$U") && exec 3<"$F"; then
-    K="/usr/local/bin/enzui-keyring serve --"
+  if [ -x /usr/local/bin/enzimos-secrets ] && F=$(/usr/local/bin/enzimos-secrets keyfile "$U") && exec 3<"$F"; then
+    K="/usr/local/bin/enzimos-secrets serve --"
   fi
   # a video playing keeps the screen on: WebKit asks org.freedesktop.ScreenSaver on the browser's
   # bus, where this relay answers through the shell's link socket
   S=""
-  [ -x /usr/local/bin/enzui-screensaver-relay ] && S="/usr/local/bin/enzui-screensaver-relay --"
+  [ -x /usr/local/bin/enzimos-screensaver-relay ] && S="/usr/local/bin/enzimos-screensaver-relay --"
   exec setpriv --reuid="$U" --regid="$U" --init-groups --no-new-privs --inh-caps=-all --bounding-set=-all \
     env -u DBUS_SESSION_BUS_ADDRESS HOME=/home/$U USER=$U LOGNAME=$U XDG_RUNTIME_DIR="$R" $P \
     dbus-run-session --config-file="$B" -- $S $K /usr/local/bin/enzim-browser "$@"

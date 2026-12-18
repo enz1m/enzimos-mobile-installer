@@ -18,10 +18,10 @@ C=/data/local/tmp/chrootarch
 R=/data/user_de/0/dev.enzim.mobile/files/shared/hypr-run
 SHELL_DIR=/opt/enzimos-shell
 # the Vulkan driver the installer picked (installer/gpu/select-driver.sh; zink runs GL on it), else Turnip
-GPU=$(grep -m1 "^VK_ICD_FILENAMES=" $C/opt/enzui/gpu.env 2>/dev/null)
+GPU=$(grep -m1 "^VK_ICD_FILENAMES=" $C/opt/enzimos-mobile/gpu.env 2>/dev/null)
 [ -n "$GPU" ] || GPU=VK_ICD_FILENAMES=/opt/turnip/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json
 # Venus (the phone's own driver) also needs its client setting and its server
-if grep -q "^ENZ_GPU_DRIVER=venus$" $C/opt/enzui/gpu.env 2>/dev/null; then
+if grep -q "^ENZ_GPU_DRIVER=venus$" $C/opt/enzimos-mobile/gpu.env 2>/dev/null; then
   GPU="$GPU VN_DEBUG=vtest"
   R=$C sh $C/opt/venus-server/venus-server.sh start >/dev/null 2>&1
 fi
@@ -155,7 +155,7 @@ unmount_media() {
     done
 }
 
-# The phone's sound server (PulseAudio, root: phone-shell audio.rs) in the session's runtime dir, where
+# The phone's sound server (PulseAudio, root: enzimos-mobile audio.rs) in the session's runtime dir, where
 # the desktop's clients look for it: the desktop shell's volume and the desktop's sounds go where the
 # phone's Linux apps play, through Android's audio to its output (the dock's USB audio when docked)
 PULSE=$C/tmp/pulse/native
@@ -176,8 +176,8 @@ start_shell() {
     RUN=$(cat $R/runtime)
     start_bus
     # saved passwords: oo7 as alarm on the desktop's bus, unlocked as the phone's apps' is
-    # (enzui-keyring; nothing while Android's user is locked)
-    $IN_CHROOT /usr/local/bin/enzui-keyring start alarm $BUS_ADDRESS >> $LOG 2>&1 < /dev/null
+    # (enzimos-secrets; nothing while Android's user is locked)
+    $IN_CHROOT /usr/local/bin/enzimos-secrets start alarm $BUS_ADDRESS >> $LOG 2>&1 < /dev/null
     nohup $IN_CHROOT WAYLAND_DISPLAY=wayland-1 HYPRLAND_INSTANCE_SIGNATURE=$SIG WGPU_BACKEND=vulkan MESA_VK_WSI_DEBUG=sw \
         ENZUI_HYPR_RUNROOT=$RUN ENZUI_HYPR_BUILDROOT=$BUILD ENZUI_PLUGIN_ISOLATION=delegated \
         ENZUI_HYPR_CONTROL_BIN=$HYPRCTL ENZUI_DESKTOP_ROOT=$SHELL_DIR ENZUI_SHELL_BIN_DIR=$SHELL_DIR/bin \

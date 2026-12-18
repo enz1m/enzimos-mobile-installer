@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The phone's stand-in for the desktop shell's scripts/launch-desktop-app (installed to
 # /opt/enzimos-shell/scripts by install_desktop_shell.sh). The shell's Apps start the phone's own apps:
-# the phone shell starts them as phone apps (as the phone's apps' user, enzui-app-launch: its data, the
+# the phone shell starts them as phone apps (as the phone's apps' user, enzimos-app-launch: its data, the
 # phone's session bus; one instance shared with the phone) and window forwarding shows them on the desktop. Without a phone
 # shell listening (no FIFO) the phone's build is started here, as the desktop's user.
 set -euo pipefail
@@ -24,6 +24,6 @@ fi
 : "${WAYLAND_DISPLAY:?Launch from the nested desktop}"
 logs=$XDG_RUNTIME_DIR/enzimos-desktop/apps
 mkdir -p "$logs"
-[ -S /tmp/phone-shell-dbus.sock ] && export DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/phone-shell-dbus.sock
+[ -S /tmp/enzimos-mobile-dbus.sock ] && export DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/enzimos-mobile-dbus.sock
 unset DISPLAY ENZ_FORM_FACTOR MESA_LOADER_DRIVER_OVERRIDE ENZUI_TEST_FRAME
 exec "/usr/local/bin/$app" >> "$logs/$app.log" 2>&1

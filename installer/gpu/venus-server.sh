@@ -7,8 +7,8 @@
 R=${R:-/data/local/tmp/chrootarch}
 V=$R/opt/venus-server
 SOCK=$R/tmp/.virgl_test
-PIDF=/data/local/tmp/enzui-venus.pid
-LOG=/data/local/tmp/enzui-venus.log
+PIDF=/data/local/tmp/enzimos-venus.pid
+LOG=/data/local/tmp/enzimos-venus.log
 running() { [ -f $PIDF ] && kill -0 "$(cat $PIDF)" 2>/dev/null; }
 wait_socket() { i=0; while [ ! -S $SOCK ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done; [ -S $SOCK ]; }
 case $1 in

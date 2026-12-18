@@ -1,33 +1,33 @@
 #!/bin/sh
-# /usr/local/bin/enzui-keyring: the Secret Service (oo7, as on the PC's enzimOS) for a user, unlocked
+# /usr/local/bin/enzimos-secrets: the Secret Service (oo7, as on the PC's enzimOS) for a user, unlocked
 # without a prompt. Mail, Chats and the browser keep their passwords there.
 #
 # Each user's keyring (~/.local/share/keyrings/v1/login.keyring, oo7's format: secrets, labels and
 # attribute values encrypted) is unlocked with a random password kept in Android's
-# credential-encrypted storage (/data/misc_ce/0/enzui-keyring/<user>, root only). Android opens that
+# credential-encrypted storage (/data/misc_ce/0/enzimos-secrets/<user>, root only). Android opens that
 # storage only once the PIN has been entered after a reboot (Gatekeeper checks it, with its own
 # throttling), so a phone that is off or not yet unlocked gives away neither the password nor the
 # secrets, and the PIN itself is never kept or seen here. A phone with no PIN opens it at boot, as
 # Android does its own storage.
 #
-#   enzui-keyring start [user bus]   root: oo7 as <user> (enzui) on <bus> (the shell's), unlocked;
+#   enzimos-secrets start [user bus]   root: oo7 as <user> (enzimos) on <bus> (the shell's), unlocked;
 #                                    nothing if one runs there already. The shell calls it once
 #                                    Android's user is unlocked (the shell's src/keyring.rs); fails, changing
 #                                    nothing, while it is still locked.
-#   enzui-keyring keyfile <user>     root: the path of <user>'s password (made the first time)
-#   enzui-keyring serve [cmd…]       as the user, on its bus, the password on fd 3: oo7, then cmd
+#   enzimos-secrets keyfile <user>     root: the path of <user>'s password (made the first time)
+#   enzimos-secrets serve [cmd…]       as the user, on its bus, the password on fd 3: oo7, then cmd
 #                                    (the browser's launcher, whose private bus only exists there)
 #
 # gnome-keyring (an empty-password, plain-text keyring) is removed; oo7 moves its
 # items over the first time (`*.keyring.migrated`), and the plain-text files are deleted then.
 set -u
 CE=/proc/1/root/data/misc_ce/0
-DIR=$CE/enzui-keyring
-SHELL_BUS=unix:path=/tmp/phone-shell-dbus.sock
+DIR=$CE/enzimos-secrets
+SHELL_BUS=unix:path=/tmp/enzimos-mobile-dbus.sock
 DAEMON=/usr/lib/oo7-daemon
 export PATH=/usr/local/bin:/usr/bin
 
-say() { echo "enzui-keyring: $*" >&2; }
+say() { echo "enzimos-secrets: $*" >&2; }
 
 # the name taken on the bus in $DBUS_SESSION_BUS_ADDRESS (waits up to $1 tenths of a second)
 running() {
@@ -101,17 +101,17 @@ case "${1:-}" in
     running 0 && exit 0
     UID_=$(id -u "$U"); H=$(getent passwd "$U" | cut -d: -f6); R=/run/user/$UID_
     F=$(keyfile "$U") || exit 1
-    # the shell's bus admits the apps' user (the same file enzui-app-launch writes)
-    C=/etc/dbus-1/session.d/enzui.conf
-    if [ "$BUS" = $SHELL_BUS ] && [ "$U" = enzui ] && [ ! -f $C ]; then
+    # the shell's bus admits the apps' user (the same file enzimos-app-launch writes)
+    C=/etc/dbus-1/session.d/enzimos.conf
+    if [ "$BUS" = $SHELL_BUS ] && [ "$U" = enzimos ] && [ ! -f $C ]; then
       mkdir -p ${C%/*}
       cat > $C <<'CONF'
 <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
-<!-- enzim apps run as enzui on the shell's session bus (enzui-app-launch) -->
+<!-- enzim apps run as enzimos on the shell's session bus (enzimos-app-launch) -->
 <busconfig>
   <policy context="default">
-    <allow user="enzui"/>
+    <allow user="enzimos"/>
   </policy>
 </busconfig>
 CONF
@@ -125,8 +125,8 @@ CONF
     done
     chmod 700 "$H/.local/share/keyrings"
     # the apps' passwords from before, in root's gnome-keyring (installs where the apps ran as root,
-    # or as enzui with root's keyring): oo7 moves them over from the user's folder
-    if [ "$U" = enzui ] && [ ! -e "$H/.local/share/keyrings/v1/login.keyring" ]; then
+    # or as enzimos with root's keyring): oo7 moves them over from the user's folder
+    if [ "$U" = enzimos ] && [ ! -e "$H/.local/share/keyrings/v1/login.keyring" ]; then
       for k in /root/.local/share/keyrings/*.keyring; do
         [ -f "$k" ] && [ ! -e "$H/.local/share/keyrings/${k##*/}" ] || continue
         cp "$k" "$H/.local/share/keyrings/" && chown "$U:$U" "$H/.local/share/keyrings/${k##*/}" \
@@ -138,7 +138,7 @@ CONF
       DBUS_SESSION_BUS_ADDRESS="$BUS" "$0" serve 3<"$F" < /dev/null > /dev/null 2>&1 &
     running 60 || { say "oo7 didn't start for $U ($R/oo7-daemon.log)"; exit 1; }
     # moved over: root's plain-text copies go too
-    if [ "$U" = enzui ] && [ -e "$H/.local/share/keyrings/v1/login.keyring" ]; then
+    if [ "$U" = enzimos ] && [ -e "$H/.local/share/keyrings/v1/login.keyring" ]; then
       for k in /root/.local/share/keyrings/*.keyring; do
         [ -f "$k" ] && [ -e "$H/.local/share/keyrings/${k##*/}.migrated" ] && rm -f "$k"
       done

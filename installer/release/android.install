@@ -1,7 +1,7 @@
-# enzui-mobile-android: the Android app and its Magisk module are installed on Android's side by
-# `enzui-update finish` (Settings → System update → Restart to finish), then the phone restarts
+# enzimos-mobile-android: the Android app and its Magisk module are installed on Android's side by
+# `enzimos-update finish` (Settings → System update → Restart to finish), then the phone restarts
 _note() {
-  [ "$(cat /var/lib/enzui-update/android-applied 2>/dev/null)" = "$(cat /opt/enzui/android/VERSION 2>/dev/null)" ] \
+  [ "$(cat /var/lib/enzimos-update/android-applied 2>/dev/null)" = "$(cat /opt/enzimos-mobile/android/VERSION 2>/dev/null)" ] \
     || echo "  The enzUI Android app was updated: restart the phone to finish (Settings → System update)."
 }
 post_install() { _note; }

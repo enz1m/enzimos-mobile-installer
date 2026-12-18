@@ -11,7 +11,7 @@
 #include <unistd.h>
 
 static void fail(const char *what) {
-    fprintf(stderr, "enzui-confine: %s: %s\n", what, strerror(errno));
+    fprintf(stderr, "enzimos-confine: %s: %s\n", what, strerror(errno));
     _exit(125);
 }
 

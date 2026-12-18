@@ -1,5 +1,5 @@
 #!/bin/bash
-# Cross-build enz-vkprobe (aarch64, against the chroot's Vulkan loader) → build/gpu/enz-vkprobe.
+# Cross-build enzimos-vkprobe (aarch64, against the chroot's Vulkan loader) → build/gpu/enzimos-vkprobe.
 # The installer's `gpu` step pushes it and runs it once per candidate driver.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -13,5 +13,5 @@ glslangValidator -V --target-env vulkan1.1 --vn draw_frag -o "$T/draw_frag.spv.h
 mkdir -p "$ROOT/build/gpu"
 # Vulkan headers: the build machine's (the API is the same); the loader: the chroot's libvulkan.so.1
 "$SCRATCH/aarch64-cc.sh" -O2 -std=gnu11 -Wall -I"$T" -idirafter /usr/include \
-  "$HERE/enz-vkprobe.c" -o "$ROOT/build/gpu/enz-vkprobe" -L"$SYS/usr/lib" -lvulkan
-echo "built build/gpu/enz-vkprobe"
+  "$HERE/enzimos-vkprobe.c" -o "$ROOT/build/gpu/enzimos-vkprobe" -L"$SYS/usr/lib" -lvulkan
+echo "built build/gpu/enzimos-vkprobe"

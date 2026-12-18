@@ -1,5 +1,5 @@
 #!/bin/bash
-# enzui-flatpak-apps: the enzim apps that ship as Flatpaks (/usr/local/share/enzui/flatpak-apps.tsv:
+# enzimos-flatpak-apps: the enzim apps that ship as Flatpaks (/usr/local/share/enzimos-mobile/flatpak-apps.tsv:
 # app, Flatpak id, data folders, program; made from installer/flatpak/apps.tsv by the packaging),
 # installed from enzimOS Mobile's Flatpak remote for the apps' user, each taking the place of the app
 # it was before: its data moved into ~/.var/app/<id> (Flatpak's folders for it), its pacman package
@@ -7,15 +7,15 @@
 # Flatpak can't be installed (no network) stays as it is; the next run (the installer, every system
 # update) tries again. As root, in the Linux system.
 #
-#   enzui-flatpak-apps          install / move over what isn't yet; prints one line per app installed
+#   enzimos-flatpak-apps          install / move over what isn't yet; prints one line per app installed
 #                               or moved
-#   enzui-flatpak-apps pending  the apps still to move, one per line (nothing: all done)
+#   enzimos-flatpak-apps pending  the apps still to move, one per line (nothing: all done)
 set -u
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin LANG=C.UTF-8
-LIST=/usr/local/share/enzui/flatpak-apps.tsv
-REPOFILE=/usr/local/share/enzui/enzimos-mobile.flatpakrepo
-REMOTE=enzimos-mobile
-U=enzui
+LIST=/usr/local/share/enzimos-mobile/flatpak-apps.tsv
+REPOFILE=/usr/local/share/enzimos-mobile/enzim-mobile.flatpakrepo
+REMOTE=enzim-mobile
+U=enzimos
 H=/home/$U
 [ -f $LIST ] || exit 0
 id -u $U >/dev/null 2>&1 || { echo "no user $U: nothing moved" >&2; exit 0; }
@@ -105,6 +105,16 @@ entries | while IFS=$'\t' read -r app id folders bin; do
   done
   echo "$app"
 done
+# the Turnip GL extension and the remote from before the enzim-mobile name: the extension again from
+# the new remote for each GL branch it was installed for, the old remote once nothing comes from it
+for ref in $(as_user flatpak list --user --runtime --columns=ref 2>/dev/null | grep '^org[.]freedesktop[.]Platform[.]GL[.]enzui-turnip/'); do
+  as_user flatpak install --user -y --noninteractive $REMOTE "org.freedesktop.Platform.GL.enzimos-turnip//${ref##*/}" >/dev/null 2>&1 \
+    && as_user flatpak uninstall --user -y --noninteractive "$ref" >/dev/null 2>&1
+done
+if as_user flatpak remotes --user --columns=name 2>/dev/null | grep -qx enzimos-mobile \
+    && ! as_user flatpak list --user --columns=origin 2>/dev/null | grep -qx enzimos-mobile; then
+  as_user flatpak remote-delete --user enzimos-mobile >/dev/null 2>&1
+fi
 # the desktop entries' file types (xdg-open)
 update-desktop-database -q /usr/share/applications 2>/dev/null || true
 exit 0

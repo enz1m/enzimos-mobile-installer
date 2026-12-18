@@ -1,8 +1,8 @@
 #!/bin/sh
 # repo-first.sh [pacman.conf]: enzimOS Mobile's repository section first of the repositories in
 # pacman.conf (added when it's missing, moved when it's elsewhere). pacman takes a replacement
-# (Arch's bubblewrap by enzui-mobile-flatpak) only from a repository listed before the one the
-# replaced package comes from. Run by installer/install.sh `repo` and by enzui-update.
+# (Arch's bubblewrap by enzimos-mobile-flatpak) only from a repository listed before the one the
+# replaced package comes from. Run by installer/install.sh `repo` and by enzimos-update.
 set -eu
 C=${1:-/etc/pacman.conf}
 REPO=enzimos-mobile
