@@ -63,14 +63,40 @@ for pair in enzui:enzimos enzweb:enzimweb; do
   [ -e "$old" ] || [ -L "$old" ] || ln -s "${pair#*:}" "$old"
 done
 
-merge /etc/enzui /etc/enzimos
-merge /opt/enzui /opt/enzimos-mobile
-merge /usr/local/lib/enzui /usr/local/lib/enzimos-mobile
-merge /usr/local/share/enzui /usr/local/share/enzimos-mobile
+# The system folders' files that belong to a package stay where they are: pacman removes them with
+# the package its new one replaces. Copies an earlier run moved before that package was replaced go
+# (they would stand in the way of the new package's files)
+OWNED=$(pacman -Qlq 2>/dev/null | grep -E '^/(etc/enzui|opt/enzui|usr/local/lib/enzui|usr/local/share/enzui)/[^/]' | grep -v '/$')
+for old in $OWNED; do
+  case $old in
+    /etc/enzui/*) new=/etc/enzimos/${old#/etc/enzui/};;
+    /opt/enzui/*) new=/opt/enzimos-mobile/${old#/opt/enzui/};;
+    /usr/local/lib/enzui/*) new=/usr/local/lib/enzimos-mobile/${old#/usr/local/lib/enzui/};;
+    /usr/local/share/enzui/*) new=/usr/local/share/enzimos-mobile/${old#/usr/local/share/enzui/};;
+  esac
+  [ -f "$new" ] && ! pacman -Qqo "$new" >/dev/null 2>&1 && rm -f "$new"
+done
+merge_system() {  # <old> <new>: merge, leaving a package's files
+  [ -d "$1" ] && [ ! -L "$1" ] || return 0
+  find "$1" -depth -mindepth 1 | while read -r f; do
+    rel=${f#"$1"/}
+    if [ -d "$f" ] && [ ! -L "$f" ]; then
+      rmdir "$f" 2>/dev/null
+    elif ! printf '%s\n' "$OWNED" | grep -qxF "$f" && [ ! -e "$2/$rel" ]; then
+      mkdir -p "$(dirname "$2/$rel")" && mv "$f" "$2/$rel"
+    fi
+  done
+  rmdir "$1" 2>/dev/null && echo "merged $1 into $2"
+  return 0
+}
+merge_system /etc/enzui /etc/enzimos
+merge_system /opt/enzui /opt/enzimos-mobile
+merge_system /usr/local/lib/enzui /usr/local/lib/enzimos-mobile
+merge_system /usr/local/share/enzui /usr/local/share/enzimos-mobile
 # Flatpak's statx helper, preloaded into every program (/etc/ld.so.preload): under its new name and path
 L=/usr/local/lib/enzimos-mobile
 move $L/libenzui-statx-mntid.so $L/libenzimos-statx-mntid.so
-if grep -q 'libenzui-statx-mntid' /etc/ld.so.preload 2>/dev/null; then
+if grep -q 'libenzui-statx-mntid' /etc/ld.so.preload 2>/dev/null && [ -f $L/libenzimos-statx-mntid.so ]; then
   sed -i "s|[^ ]*libenzui-statx-mntid[.]so|$L/libenzimos-statx-mntid.so|" /etc/ld.so.preload
 fi
 merge /var/lib/enzui-update /var/lib/enzimos-update
@@ -78,13 +104,15 @@ move /var/log/enzui-update.log /var/log/enzimos-update.log
 # programs started by path from system files: the session bus's service overrides (Flatpak's helpers
 # and portals as the apps' user), the GPU probe
 for f in /usr/local/share/dbus-1/services/*.service; do
-  [ -f "$f" ] && grep -q '/usr/local/lib/enzui/' "$f" && sed -i 's|/usr/local/lib/enzui/|/usr/local/lib/enzimos-mobile/|g' "$f"
+  [ -f "$f" ] && [ -x /usr/local/lib/enzimos-mobile/flatpak-as-apps-user ] && grep -q '/usr/local/lib/enzui/' "$f" \
+    && sed -i 's|/usr/local/lib/enzui/|/usr/local/lib/enzimos-mobile/|g' "$f"
 done
 move /usr/local/lib/enzimos-mobile/enz-vkprobe /usr/local/lib/enzimos-mobile/enzimos-vkprobe
 # (and the helper that runs them as the apps' user, when it came with the folder: a package brings
 # its new copy)
-F=/usr/local/lib/enzimos-mobile/flatpak-as-apps-user
-[ -f $F ] && grep -q '^U=enzui$' $F && sed -i 's/^U=enzui$/U=enzimos/' $F
+for F in /usr/local/lib/enzimos-mobile/flatpak-as-apps-user /usr/local/lib/enzui/flatpak-as-apps-user; do
+  [ -f $F ] && grep -q '^U=enzui$' $F && sed -i 's/^U=enzui$/U=enzimos/' $F
+done
 # the apps' permission on the shell's session bus, under the user's new name (the bus reads its
 # configuration folder again by itself; enzimos-app-launch writes the same file)
 C=/etc/dbus-1/session.d/enzimos.conf
