@@ -3,6 +3,8 @@
 What enzimOS Mobile can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- Settings always names the phone's model and Android version; it could show "Phone · Android 15" after a restart.
+- Logs and lock files left under the old names are removed at boot.
 - Settings, Phone, Clock and the shell's other app windows get the phone's state again after a Flatpak app has opened. The launcher hid the hardware bridge from the whole shell, not only from the app, so these windows showed 0 % battery and Wi-Fi off.
 - A new install no longer stops after the Android app step, and it gets none of the links kept for phones moving from the old names.
 - The installer and System update call the system enzimOS.
