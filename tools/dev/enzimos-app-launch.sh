@@ -36,7 +36,9 @@ fi
 # runs in the bus's namespace (its own copy of it, below)
 case ${1##*/} in
   flatpak|enzim-store)
-    if [ -z "$ENZUI_BUS_NS" ]; then
+    # (once, before the app's own namespace: from inside that, the bus's would always look like
+    # another one, and going back to it would put the mount below into the shell's namespace)
+    if [ -z "$ENZUI_BUS_NS" ] && [ -z "$ENZUI_APP_NS" ]; then
       b=$(pgrep -o -f '^dbus-daemon --session --address=unix:path=/tmp/enzimos-mobile-dbus.sock')
       if [ -n "$b" ] && [ "$(readlink /proc/$b/ns/mnt)" != "$(readlink /proc/self/ns/mnt)" ] \
           && [ "$(stat -Lc %d:%i /proc/$b/root/)" = "$(stat -c %d:%i /)" ]; then
@@ -198,5 +200,5 @@ STRICT="--no-new-privs --bounding-set=-all"
 case ${1##*/} in flatpak|enzim-store) STRICT="";; esac
 # shellcheck disable=SC2086
 exec setpriv --reuid=$U --regid=$U --init-groups $STRICT --inh-caps=-all \
-  env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u ENZUI_APP_NS \
+  env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u ENZUI_APP_NS -u ENZUI_BUS_NS \
   HOME=$H USER=$U LOGNAME=$U XDG_RUNTIME_DIR="$R" $P $G "$@"
