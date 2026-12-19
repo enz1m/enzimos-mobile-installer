@@ -12,6 +12,12 @@
 #     still run during the update that brings the new names (removed by a later release)
 set -u
 PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin
+# (a phone that has the old names: only then the links from the old program names at the end)
+OLD=0
+getent passwd enzui >/dev/null && OLD=1
+for p in /etc/enzui /opt/enzui /usr/local/lib/enzui /usr/local/share/enzui /var/lib/enzui-update /home/enzui; do
+  [ -e $p ] && OLD=1
+done
 
 rename_user() {  # <old> <new>
   getent passwd "$1" >/dev/null || return 0
@@ -60,7 +66,7 @@ for pair in enzui:enzimos enzweb:enzimweb; do
   old=/home/${pair%%:*} new=/home/${pair#*:}
   [ -d "$new" ] || continue
   [ -d "$old" ] && [ ! -L "$old" ] && merge "$old" "$new"
-  [ -e "$old" ] || [ -L "$old" ] || ln -s "${pair#*:}" "$old"
+  [ $OLD = 1 ] && ! [ -e "$old" ] && ! [ -L "$old" ] && ln -s "${pair#*:}" "$old"
 done
 
 # The system folders' files that belong to a package stay where they are: pacman removes them with
@@ -113,10 +119,10 @@ move /usr/local/lib/enzimos-mobile/enz-vkprobe /usr/local/lib/enzimos-mobile/enz
 for F in /usr/local/lib/enzimos-mobile/flatpak-as-apps-user /usr/local/lib/enzui/flatpak-as-apps-user; do
   [ -f $F ] && grep -q '^U=enzui$' $F && sed -i 's/^U=enzui$/U=enzimos/' $F
 done
-# the apps' permission on the shell's session bus, under the user's new name (the bus reads its
-# configuration folder again by itself; enzimos-app-launch writes the same file)
+# the apps' permission on the shell's session bus, under the user's new name (only when moving a
+# phone: on a new one enzimos-app-launch writes it at the first app start, and tells the bus)
 C=/etc/dbus-1/session.d/enzimos.conf
-if getent passwd enzimos >/dev/null && [ ! -f $C ]; then
+if [ $OLD = 1 ] && getent passwd enzimos >/dev/null && [ ! -f $C ]; then
   mkdir -p ${C%/*}
   cat > $C <<'CONF'
 <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
@@ -129,6 +135,9 @@ if getent passwd enzimos >/dev/null && [ ! -f $C ]; then
 </busconfig>
 CONF
   chmod 644 $C
+  # (a running bus reads it now)
+  [ -S /tmp/enzimos-mobile-dbus.sock ] && dbus-send --bus=unix:path=/tmp/enzimos-mobile-dbus.sock \
+    --type=method_call --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.ReloadConfig >/dev/null 2>&1
 fi
 rm -f /etc/dbus-1/session.d/enzui.conf
 
@@ -173,6 +182,8 @@ done
 
 # the programs' old names, for the update that brings the new ones: the updater and the shell's
 # supervisor from before run them until the Android app is replaced
-[ -e $B/enzimos-update ] && [ ! -e $B/enzui-update ] && ln -s enzimos-update $B/enzui-update
-[ -e $B/enzimos-mobile ] && [ ! -e $B/phone-shell ] && ln -s enzimos-mobile $B/phone-shell
+if [ $OLD = 1 ]; then
+  [ -e $B/enzimos-update ] && [ ! -e $B/enzui-update ] && ln -s enzimos-update $B/enzui-update
+  [ -e $B/enzimos-mobile ] && [ ! -e $B/phone-shell ] && ln -s enzimos-mobile $B/phone-shell
+fi
 exit 0

@@ -14,14 +14,14 @@
 #   packages  its packages (installer/packages.txt), the Turnip GPU driver and enzimOS Mobile's
 #             package repository (`repo`)
 #   repo      only the enzimOS Mobile package repository (its signing key checked against the
-#             one pinned here): where enzUI's packages and updates come from
+#             one pinned here): where enzimOS's packages and updates come from
 #   gpu       the Vulkan drivers this phone's GPU can use; keeps the first that passes a real GPU
 #             test (installer/gpu/). Safe to run again
-#   module    the enzUI app and its Magisk module (home screen, phone and SMS roles, boot service)
+#   module    the enzimOS app and its Magisk module (home screen, phone and SMS roles, boot service)
 #   system    the shell, the phone service and the enzim apps
 #   verify    check a finished install (changes nothing)
 #
-# enzUI comes from enzimOS Mobile's package repository (aarch64, signed): the gpu, module and system
+# enzimOS comes from enzimOS Mobile's package repository (aarch64, signed): the gpu, module and system
 # steps install its packages, and Settings → System update keeps them current (enzimos-update).
 # --local installs this computer's builds instead (a checkout: docs/DEVELOPMENT.md); an unpacked
 # bundle with a payload (tools/release/make_bundle.sh) installs its prebuilt files.
@@ -31,7 +31,7 @@
 # shows one line per action.
 # adb gets root for the install (Magisk); a finished `all` takes it back (adb without root),
 # unless --keep-adb-root (development phones).
-# Running it on your daily phone is your call: it becomes enzUI's home screen, dialer and SMS app
+# Running it on your daily phone is your call: it becomes enzimOS's home screen, dialer and SMS app
 # (Magisk → Modules → remove "enzimOS Mobile" gives the stock UI back; the rootfs stays until deleted).
 set -euo pipefail
 
@@ -70,7 +70,7 @@ if [ -f "$PAYLOAD/rootfs.tar.zst" ]; then
   APK=$PAYLOAD/android/CompositorApp.apk
   ZIP=$PAYLOAD/android/enzimos-mobile.zip
 fi
-# where enzUI comes from: repo (enzimOS Mobile's package repository), local (this computer's
+# where enzimOS comes from: repo (enzimOS Mobile's package repository), local (this computer's
 # builds, --local) or bundle (a payload's prebuilt files)
 SOURCE=repo
 [ $BUNDLE = 1 ] && SOURCE=bundle
@@ -80,7 +80,7 @@ MOBILE_REPO=enzimos-mobile
 MOBILE_SERVER='https://mobile-packages.enzim.dev/$repo/$arch'
 MOBILE_KEY_URL=https://mobile-packages.enzim.dev/enzimos-mobile-packages.asc
 MOBILE_KEY_FPR=E3F30813AD75A570560223CFD7043C9CAA482C68
-# files of enzUI's packages a phone may have from before they were packages (installed from a
+# files of enzimOS's packages a phone may have from before they were packages (installed from a
 # computer): taken over by the packages
 ADOPT=(--overwrite '/usr/local/*' --overwrite '/opt/*' --overwrite '/usr/lib/gstreamer-1.0/libgstmsmvidc.so' --overwrite '/usr/lib/gstreamer-1.0/libgstmfc.so'
   --overwrite '/etc/ld.so.conf.d/usr-local.conf' --overwrite '/usr/share/applications/*'
@@ -187,7 +187,7 @@ screen_locked() {
   local out; out=$("${ADB[@]}" shell "cmd lock_settings verify" 2>&1 || true)
   case $out in *"lock credential"*) return 0;; *) return 1;; esac
 }
-SCREEN_LOCK_HELP="Turn it off: on enzUI, Settings → Security → Remove PIN;
+SCREEN_LOCK_HELP="Turn it off: on enzimOS, Settings → Security → Remove PIN;
     on stock Android, Settings → Security → Screen lock → None. Then run this again.
     (The install restarts the phone, and after a restart Android keeps adb locked out until the
     PIN is typed on the phone. You can set the PIN again when it's done.)"
@@ -209,11 +209,11 @@ step_check() {
   local sdk; sdk=$("${ADB[@]}" shell getprop ro.build.version.sdk | tr -d '\r')
   case $sdk in
     35|36|37) ok "Android $rel: a tested version (Android 15, 16 or 17)";;
-    *) warn "Android $rel isn't tested: enzUI is made for Android 15, 16 and 17 (LineageOS 22.x to 24.x)"
+    *) warn "Android $rel isn't tested: enzimOS is made for Android 15, 16 and 17 (LineageOS 22.x to 24.x)"
        more "It may work; if something doesn't, that's the first suspect.";;
   esac
   if [ "$("${ADB[@]}" shell getprop ro.product.cpu.abi | tr -d '\r')" = arm64-v8a ]; then ok "64-bit ARM"; else
-    BLOCKERS+=("This phone isn't 64-bit ARM (arm64-v8a): enzUI can't run on it."); warn "Not a 64-bit ARM phone"; fi
+    BLOCKERS+=("This phone isn't 64-bit ARM (arm64-v8a): enzimOS can't run on it."); warn "Not a 64-bit ARM phone"; fi
   local gpu soc
   gpu=$("${ADB[@]}" shell cat /sys/class/kgsl/kgsl-3d0/gpu_model 2>/dev/null | tr -d '\r' || true)
   soc=$("${ADB[@]}" shell getprop ro.soc.model | tr -d '\r')
@@ -234,7 +234,7 @@ step_check() {
     BLOCKERS+=("Only ${free:-?} GB free on the phone's /data; the install needs about $need GB. Free some space (photos, videos, apps) and run this again.")
     warn "Only ${free:-?} GB free on /data ($need GB needed)"; fi
   if [ "$("${ADB[@]}" shell getenforce | tr -d '\r')" = Enforcing ]; then ok "SELinux enforcing"; else
-    warn "SELinux isn't enforcing (enzUI works either way; enforcing is safer)"; fi
+    warn "SELinux isn't enforcing (enzimOS works either way; enforcing is safer)"; fi
   if screen_locked; then
     BLOCKERS+=("A screen lock (PIN, pattern or password) is set. $SCREEN_LOCK_HELP")
     warn "A screen lock is set: it has to be off while installing"
@@ -258,7 +258,7 @@ step_check() {
   fi
   if [ -n "$SU" ]; then
     if "${ADB[@]}" shell "$SU -c 'test -d $R/usr'" 2>/dev/null; then info "A Linux system is already installed (it's kept)"; fi
-    if "${ADB[@]}" shell "$SU -c 'test -d /data/adb/modules/enzimos-mobile'" 2>/dev/null; then info "The enzUI module is already installed"; fi
+    if "${ADB[@]}" shell "$SU -c 'test -d /data/adb/modules/enzimos-mobile'" 2>/dev/null; then info "The enzimOS module is already installed"; fi
   fi
   case $SOURCE in
     bundle) info "Installing from the bundle ($(head -1 "$ROOT/MANIFEST" 2>/dev/null))";;
@@ -490,7 +490,7 @@ EOF
 
 # --- 4. packages -------------------------------------------------------------------------------
 step_packages() {
-  title 4 "Linux packages" "Updates the system and installs what enzUI needs. The longest step: 10-20 minutes."
+  title 4 "Linux packages" "Updates the system and installs what enzimOS needs. The longest step: 10-20 minutes."
   find_su || die "No root: run the root step first ($0 root)."
   local pkgs n
   if [ $OPTIONAL = 1 ]; then
@@ -605,7 +605,7 @@ say "✓ enzimOS Mobile's package repository (\$(in_chroot pacman -Slq $MOBILE_R
 EOF
 }
 
-# enzUI's packages from the repository (the first time over files installed from a computer: taken over)
+# enzimOS's packages from the repository (the first time over files installed from a computer: taken over)
 pac_enzui() {  # <package…>
   run_root <<EOF
 $CHROOT_PRE
@@ -648,6 +648,8 @@ if [ -f $G/drivers/venus-server.tar.zst ]; then
   [ -f $R/opt/venus-server/venus-server.sh ] && { R=$R sh $R/opt/venus-server/venus-server.sh stop >/dev/null 2>&1 || true; }
   cp $G/drivers/venus-server.tar.zst $R/var/tmp/enzimos-gpu/ && rm -rf $R/opt/venus-server
   in_chroot tar --zstd --no-same-owner -xf /var/tmp/enzimos-gpu/venus-server.tar.zst -C / && echo "installed venus-server ($(cat $R/opt/venus-server/VERSION 2>/dev/null))"
+  # (its start script from this installer, not the copy in the prebuilt build)
+  [ -f $G/venus-server.sh ] && cp -f $G/venus-server.sh $R/opt/venus-server/venus-server.sh && chmod 755 $R/opt/venus-server/venus-server.sh
   # its client: our Mesa Venus driver build (opt/venus), else Arch's vulkan-virtio (packages.txt; here
   # too for installs from before it was there)
   if [ -f $G/drivers/venus-client.tar.zst ]; then
@@ -705,22 +707,22 @@ gpu_warning() {
     gpu) ;;
     software)
       echo
-      warn "No GPU driver passed the test on this phone: enzUI runs with software rendering."
+      warn "No GPU driver passed the test on this phone: enzimOS runs with software rendering."
       more "Everything works, but animations are slow and the battery drains faster."
       more "What each driver said: $R/opt/enzimos-mobile/gpu-probe.log on the phone (please include it in a report).";;
     *)
       echo
-      warn "No Vulkan driver works on this phone, not even software rendering: enzUI can't start."
+      warn "No Vulkan driver works on this phone, not even software rendering: enzimOS can't start."
       more "What each driver said: $R/opt/enzimos-mobile/gpu-probe.log on the phone (please report it).";;
   esac
 }
 
-# --- 6. the enzUI app + Magisk module ----------------------------------------------------------
+# --- 6. the enzimOS app + Magisk module ----------------------------------------------------------
 step_module() {
-  title 6 "enzUI app" "The Android app (display, phone and SMS) and its Magisk module (boot service, permissions)."
+  title 6 "enzimOS app" "The Android app (display, phone and SMS) and its Magisk module (boot service, permissions)."
   find_su || die "No root: run the root step first ($0 root)."
   if [ $SOURCE = repo ]; then module_from_repo; return; fi
-  [ -f "$APK" ] || die "No enzUI app found ($APK). From a checkout: build it first (tools/dev/build_app.sh)."
+  [ -f "$APK" ] || die "No enzimOS app found ($APK). From a checkout: build it first (tools/dev/build_app.sh)."
   if [ $BUNDLE = 0 ]; then
     mkdir -p "$HOST_DIR/magisk_module/system/priv-app/CompositorApp" "$ROOT/build"
     cp "$APK" "$HOST_DIR/magisk_module/system/priv-app/CompositorApp/CompositorApp.apk"
@@ -731,17 +733,17 @@ step_module() {
   [ $DRY = 1 ] && { echo "--- would install $APK and $ZIP"; return 0; }
   "${ADB[@]}" push "$ZIP" /data/local/tmp/enzimos-mobile.zip >/dev/null 2>&1
   stage_package_move
-  q "${ADB[@]}" install -r "$APK" || failed "Installing the enzUI app failed"
-  ok "enzUI app installed"
+  q "${ADB[@]}" install -r "$APK" || failed "Installing the enzimOS app failed"
+  ok "enzimOS app installed"
   # (the module from before the enzimos names takes the new ID first: the install updates it)
-  "${ADB[@]}" shell "$SU -c '[ -d /data/adb/modules/enzui-mobile-os ] && [ ! -e /data/adb/modules/enzimos-mobile ] && mv /data/adb/modules/enzui-mobile-os /data/adb/modules/enzimos-mobile'" >/dev/null 2>&1
+  "${ADB[@]}" shell "$SU -c 'if [ -d /data/adb/modules/enzui-mobile-os ] && [ ! -e /data/adb/modules/enzimos-mobile ]; then mv /data/adb/modules/enzui-mobile-os /data/adb/modules/enzimos-mobile; fi'" >/dev/null 2>&1
   q "${ADB[@]}" shell "$SU -c '$MAGISK --install-module /data/local/tmp/enzimos-mobile.zip && rm -f /data/local/tmp/enzimos-mobile.zip'" \
     || failed "Installing the Magisk module failed"
   ok "Magisk module installed (active after the restart)"
   module_after
 }
 
-# an enzUI app installed under its old package name: its settings set aside before the restart
+# an enzimOS app installed under its old package name: its settings set aside before the restart
 # (the module zip at /data/local/tmp/enzimos-mobile.zip brings the script; its boot script moves them)
 stage_package_move() {
   "${ADB[@]}" shell "$SU -c 'unzip -p /data/local/tmp/enzimos-mobile.zip package-move.sh > /data/local/tmp/enzimos-package-move.sh && sh /data/local/tmp/enzimos-package-move.sh stage; rm -f /data/local/tmp/enzimos-package-move.sh'" >/dev/null 2>&1 || true
@@ -750,15 +752,15 @@ stage_package_move() {
 # the app and module from the repository's enzimos-mobile-android (as enzimos-update applies them later)
 module_from_repo() {
   [ $DRY = 1 ] && { echo "--- would install enzimos-mobile-android and apply its app and module"; return 0; }
-  q pac_enzui enzimos-mobile-android || failed "Downloading the enzUI app failed"
+  q pac_enzui enzimos-mobile-android || failed "Downloading the enzimOS app failed"
   local A=$R/opt/enzimos-mobile/android
-  q "${ADB[@]}" shell "$SU -c 'cp -f $A/CompositorApp.apk /data/local/tmp/enzui-app.apk && cp -f $A/enzimos-mobile.zip /data/local/tmp/enzimos-mobile.zip && chmod 644 /data/local/tmp/enzui-app.apk /data/local/tmp/enzimos-mobile.zip'" \
-    || failed "Preparing the enzUI app failed"
+  q "${ADB[@]}" shell "$SU -c 'cp -f $A/CompositorApp.apk /data/local/tmp/enzimos-app.apk && cp -f $A/enzimos-mobile.zip /data/local/tmp/enzimos-mobile.zip && chmod 644 /data/local/tmp/enzimos-app.apk /data/local/tmp/enzimos-mobile.zip'" \
+    || failed "Preparing the enzimOS app failed"
   stage_package_move
-  q "${ADB[@]}" shell "$SU -c 'pm install -r /data/local/tmp/enzui-app.apk; s=\$?; rm -f /data/local/tmp/enzui-app.apk; exit \$s'" || failed "Installing the enzUI app failed"
-  ok "enzUI app installed ($("${ADB[@]}" shell "$SU -c 'cat $A/VERSION'" | tr -d '\r'))"
+  q "${ADB[@]}" shell "$SU -c 'pm install -r /data/local/tmp/enzimos-app.apk; s=\$?; rm -f /data/local/tmp/enzimos-app.apk; exit \$s'" || failed "Installing the enzimOS app failed"
+  ok "enzimOS app installed ($("${ADB[@]}" shell "$SU -c 'cat $A/VERSION'" | tr -d '\r'))"
   # (the module from before the enzimos names takes the new ID first: the install updates it)
-  "${ADB[@]}" shell "$SU -c '[ -d /data/adb/modules/enzui-mobile-os ] && [ ! -e /data/adb/modules/enzimos-mobile ] && mv /data/adb/modules/enzui-mobile-os /data/adb/modules/enzimos-mobile'" >/dev/null 2>&1
+  "${ADB[@]}" shell "$SU -c 'if [ -d /data/adb/modules/enzui-mobile-os ] && [ ! -e /data/adb/modules/enzimos-mobile ]; then mv /data/adb/modules/enzui-mobile-os /data/adb/modules/enzimos-mobile; fi'" >/dev/null 2>&1
   q "${ADB[@]}" shell "$SU -c '$MAGISK --install-module /data/local/tmp/enzimos-mobile.zip; s=\$?; rm -f /data/local/tmp/enzimos-mobile.zip; exit \$s'" \
     || failed "Installing the Magisk module failed"
   ok "Magisk module installed (active after the restart)"
@@ -772,25 +774,25 @@ module_after() {
   # unanswered (nobody at the phone during the install's restart) that becomes a stored "deny": a blank
   # screen with nothing started
   local uid; uid=$("${ADB[@]}" shell "pm list packages -U dev.enzim.mobile" | tr -d '\r' | sed -n 's/.*uid:\([0-9]*\).*/\1/p' | head -1)
-  [ -n "$uid" ] || failed "The enzUI app isn't installed (Android lists no such app)"
+  [ -n "$uid" ] || failed "The enzimOS app isn't installed (Android lists no such app)"
   q "${ADB[@]}" shell "$SU -c '$MAGISK --sqlite \"REPLACE INTO policies (uid,policy,until,logging,notification) VALUES($uid,2,0,1,0)\"'" \
-    || failed "Couldn't give the enzUI app root in Magisk"
-  ok "Root allowed for the enzUI app"
-  # Android's own system updates off until one has been tested with enzUI (it replaces the boot
+    || failed "Couldn't give the enzimOS app root in Magisk"
+  ok "Root allowed for the enzimOS app"
+  # Android's own system updates off until one has been tested with enzimOS (it replaces the boot
   # image, and Magisk's root with it). The boot service does the same once per phone, so a phone
   # set up another way gets it too; trying is all: a ROM without LineageOS's updater is left alone
   if "${ADB[@]}" shell "pm list packages -e org.lineageos.updater" 2>/dev/null | tr -d '\r' | grep -qx 'package:org.lineageos.updater'; then
     if q "${ADB[@]}" shell "$SU -c 'pm disable-user --user 0 org.lineageos.updater && touch /data/adb/enzimos-android-updates-off'"; then
-      ok "Android's system updates turned off (not tested with enzUI yet; back on: pm enable org.lineageos.updater)"
+      ok "Android's system updates turned off (not tested with enzimOS yet; back on: pm enable org.lineageos.updater)"
     else
-      warn "Couldn't turn Android's system updates off: don't install one until it has been tested with enzUI"
+      warn "Couldn't turn Android's system updates off: don't install one until it has been tested with enzimOS"
     fi
   fi
 }
 
 # --- 7. the shell and apps ---------------------------------------------------------------------
 step_system() {
-  title 7 "enzUI shell and apps" "The shell, the phone service and the enzim apps, into the Linux system."
+  title 7 "enzimOS shell and apps" "The shell, the phone service and the enzim apps, into the Linux system."
   find_su || die "No root: run the root step first ($0 root)."
   # (first: a shell that starts during the deploy would write its built-in defaults)
   seed_defaults
@@ -837,8 +839,8 @@ EOF
 # everything (enzimos-mobile-system and what it needs) from the repository
 enzui_from_repo() {
   [ $DRY = 1 ] && { echo "--- would install enzimos-mobile-system from the $MOBILE_REPO repository"; return 0; }
-  info "Downloading enzUI's packages"
-  q pac_enzui enzimos-mobile-system || failed "Installing enzUI's packages failed"
+  info "Downloading enzimOS's packages"
+  q pac_enzui enzimos-mobile-system || failed "Installing enzimOS's packages failed"
   q run_root <<'EOF'
 rm -f $R/var/cache/pacman/pkg/*
 chmod 755 $R
@@ -936,20 +938,20 @@ EOF
 
 # --- 8. restart / 9. final check ---------------------------------------------------------------
 step_restart() {
-  title 8 "Restart" "The phone restarts into enzUI (about a minute)."
+  title 8 "Restart" "The phone restarts into enzimOS (about a minute)."
   [ $DRY = 1 ] && return 0
   # (adb can report an error when the phone drops off USB before it answers: the restart goes ahead)
   "${ADB[@]}" reboot >> "$LOG" 2>&1 || true
   wait_boot
   ok "Phone restarted"
-  # enzUI starts a little after Android (the first time, it sets itself up first)
-  info "Waiting for enzUI to start"
+  # enzimOS starts a little after Android (the first time, it sets itself up first)
+  info "Waiting for enzimOS to start"
   local i=0
   until "${ADB[@]}" shell "pidof enzimos-mobile" >/dev/null 2>&1; do
-    i=$((i + 1)); [ $i -gt 60 ] && { warn "enzUI hasn't started after 2 minutes"; return 0; }; sleep 2
+    i=$((i + 1)); [ $i -gt 60 ] && { warn "enzimOS hasn't started after 2 minutes"; return 0; }; sleep 2
   done
   sleep 3
-  ok "enzUI started"
+  ok "enzimOS started"
 }
 
 step_verify() {
@@ -961,12 +963,12 @@ good() { say "✓ \$*"; }
 bad_() { say "✗ \$*"; bad=1; }
 bad=0
 [ -d /data/adb/modules/enzimos-mobile ] && good "Magisk module" || bad_ "Magisk module missing (run: install.sh module)"
-pm path dev.enzim.mobile >/dev/null 2>&1 && good "enzUI app" || bad_ "enzUI app missing (run: install.sh module)"
+pm path dev.enzim.mobile >/dev/null 2>&1 && good "enzimOS app" || bad_ "enzimOS app missing (run: install.sh module)"
 u=\$(pm list packages -U dev.enzim.mobile | sed -n 's/.*uid:\([0-9]*\).*/\1/p' | head -1)
-[ "\$($MAGISK --sqlite "SELECT policy FROM policies WHERE uid=\$u" 2>/dev/null)" = policy=2 ] && good "Root for the enzUI app" || bad_ "Magisk doesn't allow the enzUI app root (run: install.sh module)"
-cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN 2>/dev/null | grep -q dev.enzim.mobile && good "enzUI is the home screen" || bad_ "enzUI isn't the home screen yet (restart the phone)"
-cmd role get-role-holders android.app.role.DIALER 2>/dev/null | grep -q dev.enzim.mobile && good "enzUI handles calls" || bad_ "Calls still use Android's phone app (restart the phone)"
-cmd role get-role-holders android.app.role.SMS 2>/dev/null | grep -q dev.enzim.mobile && good "enzUI handles texts" || bad_ "Texts still go to another SMS app (restart the phone)"
+[ "\$($MAGISK --sqlite "SELECT policy FROM policies WHERE uid=\$u" 2>/dev/null)" = policy=2 ] && good "Root for the enzimOS app" || bad_ "Magisk doesn't allow the enzimOS app root (run: install.sh module)"
+cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN 2>/dev/null | grep -q dev.enzim.mobile && good "enzimOS is the home screen" || bad_ "enzimOS isn't the home screen yet (restart the phone)"
+cmd role get-role-holders android.app.role.DIALER 2>/dev/null | grep -q dev.enzim.mobile && good "enzimOS handles calls" || bad_ "Calls still use Android's phone app (restart the phone)"
+cmd role get-role-holders android.app.role.SMS 2>/dev/null | grep -q dev.enzim.mobile && good "enzimOS handles texts" || bad_ "Texts still go to another SMS app (restart the phone)"
 missing=""
 for p in $req; do chroot \$R /usr/bin/pacman -Qq \$p >/dev/null 2>&1 || missing="\$missing \$p"; done
 [ -d \$R/usr ] && [ -z "\$missing" ] && good "Linux system and packages" || bad_ "Linux packages missing:\$missing (run: install.sh packages)"
@@ -978,9 +980,9 @@ else
   bad_ "No graphics driver picked (run: install.sh gpu)"
 fi
 if grep -q '^\[$MOBILE_REPO\]' \$R/etc/pacman.conf && chroot \$R /usr/bin/pacman -Q enzimos-mobile-system >/dev/null 2>&1; then
-  good "enzUI from the $MOBILE_REPO repository (updates: Settings → System update)"
+  good "enzimOS from the $MOBILE_REPO repository (updates: Settings → System update)"
 else
-  say "! enzUI isn't from the $MOBILE_REPO repository: Settings can't update it (run: install.sh repo, then system)"
+  say "! enzimOS isn't from the $MOBILE_REPO repository: Settings can't update it (run: install.sh repo, then system)"
 fi
 ok_bins=1; for b in enzimos-mobile enzimos-phoned enzimos-confine; do [ -x \$R/usr/local/bin/\$b ] || ok_bins=0; done
 [ -f \$R/usr/share/dbus-1/services/dev.enzim.Phone1.service ] || ok_bins=0
@@ -994,7 +996,7 @@ else
 fi
 # Android's own system updates (they replace the boot image and Magisk's root with it)
 if pm list packages -e 2>/dev/null | grep -qx 'package:org.lineageos.updater'; then
-  say "! Android's system updater (LineageOS) is on: an update hasn't been tested with enzUI"
+  say "! Android's system updater (LineageOS) is on: an update hasn't been tested with enzimOS"
 fi
 # saved passwords: oo7, encrypted (gnome-keyring's plain-text keyring is gone)
 if chroot \$R /usr/bin/pacman -Qq gnome-keyring >/dev/null 2>&1; then
@@ -1013,8 +1015,8 @@ for f in \$R/usr/local/bin/* \$R/usr/local/lib/*.so*; do
 done
 [ -z "\$miss" ] && good "Every app has its libraries" || bad_ "Libraries missing for:\$miss (run: install.sh packages)"
 # the chroot's / readable to the Android app (the compositor reads the keyboard maps in it)
-[ "\$(stat -c %a \$R)" = 755 ] || bad_ "The Linux system's folder isn't readable to the enzUI app (mode \$(stat -c %a \$R); run: chmod 755 \$R as root)"
-pidof enzimos-mobile >/dev/null && good "enzUI is running" || bad_ "enzUI isn't running (restart the phone; if it stays black, see docs/INSTALL.md → Troubleshooting)"
+[ "\$(stat -c %a \$R)" = 755 ] || bad_ "The Linux system's folder isn't readable to the enzimOS app (mode \$(stat -c %a \$R); run: chmod 755 \$R as root)"
+pidof enzimos-mobile >/dev/null && good "enzimOS is running" || bad_ "enzimOS isn't running (restart the phone; if it stays black, see docs/INSTALL.md → Troubleshooting)"
 [ "\$(getenforce)" = Enforcing ] || say "! SELinux isn't enforcing"
 [ \$bad = 0 ] && echo "verify: complete" || echo "verify: incomplete"
 EOF
@@ -1041,7 +1043,7 @@ still_done() {
   find_su >/dev/null 2>&1 || return 1
   "${ADB[@]}" shell "$SU -c '$t'" >/dev/null 2>&1
 }
-TITLES=(x "Phone check" "Root (Magisk)" "Linux system" "Linux packages" "Graphics driver" "enzUI app" "enzUI shell and apps" "Restart" "Final check")
+TITLES=(x "Phone check" "Root (Magisk)" "Linux system" "Linux packages" "Graphics driver" "enzimOS app" "enzimOS shell and apps" "Restart" "Final check")
 # the phone stays awake (while plugged in) during the install: asleep it can drop off USB and adb, and
 # the install stops; the setting it had is put back at the end, also after an error
 STAYON=""
@@ -1091,7 +1093,7 @@ run_all() {
   if grep -q '^verify: complete' "$LOG"; then
     revoke_adb_root
     echo
-    echo "enzUI is installed. The phone shows its home screen now."
+    echo "enzimOS is installed. The phone shows its home screen now."
     more "Swipe up from the bottom for all apps, down from the top for quick settings."
     more "Set a PIN again: Settings → Security."
     more "Log of this install: $LOG"

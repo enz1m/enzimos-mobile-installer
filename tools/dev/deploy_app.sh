@@ -40,8 +40,8 @@ for f in post-fs-data.sh service.sh uninstall.sh; do
     [ -f "$HOST_DIR/magisk_module/$f" ] || continue
     M=/data/adb/modules/enzimos-mobile/$f
     if [ "$(A shell "/debug_ramdisk/su -c 'sha1sum $M 2>/dev/null'" | cut -d' ' -f1)" != "$(sha1sum "$HOST_DIR/magisk_module/$f" | cut -d' ' -f1)" ]; then
-        A push "$HOST_DIR/magisk_module/$f" /data/local/tmp/enzui-$f >/dev/null
-        A shell "/debug_ramdisk/su -c 'cp /data/local/tmp/enzui-$f $M && chmod 755 $M && rm /data/local/tmp/enzui-$f'"
+        A push "$HOST_DIR/magisk_module/$f" /data/local/tmp/enzimos-$f >/dev/null
+        A shell "/debug_ramdisk/su -c 'cp /data/local/tmp/enzimos-$f $M && chmod 755 $M && rm /data/local/tmp/enzimos-$f'"
         echo "deploy_app: module $f updated (takes effect at the next boot)"
     fi
 done

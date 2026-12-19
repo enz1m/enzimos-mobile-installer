@@ -1,5 +1,5 @@
 #!/bin/bash
-# wipe_install.sh --yes: take an enzUI install off the phone completely, to test the installer from zero
+# wipe_install.sh --yes: take an enzimOS install off the phone completely, to test the installer from zero
 # (dev only; everything in the Linux system is deleted, nothing is backed up).
 #   1. no call going on (else it stops)
 #   2. the Magisk module marked for removal (its uninstall.sh runs at the next boot: it unlinks the
@@ -11,7 +11,7 @@
 #   5. restart (the module goes), then the app uninstalled
 # Android's own data, internal storage, Magisk and root stay.
 . "$(dirname "$0")/env.sh"
-[ "${1:-}" = --yes ] || { echo "usage: $0 --yes   (deletes the phone's enzUI install, nothing is backed up)"; exit 1; }
+[ "${1:-}" = --yes ] || { echo "usage: $0 --yes   (deletes the phone's enzimOS install, nothing is backed up)"; exit 1; }
 if A shell 'dumpsys telephony.registry' | grep mCallState | grep -v 'mCallState=0' >/dev/null; then
   echo "a call is going on: not now"; exit 1
 fi

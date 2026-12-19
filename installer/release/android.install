@@ -2,7 +2,7 @@
 # `enzimos-update finish` (Settings → System update → Restart to finish), then the phone restarts
 _note() {
   [ "$(cat /var/lib/enzimos-update/android-applied 2>/dev/null)" = "$(cat /opt/enzimos-mobile/android/VERSION 2>/dev/null)" ] \
-    || echo "  The enzUI Android app was updated: restart the phone to finish (Settings → System update)."
+    || echo "  The enzimOS Android app was updated: restart the phone to finish (Settings → System update)."
 }
 post_install() { _note; }
 post_upgrade() { _note; }

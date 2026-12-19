@@ -16,10 +16,10 @@ awk -v sect="[$REPO]" -v server="$SERVER" '
   $0 == sect { skip = 1; next }
   /^\[/ { skip = 0 }
   skip { next }
-  /^# enzimOS Mobile: enzUI/ { next }
+  /^# enzimOS Mobile: / { next }
   # and in again, before the first repository
   !done && /^\[/ && $0 != "[options]" {
-    print "# enzimOS Mobile: enzUI, its system and drivers (Settings → System update)"
+    print "# enzimOS Mobile: the shell, apps, system and drivers (Settings → System update)"
     print sect; print "SigLevel = Required DatabaseRequired"; print "Server = " server; print ""
     done = 1
   }

@@ -1,7 +1,7 @@
 # Installing enzimOS Mobile on a phone
 
-enzUI runs on top of a rooted **LineageOS** (or AOSP-based) phone. Android stays underneath (radio,
-drivers, Android apps); enzUI becomes the home screen, dialer, SMS app and system UI.
+enzimOS runs on top of a rooted **LineageOS** (or AOSP-based) phone. Android stays underneath (radio,
+drivers, Android apps); enzimOS becomes the home screen, dialer, SMS app and system UI.
 
 > Developer preview. Back up the phone first. Tested on two phones: Xiaomi Mi 10T Pro (Snapdragon 865,
 > Adreno 650, Android 16) and Pixel 6 Pro (Google Tensor, Mali-G78, Android 17; MaliSX2). The shell lays out at the screen's size, scaled by Android's density
@@ -11,14 +11,14 @@ drivers, Android apps); enzUI becomes the home screen, dialer, SMS app and syste
 
 - A phone with **Android 15, 16 or 17**: **LineageOS 22.x**, **23.x** or **24.x**, installed following
   LineageOS's guide for it, including its step that puts the phone on a given stock Android version
-  first (a Pixel: Google's factory image of that version). These are the versions enzUI is tested on;
+  first (a Pixel: Google's factory image of that version). These are the versions enzimOS is tested on;
   the installer warns on any other and goes on.
   A **Qualcomm Snapdragon** phone: the shell draws with Vulkan through Mesa's Turnip driver
   (Adreno 6xx / 7xx are the likely ones to work; others fall back to a slow software driver).
 - On the phone: Settings → About phone → tap *Build number* 7 times, then Settings → System →
   Developer options → **USB debugging** and **Rooted debugging** on. Wi-Fi connected.
 - **No screen lock** while installing: turn off the PIN, pattern or password. On stock Android:
-  Settings → Security → Screen lock → *None*. Already on enzUI (an update or a reinstall): Settings →
+  Settings → Security → Screen lock → *None*. Already on enzimOS (an update or a reinstall): Settings →
   Security → **Remove PIN**. The installer restarts the phone, and with a screen lock Android keeps
   adb locked out after a restart until the PIN is typed on the phone, so the install can't carry on
   by itself. The installer checks this and stops before changing anything. Set a PIN again
@@ -37,7 +37,7 @@ cd enzimos-mobile-installer
 ./installer/install.sh all
 ```
 
-enzUI itself comes from **enzimOS Mobile's package repository** (`enzimos-mobile`, alpha channel,
+enzimOS itself comes from **enzimOS Mobile's package repository** (`enzimos-mobile`, alpha channel,
 aarch64, signed): the phone downloads it like its Linux packages. The installer checks the
 repository's signing key against the fingerprint it carries (`E3F3 0813 AD75 A570 5602 23CF D704 3C9C AA48 2C68`).
 
@@ -53,7 +53,7 @@ the phone and stops, with what to fix, before changing anything if something is 
    app once (if it asks for additional setup, tap OK: it restarts the phone) and allow root for "Shell".
    Already rooted with Magisk (before the install)? Not rooted again: the installer only lets adb use it
    (with *Rooted debugging* by itself, else you allow "Shell" in Magisk when it asks). Other root
-   (KernelSU, APatch) isn't supported: the enzUI module is a Magisk module.
+   (KernelSU, APatch) isn't supported: the enzimOS module is a Magisk module.
 3. **Linux system** and 4. **Linux packages**: Arch Linux ARM in `/data/local/tmp/chrootarch`
    (packages downloaded on the phone).
 5. **Graphics driver**: installs the Vulkan drivers your GPU family can use and keeps the first that passes a real
@@ -66,7 +66,7 @@ the phone and stops, with what to fix, before changing anything if something is 
    phone → Graphics shows the driver the shell really draws with. A known GPU tries its likely
    drivers first (`installer/gpu/prefer.tsv`). The install ends with a warning when only software
    rendering, or nothing, worked; what each driver said is in `/opt/enzimos-mobile/gpu-probe.log`.
-6. **enzUI app** and 7. **enzUI shell and apps**: the Android app, its Magisk module, the shell, the
+6. **enzimOS app** and 7. **enzimOS shell and apps**: the Android app, its Magisk module, the shell, the
    phone service, the GPU drivers, the apps and on-device AI (`enzimos-mobile-ai`: speech recognition
    for voice typing, about 75 MB; docs/AI.md), as packages from the repository (`enzimos-mobile-system` and
    what it depends on). A new install starts with the reference look (`installer/defaults`).
@@ -86,9 +86,9 @@ Single steps: `./installer/install.sh check` (changes nothing), `root`, `rootfs`
 builds instead of the repository: development), `--dry-run`, `--yes`, `--keep-adb-root` (development
 phones: adb keeps root).
 
-**Updates** come over the air: Settings → System update checks enzUI's packages and the Linux system's
+**Updates** come over the air: Settings → System update checks enzimOS's packages and the Linux system's
 together, and **Update now** installs them all (`pacman -Syu` underneath, in the background). When the
-shell changed it offers *Restart enzUI*; when the Android app or its Magisk module changed, *Restart to
+shell changed it offers *Restart enzimOS*; when the Android app or its Magisk module changed, *Restart to
 finish* installs them on Android's side and restarts the phone. From a terminal: `sudo enzimos-update
 check`, `start`, `status`, `finish`. A phone set up from a computer's builds moves to the repository
 with `./installer/install.sh repo` and then `system`, `module` and `gpu`.
@@ -170,7 +170,7 @@ launcher and apps and gives the SMS role back. The rootfs stays in `/data/local/
 | The installer stopped | It printed the reason, the log's last lines and the log's path (`build/logs/`). Fix it and run the same command again: it continues where it stopped |
 | adb gone after the restart | A screen lock was set: type the PIN on the phone, then run the installer again |
 | `fastboot` says *Write to device failed* (installing LineageOS) | A known problem of some USB 3 ports with phone bootloaders: plug the phone into another port, a USB 2 port or a hub, or use another computer |
-| Graphics: *Using lavapipe* | No GPU driver passed the test on this phone: enzUI works, drawn in software, slower. What each driver said: `/opt/enzimos-mobile/gpu-probe.log` |
+| Graphics: *Using lavapipe* | No GPU driver passed the test on this phone: enzimOS works, drawn in software, slower. What each driver said: `/opt/enzimos-mobile/gpu-probe.log` |
 | Black screen / no shell | `adb shell su -c 'tail /data/local/tmp/enzimos-mobile.log'` (also `.prev.log`) |
 | Compositor crash | `adb logcat -s RustStdoutStderr CompositorActivity` |
 | Boot service | `/data/local/tmp/enzimos-boot.log` |

@@ -3,6 +3,9 @@
 What enzimOS Mobile can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- Settings, Phone, Clock and the shell's other app windows get the phone's state again after a Flatpak app has opened. The launcher hid the hardware bridge from the whole shell, not only from the app, so these windows showed 0 % battery and Wi-Fi off.
+- A new install no longer stops after the Android app step, and it gets none of the links kept for phones moving from the old names.
+- The installer and System update call the system enzimOS.
 - The system takes the enzimos names: the shell `enzimos-mobile`, the phone service `enzimos-phoned`, the helpers `enzimos-*`, the apps' user `enzimos` and the browser's `enzimweb`, `/etc/enzimos` and `/opt`, `/usr/local/lib` and `/usr/local/share/enzimos-mobile`, the packages `enzimos-mobile-*` (all of it: `enzimos-mobile-system`) and the Magisk module `enzimos-mobile`. The phone's own Flatpak remote is `enzim-mobile` (collection `dev.enzim.MobileApps`). The update that brings them moves the users, folders, settings, the module and the Flatpak apps, and keeps Android's own apps switched off.
 - The apps, services and windows use the project's dev.enzim names (`dev.enzim.Files`, the phone service `dev.enzim.Phone1`, the shell's `dev.enzim.Shell1` and `dev.enzim.Share1`), and the apps' programs are `enzim-<app>`. The next system update moves each app's Flatpak, data folders and settings to the new names and removes the old Flatpak.
 - Desktop mode follows the desktop's names: `enzimos-shell`, `enzimos-lock` (PAM service `enzimos-lock`) and the compositor in `/opt/enzimos-hyprland`. A compositor installed under the old path keeps working until it is reinstalled.

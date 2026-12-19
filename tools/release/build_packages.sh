@@ -8,7 +8,7 @@
 # (build_enzui_app.sh), build/wpe/wpe-aarch64.tar.zst (tools/wpe-cross) and build/gpu (tools/turnip,
 # tools/gpu-probe, tools/venus).
 #
-# Packages: enzimos-mobile-system (everything, and the Arch packages enzUI needs), enzimos-mobile-shell,
+# Packages: enzimos-mobile-system (everything, and the Arch packages enzimOS needs), enzimos-mobile-shell,
 # enzimos-phone, enzimos-mobile-android (the Android app and its Magisk module, applied by
 # enzimos-update), enzimos-mobile-gpu (the Vulkan drivers installer/gpu picks from), enzimos-mobile-media
 # (hardware video decoding), enzim-wpewebkit (the browser's engine) and one enzim-<app> per app.
@@ -225,6 +225,8 @@ R=$(stage enzimos-mobile-gpu)
 for f in "$GPU"/*-aarch64.tar.zst "$GPU"/venus-server.tar.zst "$GPU"/venus-client.tar.zst; do
   [ -f "$f" ] && tar -I zstd -xf "$f" -C "$R"
 done
+# (the Venus server's start script from this checkout, not the copy in the prebuilt build)
+[ -d "$R/opt/venus-server" ] && install -m755 installer/gpu/venus-server.sh "$R/opt/venus-server/venus-server.sh"
 install -Dm755 "$GPU/enzimos-vkprobe" "$R/usr/local/lib/enzimos-mobile/enzimos-vkprobe"
 # the selection itself, run again after an update (gpu.install; the shell's launch runs it)
 for f in select-driver.sh drivers.tsv prefer.tsv quirks.tsv; do
@@ -362,7 +364,7 @@ while IFS=$'\t' read -r APP BIN ID NAME ICON CAT C EXEC; do
   APP_PKGS+=("$P")
 done < installer/apps.tsv
 
-# ── everything, and the Arch packages enzUI needs (installer/packages.txt, its required part): a
+# ── everything, and the Arch packages enzimOS needs (installer/packages.txt, its required part): a
 # full upgrade brings what a new release needs
 REQ=$(sed '/^# optional:/q' installer/packages.txt | grep -v '^\s*#' | grep -v '^\s*$' | tr '\n' ' ')
 mkdir -p "$WORK/enzimos-mobile-system/root"

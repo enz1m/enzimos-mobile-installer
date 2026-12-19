@@ -101,7 +101,7 @@ cmd_run() {
   status_set state=running "step=Getting the package lists" message= finished= "started=$(date +%s)"
   # pacman, once more after fetching the lists again (a mirror can lag behind its list); --ask=4:
   # yes to replacing a conflicting package (Arch's bubblewrap by enzimos-mobile-flatpak's)
-  # /usr/local is enzUI's (the installer adopts it the same way): a file there that no package owns
+  # /usr/local is enzimOS's (the installer adopts it the same way): a file there that no package owns
   # yet (an older install's, a new file a package now brings) is taken over by the package instead
   # of stopping the update. (Only paths a package installs: nothing else there is touched.)
   local own=(--overwrite '/usr/local/*')
@@ -132,9 +132,9 @@ cmd_run() {
   local ok=$?
   kill $watcher 2>/dev/null; wait $watcher 2>/dev/null
   [ $ok = 0 ] || fail "The update failed"
-  # enzUI's new parts (a new app): installed when enzimos-mobile-system asks for them
+  # enzimOS's new parts (a new app): installed when enzimos-mobile-system asks for them
   if pacman -Q enzimos-mobile-system >/dev/null 2>&1; then
-    pac -S --needed enzimos-mobile-system || fail "Installing enzUI's new parts failed"
+    pac -S --needed enzimos-mobile-system || fail "Installing enzimOS's new parts failed"
   fi
   # the enzim apps that ship as Flatpaks now: installed from enzimOS Mobile's Flatpak remote in place
   # of their packages, their data kept (enzimos-flatpak-apps; an app it can't install yet stays)
