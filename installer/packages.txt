@@ -18,6 +18,9 @@ libdisplay-info
 net-tools
 # colour emoji in every app, the browser and the keyboard
 noto-fonts-emoji
+# Arabic, Hebrew, Devanagari, Thai and other non-Latin scripts on web pages (107 MiB installed,
+# 26 MiB download; Adwaita Sans stays first in 60-enzimos-fonts.conf and enzUI's fallback list)
+noto-fonts
 # web pages' serif (without it a page's serif text comes out in Adwaita Mono, the only fonts being
 # libadwaita's) and Arial / Times / Courier's metric-compatible stand-ins. Not DejaVu / Liberation /
 # Noto: enzUI picks its UI font from a list of those (installer/fonts/60-enzimos-fonts.conf)
@@ -54,9 +57,6 @@ libheif
 spice-gtk
 
 # optional:
-# Arabic, Hebrew, Devanagari, Thai and other non-Latin scripts on web pages (Adwaita Sans stays
-# first in both 60-enzimos-fonts.conf and enzUI's sans_serif_fallback.rs, so the UI keeps Adwaita)
-noto-fonts
 # Chinese / Japanese / Korean text in web pages and apps (about 100 MB; "Noto Sans CJK …" isn't on
 # the list enzUI takes its UI font from, so the UI keeps Adwaita)
 noto-fonts-cjk
