@@ -434,6 +434,8 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Notification cards are shorter: one line of title, two of text, then the app's icon and name with the time and an open arrow at the right. Their colours follow the shell style, frame colour and theme on the banner, in Control Center and on the lock screen. The system's own notices are named System and carry the enzimOS mark.
+- Control Center's tiles stand out on every frame colour, and Solid panels let nothing shine through.
 - Apps start opening from their icons sooner, and the opening label waits briefly before appearing.
 - Dragging an icon lifts it gently, and nearby icons slide aside as you move.
 - Hold an icon near the screen edge to move it to the next page sooner.
@@ -1184,6 +1186,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Phone widgets: bottom navigation, page headers with Back, large titles, chip bars.
 
 ## Compositor
+- Glass with blur costs far less: the blurred picture behind Control Center and the App Library is small and reused while nothing under it changes. In a test on an Adreno 660, Frosted needs about 40 % less graphics work in Control Center and 55 % less in the App Library, and looks the same.
 - The launch icon disappears when the first app frame replaces it.
 - The foreground app resizes as the keyboard moves.
 - A second Back swipe while the keyboard closes reaches the app.
