@@ -19,3 +19,10 @@ Android’s SIM-filtered carrier query for MVNO matching and the subscription-sp
 preferred and restore URIs. Before a device test, privately export the carrier rows and
 preferred APN. Compare both exports after cleanup. Without an active SIM, limit provider
 tests to disposable rows and leave selection, reset and data reconnection for a live SIM.
+
+# Phone title bars
+
+Every phone page uses the toolkit's one-line bar. Apps get it from `EnzTitleBar` or the app shell, shell pages from
+`builtin_page` (`phone::enz_root_header`, `phone::enz_page_header`). Don't set a height, padding or title size of your own.
+At most two actions stay beside the title; `ActionItem::priority` says which, and the rest go to the menu.
+The shell process has no `ENZ_FORM_FACTOR`, so the toolkit's `is_phone()` is false in it and true in the apps.

@@ -437,6 +437,9 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Drop an app on another to put both in a folder, on Home pages and in the dock. Open a folder with a tap; hold it to rename or remove it. A folder left with one app turns back into that app's icon.
+- Number fields open a number pad. Web pages say which kind they need, so digits, decimal, phone, web address and email fields get their own keys.
+- Settings, Phone, Clock, Passwords, Reminders and Recorder have the same one-line title bar as the apps.
 - App Library rows keep a uniform height across one- and two-line names, and labels grow with the chosen text size (switching to four columns at Larger text so names don't break mid-word).
 - Notification cards are shorter: one line of title, two of text, then the app's icon and name with the time and an open arrow at the right. Their colours follow the shell style, frame colour and theme on the banner, in Control Center and on the lock screen. The system's own notices are named System and carry the enzimOS mark.
 - Control Center's tiles stand out on every frame colour, and Solid panels let nothing shine through.
@@ -1007,6 +1010,9 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- Every app has the same title bar on the phone: one line, one title size, at most two actions beside the title and the rest in the menu. A thin line appears under it when the page is scrolled.
+- Reader, Text and the Files list shorten a long file name in the middle, so its ending stays visible; in Reader, tap it to see the whole name.
+- Task Manager's graph labels no longer cut off their numbers.
 - Photos opens with a smooth scale transition, reveals neighbouring photos 1:1 on sideways swipe, supports double-tap zoom and drag-down dismissal with spring-back on early release, keeps viewer and editor controls readable in Light mode, preserves thumbnails during pinch-zoom, and hides the bottom bar while selecting.
 - Music's phone mini player keeps Play and Next so track names stay readable.
 - Calendar's three-day heading reflects only the visible days instead of the full week span.
@@ -1201,6 +1207,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Phone widgets: bottom navigation, page headers with Back, large titles, chip bars.
 
 ## Compositor
+- The status bar takes a light app's colour shortly after a cold start; it could stay dark until something else moved.
 - Glass with blur costs far less: the blurred picture behind Control Center and the App Library is small and reused while nothing under it changes. In a test on an Adreno 660, Frosted needs about 40 % less graphics work in Control Center and 55 % less in the App Library, and looks the same.
 - The launch icon disappears when the first app frame replaces it.
 - The foreground app resizes as the keyboard moves.
