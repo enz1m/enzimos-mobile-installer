@@ -1,17 +1,17 @@
 # The enzimOS mobile workspace: <path in the workspace>, repository, branch, pinned commit.
 # tools/workspace.sh checks each one out at its commit (--latest: the branch tip).
-os/enzimos-mobile-shell	https://github.com/enz1m/enzimos-mobile-shell.git	main	0a029719b5896fabbda29f7e1dfb490e846faa29
-os/enzimos-mobile-host	https://github.com/enz1m/enzimos-mobile-host.git	main	09755b14e567abebda7deba68aabe14631844ce4
+os/enzimos-mobile-shell	https://github.com/enz1m/enzimos-mobile-shell.git	main	a2fe0d63f3bb4ac4d62c970a24de5121911ba3ac
+os/enzimos-mobile-host	https://github.com/enz1m/enzimos-mobile-host.git	main	1fa6a7d8af3929459979a9f0edd5623e10de5798
 os/enzim-smithay	https://github.com/enz1m/enzim-smithay.git	enzimos-mobile	9061e980ab09546c3cbd4d3baa4b5138d85c2a76
 os/enzim-virglrenderer	https://github.com/enz1m/enzim-virglrenderer.git	enzimos-mobile	1b05cc88276e11de08e4506567c70d889209bc60
 os/enzimos-shell	https://github.com/enz1m/enzimos-shell.git	enzimos-mobile	b687067f1c2aa41884ee883ffc902277452b9570
-enzui/enzui	https://github.com/enz1m/enzui.git	enzimos-mobile	9211ba6a1f12d1630afae78a21779567f9c4d927
+enzui/enzui	https://github.com/enz1m/enzui.git	enzimos-mobile	577ee9bf0d94ae1f86ec672c2b7d83df7813ef3a
 enzui/enzim-iced	https://github.com/enz1m/enzim-iced.git	enzimos-mobile	c809382e2c828ef5ffd80cddf070d6d149d9bcc5
 enzui/enzim-webkit-rs	https://github.com/enz1m/enzim-webkit-rs.git	enzimos-mobile	81afaf72916d2a7f4f7970076757a3cb15b29f9d
 apps/enzim-browser	https://github.com/enz1m/enzim-browser.git	enzimos-mobile	3b919ade01d7613af434c32725046239650a84c4
 apps/calculator	https://github.com/enz1m/calculator.git	enzimos-mobile	8ad93b000e5d03b052d1b8f04311a714eac75bc7
 apps/calendar	https://github.com/enz1m/calendar.git	enzimos-mobile	7fa52c4117d276dde2370ef79b6d59a3fbdac91b
-apps/files	https://github.com/enz1m/files.git	enzimos-mobile	f7e572fddf0b6db2a31d4ed8ff382f7eeb721c6f
+apps/files	https://github.com/enz1m/files.git	enzimos-mobile	d457d9c52989f9bdc15cb72c6b7f019cb22d7f51
 apps/mail	https://github.com/enz1m/mail.git	enzimos-mobile	d8a16aef91df802a6ae175c3b2a49c81ece90b62
 apps/messages	https://github.com/enz1m/messages.git	enzimos-mobile	8d711df2d081d6b9803d4f12955ef3218917473f
 apps/music	https://github.com/enz1m/music.git	enzimos-mobile	5a7233288ee404239f7704d8c60d95e6b8507fde
