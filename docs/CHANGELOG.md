@@ -3,6 +3,8 @@
 What enzimOS Mobile can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- The battery level is right on phones that keep the battery files from apps; it stayed at 50 %.
+- The enzimOS app no longer crashes now and then when Android closes and reopens its screen.
 - Settings always names the phone's model and Android version; it could show "Phone · Android 15" after a restart.
 - Logs and lock files left under the old names are removed at boot.
 - Settings, Phone, Clock and the shell's other app windows get the phone's state again after a Flatpak app has opened. The launcher hid the hardware bridge from the whole shell, not only from the app, so these windows showed 0 % battery and Wi-Fi off.
