@@ -433,6 +433,18 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Back closes the current picker, search or confirmation before leaving Settings or Contacts.
+- Clock and access point editors ask before discarding changes. Network codes and ports open a numeric keyboard.
+- Passwords can use the phone keyring again and offers Retry if the keyring is unavailable.
+- Back closes an empty login and asks before discarding a login or reminder you started typing.
+- Reminders disables Add until you enter a title.
+- Developer options shows active network debugging ports separately from paired wireless debugging.
+- About Phone reports the full screen resolution.
+- Default apps includes compatible Flatpaks such as Mail and Music.
+- App info uses the same app identity as the compositor for display scale and background settings.
+- SIM details wrap before the arrow.
+- Larger text applies to more Settings and Control Center labels. Notification titles have room for two lines.
+- Number fields open the keyboard’s number and operator layout with letters one tap away.
 - The two Vulkan graphics demos no longer appear in App Library.
 - App Library names can use two lines. Hold an icon to read the full name.
 - Control Center shows Settings with its own icon and name when you adjust its display size.
@@ -966,6 +978,15 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- Calendar asks before discarding an edited event and closes untouched events immediately.
+- Calendar calls its three-day view “3 days”.
+- Photos closes the sidebar first on Back and asks before discarding a new album name.
+- Photos keeps the Albums title visible with secondary actions in the menu.
+- Files warns before Back discards an edited name.
+- Back cancels Reader’s file chooser so it can reopen immediately and won’t appear over another app.
+- Reader lists the Documents filter once.
+- Calculator keeps the conversion result and error messages visible above the keyboard.
+- Store shows the featured app without an empty artwork panel.
 - All fifteen apps have the desktop's latest features and fixes, among them: Photos' Recently deleted and RAW, JPEG XL and Photoshop images; Mail that never sends an unconfirmed message twice; Chats' room invitations and a newer Matrix encryption library; Calendar's start and end in one place; Files' Open With search and undo of whole operations; Text that keeps the text of a deleted file; video frames saved to Screenshots; Remote's single connect window. Everything grows with the text size chosen in Settings, and there are more languages.
 - The apps' Settings name the open page in a field at the top that lists the others, instead of a list to go back to.
 - The apps include the desktop's changes up to their current releases: translated strings, screen reader support, printing from Files and Photos, AVIF photos, cover sidecars and ReplayGain in Music, encoded mail headers, emptying the Trash after 30 days, and Store's finer install progress.
