@@ -433,6 +433,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Hold a Control Center tile for its settings without changing the switch. Sliding off cancels the press.
 - Control Center labels and Home and App Library search stay readable with a dark frame in Light mode.
 - Pull a banner down for details and actions, or swipe it up or sideways to hide it without clearing the notification.
 - Banners, Control Center and the lock screen share a notification card. Expand it to read the whole message.
