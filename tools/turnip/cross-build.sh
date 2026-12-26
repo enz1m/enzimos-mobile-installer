@@ -131,6 +131,9 @@ EOF
 # libstdc++ library, and two C++ runtimes in one process crash (SIGSEGV at the first device use)
 EXTRA=()
 grep -q "'spirv-tools'" "$SRC"/meson.options "$SRC"/meson_options.txt 2>/dev/null && EXTRA+=(-Dspirv-tools=disabled)
+# (libdisplay-info reads monitors' EDIDs, for direct display output only; Arch changes its soname, and
+# the driver then doesn't load)
+grep -q "'display-info'" "$SRC"/meson.options "$SRC"/meson_options.txt 2>/dev/null && EXTRA+=(-Ddisplay-info=disabled)
 
 B=$WORK/build-$NAME
 rm -rf "$B"
@@ -151,6 +154,9 @@ LIB=$OUT$PREFIX/usr/lib/libvulkan_$DRIVER.so
 llvm-strip --strip-unneeded "$LIB"
 if readelf -d "$LIB" | grep -E "NEEDED.*(stdc\+\+|SPIRV)"; then
   echo "the driver links a libstdc++ library: it would crash beside zig's libc++"; exit 1
+fi
+if readelf -d "$LIB" | grep "NEEDED.*display-info"; then
+  echo "the driver links libdisplay-info: it would stop loading when Arch updates it"; exit 1
 fi
 # (one manifest name, as installer/gpu/drivers.tsv lists it; a cross build calls it by the CPU)
 J=$OUT$PREFIX/usr/share/vulkan/icd.d
