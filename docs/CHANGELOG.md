@@ -433,6 +433,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Clock keeps the alarm label above the keyboard while you type.
 - Back closes the current picker, search or confirmation before leaving Settings or Contacts.
 - Clock and access point editors ask before discarding changes. Network codes and ports open a numeric keyboard.
 - Passwords can use the phone keyring again and offers Retry if the keyring is unavailable.
