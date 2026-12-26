@@ -433,6 +433,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- The two Vulkan graphics demos no longer appear in App Library.
 - App Library names can use two lines. Hold an icon to read the full name.
 - Control Center shows Settings with its own icon and name when you adjust its display size.
 - Back hides the search keyboard first. Go back again to leave search.
