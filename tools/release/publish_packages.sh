@@ -26,6 +26,8 @@ FPR=$(cat "$KEY/fingerprint")
 STAMP=$(awk -F'\t' '$5 == "new" {n=split($2, v, "."); print v[n]}' "$PKGS/plan.tsv" | sort -u | tail -1)
 [ -n "$STAMP" ] || die "nothing new to publish"
 TAG=mobile-$STAMP
+# a program or driver whose libraries the current system lacks would fail on every phone
+python3 "$ROOT/tools/release/check_libs.py" "$PKGS" || die "missing libraries: rebuild those files against the current system first"
 OUT=$ROOT/build/release-pacman/$TAG
 [ -e "$OUT" ] && die "$OUT exists: this release was assembled already"
 mkdir -p "$OUT/snapshot"
