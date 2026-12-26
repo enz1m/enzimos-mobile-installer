@@ -433,6 +433,20 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Apps start opening from their icons sooner, and the opening label waits briefly before appearing.
+- Dragging an icon lifts it gently, and nearby icons slide aside as you move.
+- Hold an icon near the screen edge to move it to the next page sooner.
+- For five seconds after removing an icon or widget, you can undo it and restore its exact place.
+- Notification banners follow diagonal drags and dismiss with a short, fast flick.
+- Expanding a banner reveals the extra lines gradually.
+- Passwords shows the new login form on its own and hides Search when the vault is empty.
+- Appearance explains which apps follow your theme.
+- App Library icons have more consistent sizes.
+- Repeated Android system notices stay quiet when their contents have not changed.
+- Control Center notifications match the controls, and system updates show the Settings icon.
+- Back leaves Terminal even just after it opens.
+- Stopping an alarm returns to your App Library search with the text intact.
+- The lock screen shows the exact alarm time and says when a snoozed alarm will ring.
 - A quick flick changes Home pages, and you can catch a page and drag it back.
 - Cancelling an icon drag restores its original place on Home.
 - Control Center opens at the top and has a larger, brighter grip for closing it.
@@ -1169,6 +1183,9 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Phone widgets: bottom navigation, page headers with Back, large titles, chip bars.
 
 ## Compositor
+- The launch icon disappears when the first app frame replaces it.
+- The foreground app resizes as the keyboard moves.
+- A second Back swipe while the keyboard closes reaches the app.
 - Videos stays visible when playback starts.
 - A diagonal swipe into Recents keeps the card under your finger until it reaches preview size, then moves it with resistance.
 - **Steady bars over apps**: the strips above and below an app keep one colour, the app's own
