@@ -433,6 +433,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Swipe up and hold to see the same app slide into Recents without a flash of Home.
 - Accents and held keys clear when the keyboard hides or you move to another field.
 - Taps between keyboard keys go to the nearest key.
 - Hold a Control Center tile for its settings without changing the switch. Sliding off cancels the press.
