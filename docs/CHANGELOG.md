@@ -433,6 +433,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Banners, Control Center and the lock screen share a notification card. Expand it to read the whole message.
 - Swiping up to unlock no longer opens App Library with the same finger.
 - Scrolling to the last notification keeps Control Center open, even after a group expands. Swipe the bottom handle or tap the empty space below a short list to close it.
 - Apps' jobs (copies, downloads, exports) show in Control Center and on the lock screen only once they take a few seconds; quick ones stay quiet, a failure always shows. Jobs the app can stop have Cancel, and failed ones it can run again have Try again.
