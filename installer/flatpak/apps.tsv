@@ -8,7 +8,7 @@
 text	dev.enzim.Text	enzim-text	--talk-name=dev.enzim.AI1 --socket=pulseaudio --filesystem=xdg-documents --filesystem=xdg-download
 mail	dev.enzim.Mail	enzim-mail	--share=network --talk-name=org.freedesktop.secrets --talk-name=dev.enzim.AI1 --filesystem=xdg-download
 messages	dev.enzim.Messages	enzim-messages	--share=network --socket=pulseaudio --talk-name=org.freedesktop.secrets --talk-name=dev.enzim.Phone1 --filesystem=xdg-download
-video	dev.enzim.Video	enzui-video	--share=network --socket=pulseaudio --talk-name=org.freedesktop.secrets --device=all --filesystem=xdg-videos --filesystem=~/DCIM:ro --filesystem=xdg-download:ro --own-name=org.mpris.MediaPlayer2.* --env=GST_PLUGIN_PATH=/app/lib/gstreamer-1.0
+video	dev.enzim.Video	enzui-video	--share=network --socket=pulseaudio --talk-name=org.freedesktop.secrets --device=all --filesystem=xdg-videos --filesystem=~/DCIM:ro --filesystem=xdg-download:ro --filesystem=xdg-pictures/Screenshots:create --own-name=org.mpris.MediaPlayer2.* --env=GST_PLUGIN_PATH=/app/lib/gstreamer-1.0
 music	dev.enzim.Music	enzim-music	--share=network --socket=pulseaudio --talk-name=org.freedesktop.secrets --device=all --filesystem=xdg-music --filesystem=xdg-download:ro --own-name=org.mpris.MediaPlayer2.* --env=GST_PLUGIN_PATH=/app/lib/gstreamer-1.0
 photos	dev.enzim.Photos	enzim-photos	--share=network --socket=pulseaudio --talk-name=org.freedesktop.secrets --talk-name=dev.enzim.AI1 --talk-name=dev.enzim.Settings --talk-name=dev.enzim.Share1 --own-name=dev.enzim.Photos --device=all --filesystem=xdg-pictures:create --filesystem=~/DCIM:create --filesystem=xdg-videos --filesystem=xdg-download:ro --env=GST_PLUGIN_PATH=/app/lib/gstreamer-1.0
 calculator	dev.enzim.Calculator	enzim-calculator
