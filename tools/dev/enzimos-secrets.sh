@@ -94,7 +94,7 @@ case "${1:-}" in
 
   start)
     [ "$(id -u)" = 0 ] || { say "root only"; exit 1; }
-    U=${2:-enzui}; BUS=${3:-$SHELL_BUS}
+    U=${2:-enzimos}; BUS=${3:-$SHELL_BUS}
     id -u "$U" >/dev/null 2>&1 || { say "no user $U"; exit 1; }
     [ -x $DAEMON ] || { say "oo7 isn't installed"; exit 1; }
     export DBUS_SESSION_BUS_ADDRESS=$BUS
