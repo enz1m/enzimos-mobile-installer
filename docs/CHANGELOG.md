@@ -433,6 +433,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Scrolling to the last notification keeps Control Center open, even after a group expands. Swipe the bottom handle or tap the empty space below a short list to close it.
 - Apps' jobs (copies, downloads, exports) show in Control Center and on the lock screen only once they take a few seconds; quick ones stay quiet, a failure always shows. Jobs the app can stop have Cancel, and failed ones it can run again have Try again.
 - Phone Link no longer offers text messages: the enzimOS desktop removed that access. Notifications, clipboard and files stay.
 - Media keeps playing in the background: an app whose media player is playing (a YouTube video in the browser) isn't suspended, and stays running five minutes after it stops; a page's other sounds don't count. Play from the Control Center or the lock screen resumes a suspended player's app.
