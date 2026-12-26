@@ -3,6 +3,7 @@
 What enzimOS Mobile can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- Back on Home with nothing open ends there. The shell and the compositor kept handing it to each other, which used a processor core until the next swipe up and closed that App Library at once.
 - The graphics package works with the current system libraries again. Its fast Adreno and Mali drivers no longer loaded after a system library update, and the phone fell back to a driver that copies every frame. A release is refused now when a program or driver in it needs a library the system doesn't have.
 - A computer that wants to debug the phone is approved in the shell: Allow once, Always allow or Don't allow. A request that arrives while the phone is locked waits for the unlock; it used to be refused without a word.
 - Settings → Android apps installs microG, on systems that accept its signature.
