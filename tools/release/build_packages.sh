@@ -169,6 +169,7 @@ for i in clock settings phone; do install -Dm644 "$SHELL_DIR/assets/icons/$i.svg
 # the enzim icon theme (installer/icon-theme), the default icon theme: Files' file and folder icons
 mkdir -p "$R/usr/share/icons" && cp -a installer/icon-theme/enzim "$R/usr/share/icons/enzim"
 install -Dm644 installer/icon-theme/20_enzim-icon-theme.gschema.override "$R/usr/share/glib-2.0/schemas/20_enzim-icon-theme.gschema.override"
+install -Dm644 installer/mimeapps.list "$R/usr/share/applications/mimeapps.list"
 install -Dm755 tools/dev/enzimos-app-launch.sh "$R/usr/local/bin/enzimos-app-launch"
 install -Dm755 tools/dev/enzimos-secrets.sh "$R/usr/local/bin/enzimos-secrets"
 install -Dm755 installer/update/enzimos-update "$R/usr/local/bin/enzimos-update"

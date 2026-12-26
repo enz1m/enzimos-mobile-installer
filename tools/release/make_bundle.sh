@@ -78,6 +78,7 @@ for i in clock settings phone; do install -Dm644 "$SHELL_DIR/assets/icons/$i.svg
 # the enzim icon theme (installer/icon-theme), the default icon theme: Files' file and folder icons
 mkdir -p "$FS/usr/share/icons" && cp -a installer/icon-theme/enzim "$FS/usr/share/icons/enzim"
 install -Dm644 installer/icon-theme/20_enzim-icon-theme.gschema.override "$FS/usr/share/glib-2.0/schemas/20_enzim-icon-theme.gschema.override"
+install -Dm644 installer/mimeapps.list "$FS/usr/share/applications/mimeapps.list"
 # the launcher the apps' Exec goes through (run as the ordinary user enzimos; installer/apps.tsv)
 install -Dm755 tools/dev/enzimos-app-launch.sh "$FS/usr/local/bin/enzimos-app-launch"
 install -Dm755 installer/update/rename-from-enzui.sh "$FS/usr/local/lib/enzimos-mobile/rename-from-enzui.sh"

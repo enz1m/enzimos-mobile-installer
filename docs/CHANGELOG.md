@@ -3,6 +3,8 @@
 What enzimOS Mobile can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- Music, videos, pictures and documents open in their own apps by default, and Files offers the installed Flatpak apps such as Reader. A default you chose stays.
+- Flatpak apps can open files you pick outside their own folders again; Reader showed an error instead.
 - Back on Home with nothing open ends there. The shell and the compositor kept handing it to each other, which used a processor core until the next swipe up and closed that App Library at once.
 - The graphics package works with the current system libraries again. Its fast Adreno and Mali drivers no longer loaded after a system library update, and the phone fell back to a driver that copies every frame. A release is refused now when a program or driver in it needs a library the system doesn't have.
 - A computer that wants to debug the phone is approved in the shell: Allow once, Always allow or Don't allow. A request that arrives while the phone is locked waits for the unlock; it used to be refused without a word.
@@ -1003,6 +1005,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- Files keeps the name you are changing above the keyboard.
 - Calendar asks before discarding an edited event and closes untouched events immediately.
 - Calendar calls its three-day view “3 days”.
 - Photos closes the sidebar first on Back and asks before discarding a new album name.
@@ -1129,6 +1132,8 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Media playback through GStreamer (good + libav plugins).
 
 ## Framework (enzUI / enzim-iced forks)
+- Questions such as Save or Discard come as a card near the bottom with full-width buttons, and no label is cut off at larger text.
+- The file chooser opens a folder you tap, and Save goes into the folder on screen.
 - enzUI, enzim-iced and the WebKit adapter include the desktop's latest changes, with the phone's layouts, touch sizes and glass kept.
 - **Upstream fixes merged into the phone branches**: iced's enzim branch (AccessKit with expansion
   state, value text and whole-text edits; cheaper clipped and gradient drawing), enzUI's lazily
