@@ -54,6 +54,9 @@ libheif
 spice-gtk
 
 # optional:
+# Arabic, Hebrew, Devanagari, Thai and other non-Latin scripts on web pages (Adwaita Sans stays
+# first in both 60-enzimos-fonts.conf and enzUI's sans_serif_fallback.rs, so the UI keeps Adwaita)
+noto-fonts
 # Chinese / Japanese / Korean text in web pages and apps (about 100 MB; "Noto Sans CJK …" isn't on
 # the list enzUI takes its UI font from, so the UI keeps Adwaita)
 noto-fonts-cjk

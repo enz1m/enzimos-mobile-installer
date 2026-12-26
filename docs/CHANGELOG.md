@@ -3,6 +3,7 @@
 What enzimOS Mobile can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- Web pages render Arabic, CJK and other non-Latin scripts cleanly with Noto fallback fonts while keeping Adwaita Sans for the UI.
 - Music, videos, pictures and documents open in their own apps by default, and Files offers the installed Flatpak apps such as Reader. A default you chose stays.
 - Flatpak apps can open files you pick outside their own folders again; Reader showed an error instead.
 - Back on Home with nothing open ends there. The shell and the compositor kept handing it to each other, which used a processor core until the next swipe up and closed that App Library at once.
@@ -436,6 +437,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- App Library rows keep a uniform height across one- and two-line names, and labels grow with the chosen text size (switching to four columns at Larger text so names don't break mid-word).
 - Notification cards are shorter: one line of title, two of text, then the app's icon and name with the time and an open arrow at the right. Their colours follow the shell style, frame colour and theme on the banner, in Control Center and on the lock screen. The system's own notices are named System and carry the enzimOS mark.
 - Control Center's tiles stand out on every frame colour, and Solid panels let nothing shine through.
 - Apps start opening from their icons sooner, and the opening label waits briefly before appearing.
@@ -1005,6 +1007,14 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- Photos opens with a smooth scale transition, reveals neighbouring photos 1:1 on sideways swipe, supports double-tap zoom and drag-down dismissal with spring-back on early release, keeps viewer and editor controls readable in Light mode, preserves thumbnails during pinch-zoom, and hides the bottom bar while selecting.
+- Music's phone mini player keeps Play and Next so track names stay readable.
+- Calendar's three-day heading reflects only the visible days instead of the full week span.
+- Store's compact featured cards put the icon beside the title with a trailing action, and list rows grow with text size so verification lines never clip.
+- Reader shows Library once on phone and gives the open document title the full bar width.
+- Files revalidates a vanished folder on return and offers a Retry button on folder load errors.
+- Task Manager shows a plain CPU temperature label on phone without raw thermal paths or "unlabelled".
+- Calculator leaves immediately on a rapid second Back after hiding the keyboard.
 - Files keeps the name you are changing above the keyboard.
 - Calendar asks before discarding an edited event and closes untouched events immediately.
 - Calendar calls its three-day view “3 days”.
