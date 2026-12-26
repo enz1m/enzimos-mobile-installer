@@ -218,7 +218,9 @@ kernels (4.19 here) have no user, PID or IPC namespaces, and the Linux system is
    `<upstream version>.<UTC yyyymmddHHMM>`. Packed here, not by makepkg: no build-machine details in
    them, and the same files make the same package.
 3. `ENZ_MOBILE_PACMAN_KEY=<key dir> tools/release/publish_packages.sh` (the release operator's key:
-   `gnupg/`, `passphrase`, `fingerprint`, never in a repository): signs the packages and databases,
+   `gnupg/`, `passphrase`, `fingerprint`, never in a repository): refuses
+   packages whose programs need a library Arch Linux ARM no longer has (`tools/release/check_libs.py`; without an
+   argument it checks the published release, worth running now and then), signs the packages and databases,
    bundles a snapshot against the receiver's current release (unchanged packages aren't sent again),
    publishes it as a GitHub Release (the repo's workflow delivers it) and waits until the live
    database lists it. Commit the updated `release/mobile-packages.tsv`.

@@ -3,6 +3,10 @@
 What enzimOS Mobile can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- The graphics package works with the current system libraries again. Its fast Adreno and Mali drivers no longer loaded after a system library update, and the phone fell back to a driver that copies every frame. A release is refused now when a program or driver in it needs a library the system doesn't have.
+- A computer that wants to debug the phone is approved in the shell: Allow once, Always allow or Don't allow. A request that arrives while the phone is locked waits for the unlock; it used to be refused without a word.
+- Settings → Android apps installs microG, on systems that accept its signature.
+- Installing an Android app in Settings shows its progress and result, then an Open button, and the app joins the App Library.
 - The battery level is right on phones that keep the battery files from apps; it stayed at 50 %.
 - The enzimOS app no longer crashes now and then when Android closes and reopens its screen.
 - Settings always names the phone's model and Android version; it could show "Phone · Android 15" after a restart.
