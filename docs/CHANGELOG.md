@@ -427,6 +427,8 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- Apps' jobs (copies, downloads, exports) show in Control Center and on the lock screen only once they take a few seconds; quick ones stay quiet, a failure always shows. Jobs the app can stop have Cancel, and failed ones it can run again have Try again.
+- Phone Link no longer offers text messages: the enzimOS desktop removed that access. Notifications, clipboard and files stay.
 - Media keeps playing in the background: an app whose media player is playing (a YouTube video in the browser) isn't suspended, and stays running five minutes after it stops; a page's other sounds don't count. Play from the Control Center or the lock screen resumes a suspended player's app.
 - The Control Center and lock screen media cards keep the title and the artist to one line each ("…"), with the source after the artist; the Control Center card puts its controls on their own row.
 - Shell windows use smaller icon textures, and the shell returns unused heap pages after startup and locking. Desktop helpers wait for a session and browser discovery skips repeated scans while the screen sleeps.
@@ -575,8 +577,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   pair with the desktop's Phone Link (found on the network, by address, or its pairing code; the
   six-digit code compared on both sides, the computer's certificate pinned), then per computer: the
   phone's notifications on the computer with their buttons and replies, the battery, the clipboard
-  both ways, files both ways (the share sheet's *To <computer>*; received ones in Downloads) and
-  text messages read and sent from the computer's Messages.
+  both ways, and files both ways (the share sheet's *To <computer>*; received ones in Downloads).
 - **Voice typing word by word (English)**: as on the desktop, the words show in the keyboard's
   strip while you speak, and the text is typed when you tap ✓ or stop speaking for about a second. The
   desktop's resident streaming recogniser (Kroko Community 64-L, Silero VAD) runs on the phone,
@@ -946,6 +947,8 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- All fifteen apps have the desktop's latest features and fixes, among them: Photos' Recently deleted and RAW, JPEG XL and Photoshop images; Mail that never sends an unconfirmed message twice; Chats' room invitations and a newer Matrix encryption library; Calendar's start and end in one place; Files' Open With search and undo of whole operations; Text that keeps the text of a deleted file; video frames saved to Screenshots; Remote's single connect window. Everything grows with the text size chosen in Settings, and there are more languages.
+- The apps' Settings name the open page in a field at the top that lists the others, instead of a list to go back to.
 - The apps include the desktop's changes up to their current releases: translated strings, screen reader support, printing from Files and Photos, AVIF photos, cover sidecars and ReplayGain in Music, encoded mail headers, emptying the Trash after 30 days, and Store's finer install progress.
 - Photos saves about 42 MiB of installed space by sharing XML, ICU and AV1 libraries with its Flatpak runtime.
 - Browser address lookup failures show a retry page with connection or spelling advice. Destination restrictions still apply.
@@ -1061,6 +1064,7 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Media playback through GStreamer (good + libav plugins).
 
 ## Framework (enzUI / enzim-iced forks)
+- enzUI, enzim-iced and the WebKit adapter include the desktop's latest changes, with the phone's layouts, touch sizes and glass kept.
 - **Upstream fixes merged into the phone branches**: iced's enzim branch (AccessKit with expansion
   state, value text and whole-text edits; cheaper clipped and gradient drawing), enzUI's lazily
   parsed built-in translations, Smithay's text input that doesn't panic on unknown values, overflow-
