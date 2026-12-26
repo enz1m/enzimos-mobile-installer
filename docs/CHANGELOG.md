@@ -433,6 +433,13 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- A quick flick changes Home pages, and you can catch a page and drag it back.
+- Cancelling an icon drag restores its original place on Home.
+- Control Center opens at the top and has a larger, brighter grip for closing it.
+- Large notification banners give the title more room and have a button to expand the message.
+- About Phone puts long values below their labels when they do not fit side by side.
+- The Settings summary shows today's screen time on its own line.
+- Settings buttons and segmented controls can grow with their labels.
 - Clock keeps the alarm label above the keyboard while you type.
 - Back closes the current picker, search or confirmation before leaving Settings or Contacts.
 - Clock and access point editors ask before discarding changes. Network codes and ports open a numeric keyboard.
@@ -1162,6 +1169,8 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Phone widgets: bottom navigation, page headers with Back, large titles, chip bars.
 
 ## Compositor
+- Videos stays visible when playback starts.
+- A diagonal swipe into Recents keeps the card under your finger until it reaches preview size, then moves it with resistance.
 - **Steady bars over apps**: the strips above and below an app keep one colour, the app's own
   solid edge (its header), applied when two samples agree; video or photos passing under the edge
   no longer change it (a busy edge from the start gets black). The status bar's ink follows it.
