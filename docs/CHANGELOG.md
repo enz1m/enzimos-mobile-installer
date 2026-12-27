@@ -3,6 +3,8 @@
 What enzimOS Mobile can do, by area. Add one line per user-visible change; newest at the top of each area.
 
 ## System and boot
+- Android apps stop when you leave them, turn the screen off or lock the phone, as they do on Android. The camera used to stay on.
+- Camera opens again after Android's camera service restarted behind it, instead of “A critical unknown error”.
 - Web pages render Arabic, CJK and other non-Latin scripts cleanly with Noto fallback fonts while keeping Adwaita Sans for the UI.
 - Music, videos, pictures and documents open in their own apps by default, and Files offers the installed Flatpak apps such as Reader. A default you chose stays.
 - Flatpak apps can open files you pick outside their own folders again; Reader showed an error instead.
@@ -437,6 +439,10 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- An Android app that changes the icon it opens with keeps working from the App Library, Home, folders and the dock, under its own name. F-Droid showed as a second “Calculator” that opened a black page.
+- An Android app with the same name as an installed app is marked “(Android)”.
+- The title of a Settings page stays readable while the page scrolls under it.
+- The date and repeat choices in Reminders go to a second line on large text.
 - Drop an app on another to put both in a folder, on Home pages and in the dock. Open a folder with a tap; hold it to rename or remove it. A folder left with one app turns back into that app's icon.
 - Number fields open a number pad. Web pages say which kind they need, so digits, decimal, phone, web address and email fields get their own keys.
 - Settings, Phone, Clock, Passwords, Reminders and Recorder have the same one-line title bar as the apps.
@@ -1010,6 +1016,9 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- Music's title bar has at most two buttons and the menu. Sorting, shuffle and the page's other commands are in the menu, which says when a command is for the playing track.
+- Photos' viewer keeps Favorite and Info in the bar and the rest in the menu.
+- Reader shows a document's whole name when it fits.
 - Every app has the same title bar on the phone: one line, one title size, at most two actions beside the title and the rest in the menu. A thin line appears under it when the page is scrolled.
 - Reader, Text and the Files list shorten a long file name in the middle, so its ending stays visible; in Reader, tap it to see the whole name.
 - Task Manager's graph labels no longer cut off their numbers.
@@ -1148,6 +1157,8 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Media playback through GStreamer (good + libav plugins).
 
 ## Framework (enzUI / enzim-iced forks)
+- Apps draw their first frame in the phone's light or dark look, also as Flatpaks (`ENZ_COLOR_SCHEME`).
+- Long descriptions in a keyboard shortcut list wrap.
 - Questions such as Save or Discard come as a card near the bottom with full-width buttons, and no label is cut off at larger text.
 - The file chooser opens a folder you tap, and Save goes into the folder on screen.
 - enzUI, enzim-iced and the WebKit adapter include the desktop's latest changes, with the phone's layouts, touch sizes and glass kept.
@@ -1207,6 +1218,8 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Phone widgets: bottom navigation, page headers with Back, large titles, chip bars.
 
 ## Compositor
+- The app in front has the keyboard focus from the start, not from its first touch, so Photos shows new pictures as soon as you come back to it.
+- The status and navigation bars take an opening app's colour once it holds still, without a dark strip above a light app.
 - The status bar takes a light app's colour shortly after a cold start; it could stay dark until something else moved.
 - Glass with blur costs far less: the blurred picture behind Control Center and the App Library is small and reused while nothing under it changes. In a test on an Adreno 660, Frosted needs about 40 % less graphics work in Control Center and 55 % less in the App Library, and looks the same.
 - The launch icon disappears when the first app frame replaces it.

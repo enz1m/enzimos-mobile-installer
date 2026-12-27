@@ -26,3 +26,12 @@ Every phone page uses the toolkit's one-line bar. Apps get it from `EnzTitleBar`
 `builtin_page` (`phone::enz_root_header`, `phone::enz_page_header`). Don't set a height, padding or title size of your own.
 At most two actions stay beside the title; `ActionItem::priority` says which, and the rest go to the menu.
 The shell process has no `ENZ_FORM_FACTOR`, so the toolkit's `is_phone()` is false in it and true in the apps.
+
+# Android app windows
+
+An Android app that isn't visible has no surface on its virtual display (`VdHelper` command `v 0|1`), so Android stops it.
+The host keeps its last picture until it has drawn again. `CameraRecovery` ends a camera app older than the camera service
+before it is shown. Keep both when changing how windows are hidden, and check that the camera is released on Home, screen off and lock.
+Launcher entries can move (an app may switch its icon): `EnzApps.launcherEntries` lists the one shown now, and the shell's
+`follow_android_entries` repairs saved ones.
+The host gives the front app the keyboard focus when it changes; `osk_transition_guard` keeps the on-screen keyboard down meanwhile.
