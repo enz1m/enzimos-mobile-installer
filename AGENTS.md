@@ -35,3 +35,6 @@ before it is shown. Keep both when changing how windows are hidden, and check th
 Launcher entries can move (an app may switch its icon): `EnzApps.launcherEntries` lists the one shown now, and the shell's
 `follow_android_entries` repairs saved ones.
 The host gives the front app the keyboard focus when it changes; `osk_transition_guard` keeps the on-screen keyboard down meanwhile.
+The open Android app has a switcher card (`sync_android_card`): a `Ghost` with the key `android:<component>` that lives as
+long as its `Session` and draws the live texture. A tap sends `relaunch:android:…` (the shell puts its frame back); closing
+it stops the session. `WindowInfo::ghost` is true for it, `asleep()` is not.

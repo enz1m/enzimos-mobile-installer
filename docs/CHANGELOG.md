@@ -439,6 +439,12 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
   (SIGSTOP) after 10 s and hibernated after 15 min (switcher keeps their snapshots).
 
 ## Shell
+- The open Android app has a card in the app switcher: tap it to go back to the app as you left it, flick it up or use Clear all to close it.
+- Swipe up and hold opens the app switcher from an Android app too, and from Home with a finger that rests.
+- Drag or flick the numbers of an alarm or a timer up and down to set them. A tap still opens the grid.
+- The App Library always opens at its top.
+- The App Library and the Control Center stay open when you drag them away and bring your finger back.
+- New notifications slide in from the top and are readable from their first frame. In the Light look the text was dark on dark for a moment.
 - An Android app that changes the icon it opens with keeps working from the App Library, Home, folders and the dock, under its own name. F-Droid showed as a second “Calculator” that opened a black page.
 - An Android app with the same name as an installed app is marked “(Android)”.
 - The title of a Settings page stays readable while the page scrolls under it.
@@ -1016,6 +1022,9 @@ What enzimOS Mobile can do, by area. Add one line per user-visible change; newes
 - Alarms through Android's AlarmManager (fire from Doze), ringing screen in the shell.
 
 ## enzim apps (phone layouts, local forks)
+- Touching a schedule or a list that is still moving only stops it. In Calendar it opened Quick add.
+- A double tap on Close no longer presses the button behind the dialog.
+- Reader shows the whole document name with large text; Browse library is in the menu while you read.
 - Music's title bar has at most two buttons and the menu. Sorting, shuffle and the page's other commands are in the menu, which says when a command is for the playing track.
 - Photos' viewer keeps Favorite and Info in the bar and the rest in the menu.
 - Reader shows a document's whole name when it fits.
