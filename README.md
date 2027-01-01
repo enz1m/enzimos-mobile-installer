@@ -80,3 +80,7 @@ in enzUI or iced reaches the shell and the apps on their next build.
 - **Install on a phone:** `docs/INSTALL.md`
 - **Build and develop:** `docs/DEVELOPMENT.md`
 - **What's done:** `docs/CHANGELOG.md` · **what isn't:** `docs/KNOWN_ISSUES.md`
+
+## Community
+
+Questions, ideas or something to show? Join the [enzimOS forum](https://forum.enzim.dev).
